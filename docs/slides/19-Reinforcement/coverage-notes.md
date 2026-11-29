@@ -15,23 +15,23 @@ tables.
 
 | Chapter section | Slides |
 |---|---|
-| Introduction (why networking fits RL: sequential decisions, delayed feedback, an environment that responds to the agent) | 2 Why RL for Systems (section), 3 Decisions, Not Predictions, 4 Why RL Fits Networking, 5 Where RL Has Been Tried, 6 What Makes Systems Hard |
-| Markov Decision Processes (the tuple, the Markov property, POMDPs) | 7 (section), 8 The MDP |
-| Policy, Value Function, and the Bellman Equation | 9 Policies and Value Functions; 39 appendix |
-| Mapping MDPs to Networking Problems (congestion control, TE, ABR; reward hacking) | 4 (the three examples' state, action, reward), 8 notes (the log-throughput reward), 10 ABR as an MDP, 33 Reward Design |
-| Multi-Armed Bandits; Exploration Strategies (ε-greedy, UCB, Thompson) | 11 Exploration vs. Exploitation, 12 (section), 13 The Multi-Armed Bandit: An MDP with One State (Hands-On 19, Part 1), 14 Epsilon-Greedy and Regret, 15 Smarter Exploration: UCB and Thompson Sampling |
+| Introduction (why networking fits RL: sequential decisions, delayed feedback, an environment that responds to the agent) | 2 Why RL for Systems (section), 3 Decisions, Not Predictions, 4 Why Reinforcement Learning Fits Networking, 5 Where Reinforcement Learning Has Been Tried, 6 What Makes Systems Hard for Reinforcement Learning |
+| Markov Decision Processes (the tuple, the Markov property, POMDPs) | 7 (section), 8 A Markov Decision Process: The Five Ingredients |
+| Policy, Value Function, and the Bellman Equation | 10 Policies and Value Functions (refers back to the worked example); 39 appendix |
+| Mapping MDPs to Networking Problems (congestion control, TE, ABR; reward hacking) | 4 (the three examples' state, action, reward), 8 notes (the log-throughput reward), 9 Worked Example: Adaptive Bitrate as an MDP (Hands-On 19), 33 Reward Design |
+| Multi-Armed Bandits; Exploration Strategies (ε-greedy, UCB, Thompson) | 11 Exploration vs. Exploitation, 12 (section), 13 The Multi-Armed Bandit: An MDP with One State (Hands-On 19, Part 1), 14 Epsilon-Greedy and Regret, 15 Smarter Exploration: Upper Confidence Bounds and Thompson Sampling |
 | Contextual and Constrained Bandits; Additional Networking Examples (Configanator, Mutant, AuTO, channel selection) | 16 Bandits in Systems (Configanator, Mutant, AuTO; channel selection in the notes of 13) |
 | Value-Based Methods (opening: learn Q from experience) | 17 (section), 18 The Problem: Nobody Knows T |
-| Tabular Q-Learning (update, convergence, the routing example) | 19 Q-Learning, 20 Q-Learning on ABR (Hands-On 19, Part 3; the routing example as one bullet); 39 appendix |
-| Deep Q-Networks (replay, target network, Double DQN); Networking Examples (Orca, CFR-RL, NeuroCuts) | 21 From Tables to Networks: DQN, 22 Pitfalls; 39 appendix |
+| Tabular Q-Learning (update, convergence, the routing example) | 19 Q-Learning, 20 Q-Learning on Adaptive Bitrate (Hands-On 19, Part 3; the routing example as one bullet); 39 appendix |
+| Deep Q-Networks (replay, target network, Double DQN); Networking Examples (Orca, CFR-RL, NeuroCuts) | 21 From Tables to Networks: Deep Q-Networks (DQN), 22 Pitfalls; 39 appendix |
 | Policy Gradient Methods (opening: why value methods fail for continuous or combinatorial actions) | 23 (section), 24 The Problem Q-Learning Cannot Solve |
 | REINFORCE; Variance Reduction with Baselines; Pensieve, DeepRM | 25 Learning the Policy Directly (DeepRM in neither; see below); 40 appendix |
 | Actor-Critic Methods; TD advantage; PPO; Networking Examples (Pensieve, MVFST-RL, Aurora) | 26 Actor-Critic, 27 Pensieve (with Aurora as the second application), 28 Aurora line, 31 MVFST-RL line; 40 appendix (PPO clip) |
-| Deep Deterministic Policy Gradient (architecture, actor gradient, stability techniques); AuTO, DRL-TE | 28 DDPG and Continuous Control; 40 appendix |
+| Deep Deterministic Policy Gradient (architecture, actor gradient, stability techniques); AuTO, DRL-TE | 28 Continuous Actions: Deterministic Policies (DDPG); 40 appendix |
 | Advanced Topics: Multi-Agent RL (non-stationarity, credit assignment, CTDE, Teal) and GNNs as state encoders (Decima, Teal) | 29 Many Agents, Graph-Shaped State |
 | Advanced Topics: Safe and Constrained RL (constrained MDPs, CLARA; hybrids: Orca, Sage, Genet; conservative exploration, control barrier functions) | 34 Safety and Guardrails (Sage on 35) |
-| Simulation Environments (Park, Iroko, ns3-gym, trace replay, CausalSim); sim-to-real mitigations; Puffer; inference latency; reproducibility, Pantheon | 30 (section), 31 Train in Simulation, 32 The Sim-to-Real Gap |
-| Summary and open challenges (sample efficiency, interpretability, hybrids dominate) | 35 Where RL for Systems Stands, 37 Key Takeaways, 38 Discussion Questions |
+| Simulation Environments (Park, Iroko, ns3-gym, trace replay, CausalSim); sim-to-real mitigations; Puffer; inference latency; reproducibility, Pantheon | 30 (section), 31 Train in Simulation, 32 What the Simulator Leaves Out (the sim-to-real gap, defined in its first bullet) |
+| Summary and open challenges (sample efficiency, interpretability, hybrids dominate) | 35 Where Reinforcement Learning for Systems Stands, 37 Key Takeaways, 38 Discussion Questions |
 
 Slide 36 previews the hands-on (its section divider was dropped); 39 and 40 are the appendix (no divider).
 
@@ -43,10 +43,10 @@ The deck was checked against the chapter, the hands-on notebook and its solution
 
 **Corrections on slides.**
 
-- Slide 10 (ABR as an MDP): state now lists the notebook's bucket edges and "5 × 5 × 4 = 100 states", the 30 s cap and the 200-chunk session; the old slide implied the deck's own 96-state design.
+- Slide 9 (Worked Example: Adaptive Bitrate as an MDP, formerly ABR as an MDP, later moved before Policies and Value Functions): state now lists the notebook's bucket edges and "5 × 5 × 4 = 100 states", the 30 s cap and the 200-chunk session; the old slide implied the deck's own 96-state design.
 - Slides 11, 13, 14: server latencies, noise, request count, run count and every regret and best-arm number replaced with the notebook's; servers renamed 0 to 3 as in the notebook (server 1 is best). Old captions said 3,018 / 2,665 / 6,231 ms and "nine times in ten".
 - Slide 19 (Q-Learning): added the TD-error form of the update that the notebook uses, beside the chapter's (1 − α) form.
-- Slide 20 (Q-Learning on ABR): "96 states", "five held-out sessions", "QoE 53 vs 48/33/18", "crosses after roughly a thousand episodes" replaced by 100 states, 20 held-out sessions, 177 vs 157/143/55, crossing around episode 275; the α/γ/ε settings quoted are the notebook's.
+- Slide 20 (Q-Learning on Adaptive Bitrate): "96 states", "five held-out sessions", "QoE 53 vs 48/33/18", "crosses after roughly a thousand episodes" replaced by 100 states, 20 held-out sessions, 177 vs 157/143/55, crossing around episode 275; the α/γ/ε settings quoted are the notebook's.
 - Slide 21 (DQN): the chapter files Orca, CFR-RL and NeuroCuts under DQN; the slide now describes what each one actually does (shrinks the decision and hands the rest to CUBIC, a linear program, a tree builder) without asserting the algorithm, and the notes flag that the published Orca agent is a continuous actor-critic. CFR-RL was missing and is now named.
 - Slide 22 (Pitfalls): "5,000 sessions for 384 cells" → 1,000 sessions for 400 cells, 22 states never seen; added the rare-event point that explains why the notebook decays α (one stall scores −40).
 - Slide 25 (policy gradient): the advantage A = Q − V is now stated on the slide, as in the chapter's baseline section.
@@ -92,17 +92,23 @@ All seven SVGs in `images/` are generated by `figures.py` (`/usr/local/bin/pytho
 
 If the hands-on's design changes (bitrate ladder, bucket edges, penalty weights, server latencies, episode count, seeds), port the change into `figures.py` and re-run it, then update the numbers on slides 10, 10, 12, 13, 18, 20, 30 and 34 and in `speaker-notes.md`.
 
-Graphviz diagrams inline in `slides.qmd`: the agent-environment loop (3), the loop changed by the action (4), the hazards strip (6), a three-state MDP (8), the Bellman backup (9), the ABR chunk loop (10), the four-server bandit (13), a contextual bandit in Configanator's shape (16), Bellman without T (18), one Q-table update (19), the DQN training loop (21), no max to take (24), the REINFORCE loop (25), actor-critic (23), Pensieve's pipeline (27), DDPG (28), CTDE with a GNN encoder in Teal's shape (30), the simulation-to-deployment pipeline (31), the sim-to-real gap (32), a guardrail pipeline (34), and the hands-on's four parts (36).
+Graphviz diagrams inline in `slides.qmd`: the agent-environment loop (3), the loop changed by the action (4), the hazards strip (6), a three-state MDP (8), the Bellman backup (9), the ABR chunk loop (dropped when slide 9 became a table), the four-server bandit (13), a contextual bandit in Configanator's shape (16), Bellman without T (18), one Q-table update (19), the DQN training loop (21), no max to take (24), the REINFORCE loop (25), actor-critic (23), Pensieve's pipeline (27), DDPG (28), CTDE with a GNN encoder in Teal's shape (30), the simulation-to-deployment pipeline (31), the sim-to-real gap (32), a guardrail pipeline (34), and the hands-on's four parts (36).
 
 Content slides with a picture: 27 of 32 (the five without: the table on slide 5, the currency slide 35, Key Takeaways, Discussion Questions, and the two appendix slides count as one).
 
-Slide sizing: `.mid` (0.82em, defined in the deck's inline style block) is used on the two-column slides whose text column would otherwise overflow beside a fixed-width figure (4, 10, 15, 16, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, 29, 32, 33, 35); the two lone full-width figures (15, 33) carry `.nostretch` with an explicit width, because Quarto's default `r-stretch` shrinks a lone image to whatever height the text leaves; Quarto's `.smaller` (0.7em) is used only on the table slide (5) and the appendix.
+Slide sizing: `.mid` (0.82em, defined in the deck's inline style block) is used on the two-column slides whose text column would otherwise overflow beside a fixed-width figure (4, 6, 9, 10, 15, 16, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, 29, 32, 33, 35); the two lone full-width figures (15, 33) carry `.nostretch` with an explicit width, because Quarto's default `r-stretch` shrinks a lone image to whatever height the text leaves; Quarto's `.smaller` (0.7em) is used only on the table slide (5) and the appendix.
 
 ## Figure provenance and acronyms (instructor pass, Nov 29, 2026)
 
 Every generated figure now carries a one-line "Source:" caption on its slide naming the Hands-On 19 simulator, `figures.py`, and the seeds (bandit run seeds 0–49; ABR training trace seed 1, agent seed 3, held-out seeds 1000–1019). The Reward Design figure is full width with its provenance stated under it, and its third panel is now total QoE scored at penalty 4.3 (switches moved to the notes); base font size in `figures.py` went from 13 to 15 and the penalty panels to 14–16 pt.
 
 Every acronym is spelled out on first on-slide use: RL (3), RTT, DAG, GNN, ABR (4–5), QoE (6), MDP and POMDP (8), UCB (15), CDN, TLS, HTTP, BBR (16), TD (19), DQN and LP (21), A3C and PPO (26), A2C and MPC (27), DDPG (28), SDN, WAN, MLP (29), TCP (32), BBA, NIC, LLM (35), DNS (38). Diagram labels "ISP" and "IW" became words. Left as names: Pensieve, Aurora, Decima, Park, Puffer, Orca, Sage, Genet, Teal, CLARA, QUIC, ns-3, Cubic, Vegas, LinUCB, A/B testing, and the system names CFR-RL, DRL-TE, MVFST-RL, NetLLM, AuTO.
+
+## Titles and problem-first openings (instructor pass, Nov 29, 2026)
+
+No slide title carries a bare acronym: "A Markov Decision Process: The Five Ingredients" (8), "Worked Example: Adaptive Bitrate as an MDP (Hands-On 19)" (9, after MDP is defined on 8), "Smarter Exploration: Upper Confidence Bounds and Thompson Sampling" (15), "Q-Learning on Adaptive Bitrate" (20), "From Tables to Networks: Deep Q-Networks (DQN)" (21), "Pensieve: Adaptive Bitrate with Actor-Critic" (27), "Continuous Actions: Deterministic Policies (DDPG)" (28), and "Reinforcement Learning" written out on 4, 5, 6 and 35. "The Sim-to-Real Gap" became "What the Simulator Leaves Out" (32) with the term defined in its first bullet; slide 6 says "the gap between simulation and the real network (the sim-to-real gap)" before that. Every method slide opens with the problem it solves: 18 and 19 (no model), 21 (a table cannot hold or generalise a real state), 24 and 25 (no max over a continuum), 26 (REINFORCE's noisy whole-episode signal), 28 (a continuous action, and sampling over a continuum is noisy), 29 (many agents, graph state).
+
+The ABR slide moved from after "Policies and Value Functions" to before it and became the fully explicit worked example (five ingredients with the notebook's values, one transition computed by hand, what V and Q mean on that state), so "Policies and Value Functions" can point back to it.
 
 ## Numbers stated on slides and where they come from
 

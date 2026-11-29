@@ -64,7 +64,7 @@ one students miss: a greedy choice that maximises the next reward is usually not
 that maximises the episode.
 :::
 
-## Why RL Fits Networking {.mid}
+## Why Reinforcement Learning Fits Networking {.mid}
 
 ::: {.columns}
 ::: {.column width="54%"}
@@ -111,7 +111,7 @@ prediction when the thing you do changes the throughput. Chapter: introduction a
 "Mapping MDPs to Networking Problems".
 :::
 
-## Where RL Has Been Tried in Networking {.smaller}
+## Where Reinforcement Learning Has Been Tried {.smaller}
 
 | System | Problem | State | Action | Reward |
 |---|---|---|---|---|
@@ -133,7 +133,7 @@ the algorithm, usually decide whether the project works. See the chapter, "Mappi
 Networking Problems".
 :::
 
-## What Makes Systems Hard for RL
+## What Makes Systems Hard for Reinforcement Learning {.mid}
 
 ```{dot}
 //| fig-width: 12.4
@@ -146,13 +146,13 @@ digraph hard {
   act [label="explore in production?\na bad action costs\nreal users", fillcolor="#f8d7c4"];
   env [label="non-stationary environment\ntraffic mix, paths and\ncompetitors change", fillcolor="#cfe3f5"];
   rew [label="reward design\nthe scalar is a proxy\nfor what we want", fillcolor="#f2d9a8"];
-  sim [label="sim-to-real gap\ntrained on traces, deployed\non a network that differs", fillcolor="#f8d7c4"];
+  sim [label="simulation vs. the real network\ntrained on traces, deployed\non a network that differs", fillcolor="#f8d7c4"];
   obs -> act -> env -> rew -> sim;
 }
 ```
 
 - **Non-stationary**: cross traffic, paths, and the other agents all move after training
-- **Sim-to-real gap**: training happens in a simulator or on traces, and the simulator leaves things out
+- **The gap between simulation and the real network** (the sim-to-real gap): training happens in a simulator or on traces, which leave things out
 - **Exploration is unsafe in production**: a random bitrate or sending rate is an experiment on a paying user
 - **Reward design**: quality of experience (QoE) and "good scheduling" are not scalars; whatever scalar we write down is what gets optimised
 - **Partial observability**: a client sees its own buffer and throughput, not the bottleneck queue
@@ -171,12 +171,13 @@ classical algorithm and a safety net; keep that in view while the algorithms get
 > The formal object every RL algorithm in this lecture is solving.
 
 ::: {.notes}
-Four slides: the MDP tuple on a toy, the two value functions and the Bellman equation, the
-hands-on's ABR problem written as an MDP, and the exploration problem that every solver has
-to handle. See the chapter, "Markov Decision Processes".
+Four slides: the five ingredients on a toy, the hands-on's ABR problem written out as a
+fully explicit MDP (the worked example students can copy the shape of), the two value
+functions and the Bellman equation, and the exploration problem that every solver has to
+handle. See the chapter, "Markov Decision Processes".
 :::
 
-## The MDP
+## A Markov Decision Process: The Five Ingredients
 
 ::: {.columns}
 ::: {.column width="46%"}
@@ -233,13 +234,43 @@ does about it: the last k measurements go into the state, as Pensieve does with 
 throughput samples.
 :::
 
-## Policies and Value Functions
+## Worked Example: Adaptive Bitrate as an MDP (Hands-On 19) {.mid}
+
+| Ingredient | In the Hands-On 19 player |
+|---|---|
+| **State** $s$ | (buffer bucket, throughput bucket, last bitrate): buffer edges 4 / 8 / 12 / 20 s (5 buckets), throughput cut at the four bitrates (5 buckets), last bitrate one of four: **5 × 5 × 4 = 100 states** |
+| **Actions** $\mathcal{A}$ | the next chunk's bitrate, one of **{300, 750, 1200, 1850} kbps** |
+| **Transition** $T$ | download time = chunk size / throughput; the buffer drains while downloading, gains 4 s when the chunk lands (stall if it hits 0; cap 30 s); the next throughput is **drawn from the trace**, so $T$ is **stochastic and nobody writes it down** |
+| **Reward** $R$ | $r = \text{bitrate (Mbps)} - 4.3 \times \text{rebuffer seconds} - 1 \times |\Delta\text{bitrate (Mbps)}|$, Pensieve's linear QoE |
+| **Discount** $\gamma$ | **0.9**: a horizon of about ten chunks, 40 s of video |
+
+**One transition.** In $s$ = (buffer 8–12 s, say 8.5 s; throughput 750–1200, say 1.0 Mbps; last 750) choose **1200 kbps**: 4 s of video at 1.2 Mbps over a 1.0 Mbps link takes **4.8 s**; the buffer drains to 3.7 s, then gains 4 s: **no stall**. $r = 1.2 - 4.3 \times 0 - 1 \times |1.2 - 0.75| = \mathbf{0.75}$. Land in $s'$ = (buffer 4–8 s, throughput 750–1200, last 1200).
+
+- $V(s)$: the expected total discounted QoE from $s$ onward **under the policy**. $Q(s, 1200)$: the same, **forcing 1200 kbps first** and following the policy afterwards
+
+::: {.notes}
+This slide is the contract with the hands-on and the template for an exam question: five
+ingredients, each with its concrete value. Walk the table top to bottom, then the one
+transition, slowly: the chunk is 4 seconds of video at 1.2 Mbps, 4.8 megabits; over a
+1.0 Mbps link that takes 4.8 seconds; the buffer had 8.5 seconds, so it drains to 3.7 and
+the chunk adds 4; no stall, so the stall term is zero; the switch term is the jump from
+0.75 to 1.2 Mbps, 0.45; reward 0.75. Point at why T is never written down: the next
+throughput comes from the trace (in the notebook a synthetic one; in Pensieve a recorded
+one), and in a real player from the network. Say what the discount buys: 0.9 per chunk
+means a chunk ten steps away counts about a third, so the agent plans about 40 seconds
+ahead. The reward's weights are Pensieve's and arbitrary: in Pensieve's ladder the top
+bitrate is 4.3 Mbps, so one second of stall erases one chunk at top quality; on this ladder
+(top 1.85) it erases more than two. The last line sets up the next slide: V and Q are
+defined for exactly this state. Chapter: "Mapping MDPs to Networking Problems".
+:::
+
+## Policies and Value Functions {.mid}
 
 ::: {.columns}
 ::: {.column width="56%"}
 - A **policy** $\pi(a \mid s)$: what to do in each state (deterministic or a distribution)
-- **State value** $V^\pi(s) = \mathbb{E}\big[\sum_t \gamma^t r_t \mid s_0 = s, \pi\big]$: how good is it to be here?
-- **Action value** $Q^\pi(s, a)$: the same, having committed to $a$ first; lets the agent **compare actions directly**
+- **State value** $V^\pi(s) = \mathbb{E}\big[\sum_t \gamma^t r_t \mid s_0 = s, \pi\big]$: how good is it to be here? (the worked example: expected total discounted QoE from its state)
+- **Action value** $Q^\pi(s, a)$: the same, having committed to $a$ first (1200 kbps now, then $\pi$); lets the agent **compare actions directly**
 - The **optimal** $Q^*$ satisfies the **Bellman equation**:
 
 $$Q^*(s,a) = \sum_{s'} T(s,a,s')\Big[R(s,a,s') + \gamma \max_{a'} Q^*(s',a')\Big]$$
@@ -278,54 +309,6 @@ the unknowns are the same Q on both sides. The three algorithm families in this 
 in how they attack it: value-based methods estimate Q from experience (Q-learning, DQN),
 policy methods search over pi directly (REINFORCE), and actor-critic does both. The full
 expectation forms are in the appendix.
-:::
-
-## ABR as an MDP {.mid}
-
-::: {.columns}
-::: {.column width="46%"}
-The Hands-On 19 environment:
-
-- **State**: (**buffer** bucket: <4, 4–8, 8–12, 12–20, >20 s; **throughput** bucket, cut at the four bitrates; **last bitrate**) = **5 × 5 × 4 = 100 states**
-- **Action**: the bitrate of the next **4-second chunk**: 300, 750, 1200 or 1850 kbps
-- **Transition**: download time = chunk size / throughput from a **synthetic, stochastic trace**; the buffer drains while downloading, gains 4 s when the chunk lands, caps at 30 s; a session is 200 chunks
-- **Reward** (Pensieve's linear QoE): $\;r = \text{bitrate} - 4.3 \times \text{rebuffer s} - 1 \times |\Delta \text{bitrate}|$
-- **Baselines**: fixed lowest, rate-based, buffer-based (students write the last)
-:::
-::: {.column width="54%"}
-```{dot}
-//| fig-width: 6.6
-//| fig-height: 4.8
-digraph abr {
-  rankdir=TB; nodesep=0.4; ranksep=0.45; bgcolor="transparent";
-  node [shape=box, style="filled,rounded", fontname="Helvetica", fontsize=16, color="#555555", penwidth=1.4, margin="0.16,0.09"];
-  edge [color="#555555", penwidth=1.5, fontname="Helvetica", fontsize=13];
-  st [label="state sₜ\nbuffer bucket · throughput bucket · last bitrate", fillcolor="#f2d9a8"];
-  pol [label="policy: pick bitrate aₜ ∈ {0.3, 0.75, 1.2, 1.85} Mbps", fillcolor="#cfe3f5"];
-  dl [label="download time = aₜ × 4 s / throughputₜ\n(throughput from the trace)", fillcolor="#eeeeee"];
-  buf [label="buffer: drains during download,\nstalls if it hits 0, then +4 s", fillcolor="#eeeeee"];
-  rew [label="reward rₜ = aₜ − 4.3 × stall − |aₜ − aₜ₋₁|", fillcolor="#d9efd3"];
-  st -> pol -> dl -> buf -> rew;
-  rew -> st [label="next state sₜ₊₁", constraint=false, style=dashed];
-}
-```
-
-::: {.caption}
-One chunk of the ABR loop. The buffer couples decisions across time: the penalty for a greedy high bitrate arrives a few chunks later as a stall.
-:::
-:::
-:::
-
-::: {.notes}
-This slide is a contract with the hands-on: the same state, action and reward appear in the
-notebook, with these exact bucket edges and bitrates. Things to point at. The state is
-discretised so a table can hold it; the discretisation is a design decision the Pitfalls
-slide and the hands-on both poke at. The reward's three terms and their weights come from
-Pensieve's QoE_lin, and the weights are arbitrary: in Pensieve's ladder the top bitrate is
-4.3 Mbps, so one second of stall erases one chunk at top quality; on the hands-on's ladder
-(top 1.85) it erases more than two. The hands-on changes that number and watches the policy
-change. Baselines first, learner second: the learner has to beat buffer-based, which is a
-strong heuristic that students write themselves.
 :::
 
 ## Exploration vs. Exploitation
@@ -439,11 +422,11 @@ average is pulled up by those runs. The hands-on's table reports that fraction. 
 epsilon is the pragmatic fix; the next slide is the principled one.
 :::
 
-## Smarter Exploration: UCB and Thompson Sampling {.mid}
+## Smarter Exploration: Upper Confidence Bounds and Thompson Sampling {.mid}
 
 **The flaw in ε-greedy:** it explores *uniformly at random*. It keeps pulling arms it already knows are bad, it never slows down unless you hand-tune a decay for ε, and the regret line on the last slide keeps its slope forever. What we want: **explore where we are uncertain, not everywhere.**
 
-![](images/ucb-thompson.svg){width=64% fig-align="center" .nostretch}
+![](images/ucb-thompson.svg){width=54% fig-align="center" .nostretch}
 
 - **Upper Confidence Bound (UCB)** (Auer, Cesa-Bianchi, Fischer, 2002): play $\arg\max_a \big[\hat{\mu}_a + c\sqrt{\ln t / N_a}\big]$. The bonus shrinks with the number of pulls, so **uncertain arms get tried, confident ones do not**
 - **Thompson sampling** (Thompson, 1933): keep a **posterior** per arm, sample one value from each, play the largest. Wide posteriors win sometimes; narrow ones only when their mean is best
@@ -620,7 +603,7 @@ max in the target means exploration (the random actions) does not corrupt the es
 which is why epsilon-greedy and Q-learning go together. Chapter: "Tabular Q-Learning".
 :::
 
-## Q-Learning on ABR (Hands-On 19, Part 3) {.mid}
+## Q-Learning on Adaptive Bitrate (Hands-On 19, Part 3) {.mid}
 
 ::: {.columns}
 ::: {.column width="50%"}
@@ -655,7 +638,7 @@ started. Students' numbers will match if they keep the seeds; if their learner d
 buffer-based, the first suspects are epsilon or alpha decaying too fast and too few episodes.
 :::
 
-## From Tables to Networks: DQN {.mid}
+## From Tables to Networks: Deep Q-Networks (DQN) {.mid}
 
 ```{dot}
 //| fig-width: 12.4
@@ -676,10 +659,10 @@ digraph dqn {
 }
 ```
 
-- **Deep Q-network (DQN)**: a network replaces the table, so continuous and large state spaces work (Mnih et al., *Nature* 2015)
+- **The problem**: 100 states fit in a table; Pensieve's state (eight throughput samples, eight download times, six chunk sizes) does not, and a table shares nothing between neighbouring cells
+- **The answer, a deep Q-network (DQN)**: a network replaces the table, so large and continuous state spaces work and nearby states share estimates (Mnih et al., *Nature* 2015)
 - **Experience replay** breaks the correlation between consecutive transitions; the **target network** stops the target moving with every update; **Double DQN** (van Hasselt et al., AAAI 2016) picks the next action with one network and scores it with the other, to curb overestimation
 - **Applications at deployed scale** all **shrink the decision** and hand the rest to a classical algorithm: **Orca** adjusts CUBIC's window (Abbasloo et al., SIGCOMM 2020), **CFR-RL** picks which flows to reroute, then solves a linear program (LP) (Zhang et al., 2020), **NeuroCuts** picks tree splits for packet classification (Liang et al., SIGCOMM 2019)
-- The hands-on **stays tabular** on purpose: 100 states fit in a table, and the policy can be read off it
 
 ::: {.notes}
 Same update rule, three engineering changes. Say why each exists, from the chapter: a
@@ -801,7 +784,7 @@ Chapter: "Policy Gradient Methods" (opening paragraphs).
 
 ::: {.columns}
 ::: {.column width="54%"}
-- Parameterise the policy: $\pi_\theta(a \mid s)$ outputs a **distribution over actions**, discrete or **continuous** (a mean and a variance); exploration is built in, no ε needed
+- **The answer to the last slide**: parameterise the policy itself. $\pi_\theta(a \mid s)$ outputs a **distribution over actions**, discrete or **continuous** (a mean and a variance); exploration is built in, no ε needed
 - Objective: the expected return $J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta}\big[\sum_t \gamma^t r_t\big]$ over whole **trajectories** (a session)
 - **REINFORCE** (Williams, 1992): run the policy, then make the actions that preceded high returns more likely:
 
@@ -891,7 +874,7 @@ is "never move the policy far in one update", which matters for a congestion con
 that must not flip from timid to aggressive in one step. Chapter: "Actor-Critic Methods".
 :::
 
-## Pensieve: ABR with Actor-Critic {.mid}
+## Pensieve: Adaptive Bitrate with Actor-Critic {.mid}
 
 ```{dot}
 //| fig-width: 12.4
@@ -928,17 +911,17 @@ evaluation; the Puffer deployment later found the sim-to-real gap for ABR is rea
 the next section. Code: github.com/hongzimao/pensieve.
 :::
 
-## DDPG and Continuous Control {.mid}
+## Continuous Actions: Deterministic Policies (DDPG) {.mid}
 
 ::: {.columns}
 ::: {.column width="50%"}
-- Many knobs are **continuous**: a sending rate, a routing weight in [0, 1], a power level. No max over actions is available
-- **Stochastic policy gradient** handles it with a Gaussian output; **Aurora** (Jay et al., ICML 2019) does this with PPO, the action being a change to the sending rate
-- **Deep deterministic policy gradient (DDPG)** (Lillicrap et al., ICLR 2016): a **deterministic actor** $\mu_\theta(s)$ and a critic $Q_\phi(s, a)$; the actor climbs the critic by the chain rule:
+- **The problem**: many knobs are **continuous** (a sending rate in Mbps, a routing weight in [0, 1], a power level). Q-learning's max **cannot scan a continuum**, and a **sampled** stochastic policy over a continuum is **noisy**
+- **The answer, deep deterministic policy gradient (DDPG)** (Lillicrap et al., ICLR 2016): a **deterministic actor** $\mu_\theta(s)$ that outputs the number, a critic $Q_\phi(s, a)$ that scores it, and the actor's gradient **through the critic** by the chain rule:
 
 $$\nabla_\theta J \approx \mathbb{E}\big[\nabla_a Q_\phi(s,a)\big|_{a=\mu_\theta(s)} \cdot \nabla_\theta \mu_\theta(s)\big]$$
 
-- Replay buffer, **soft target updates** $\theta^- \leftarrow \tau\theta + (1-\tau)\theta^-$, exploration by **added noise**. Uses: **AuTO**'s flow scheduling (Chen, Lin, Xu, SIGCOMM 2018), **DRL-TE**'s routing splits (Xu et al., INFOCOM 2018)
+- Stability as in DQN, with **soft target updates** $\theta^- \leftarrow \tau\theta + (1-\tau)\theta^-$; exploration by **added noise** (Ornstein-Uhlenbeck (OU) or Gaussian)
+- Applications: **AuTO**'s flow scheduling (Chen, Lin, Xu, SIGCOMM 2018), **DRL-TE**'s routing splits (Xu et al., INFOCOM 2018)
 :::
 ::: {.column width="50%"}
 ```{dot}
@@ -1064,7 +1047,7 @@ digraph pipe {
 - **Deployment constraints**: inference in microseconds (**MVFST-RL** in a QUIC stack, Sivakumar et al., 2019); **reproducibility** through a shared benchmark (Park, Pantheon), since seeds move results
 
 ::: {.notes}
-The pipeline every system in the table on the "Where RL Has Been Tried" slide followed. Say
+The pipeline every system in the table on the "Where Reinforcement Learning Has Been Tried" slide followed. Say
 the cost argument plainly: Pensieve trained on the equivalent of years of viewing in a few
 hours because the simulator replaces a real download with a division. Then the three
 environment kinds, and what each trades: a purpose-built suite is clean and comparable but
@@ -1074,11 +1057,11 @@ under another (CausalSim, Alomar et al., NSDI 2023, corrects for that bias). The
 point is the one students need for the hands-on. Chapter: "Simulation Environments".
 :::
 
-## The Sim-to-Real Gap {.mid}
+## What the Simulator Leaves Out {.mid}
 
 ::: {.columns}
 ::: {.column width="52%"}
-- The simulator **omits** what it does not model: competing flows, the CDN, the player's quirks, users, the agent's own effect on the network
+- **This is the sim-to-real gap**: the simulator **omits** what it does not model (competing flows, the CDN, the player's quirks, users, the agent's own effect on the network), and the policy meets all of it live
 - A trace records a network **under some other policy**; replaying it assumes the new policy would have seen the same throughput
 - **Puffer** (Yan et al., NSDI 2020): a public streaming site run as a **blinded randomised trial** found that ABR schemes that won in simulation **struggled to beat a simple buffer-based rule** live; a predictor trained in situ on the site's own data did beat it, and its emulation-trained twin did badly
 - Mitigations: **domain randomisation** (train across many link rates and delays; Tobin et al., 2017), **online fine-tuning** with reduced exploration, training **in situ**
@@ -1185,7 +1168,7 @@ would ever turn the agent on. The chapter also names Sage (Yen, Abbasloo, Chao, 
 than falling back to one. Chapter: "Safe and Constrained Reinforcement Learning".
 :::
 
-## Where RL for Systems Stands {.mid}
+## Where Reinforcement Learning for Systems Stands {.mid}
 
 - **Deployed, with caveats.** Facebook ran an RL ABR policy on a randomised slice of its web video for a week, 30 million sessions, and beat its hand-engineered ABR (Mao et al., ICML RL4RealLife workshop, 2019). Puffer's in-situ-trained controller beat buffer-based ABR (BBA) and MPC-style schemes live, and the site still publishes results daily (Yan et al., NSDI 2020)
 - **Offline RL from production data.** Microsoft's bandwidth-estimation challenge for Teams calls moved from online RL in ns-3 (2021) to **offline RL on real call traces** (Khairy et al., ACM MMSys 2024): simulator-trained estimators did not transfer, and network rewards disagreed with user-rated quality
@@ -1241,8 +1224,8 @@ digraph ho {
 
 ::: {.notes}
 Point back to the slides each part reproduces: "Epsilon-Greedy and Regret" for Part 1, "ABR
-as an MDP" for Part 2, "Q-Learning on ABR" and "Reward Design" for Part 3, "Pitfalls" and
-"The Sim-to-Real Gap" for Part 4. Students write three functions (epsilon-greedy selection,
+as an MDP" for Part 2, "Q-Learning on Adaptive Bitrate" and "Reward Design" for Part 3,
+"Pitfalls" and "What the Simulator Leaves Out" for Part 4. Students write three functions (epsilon-greedy selection,
 the buffer-based heuristic, the Q-update plus epsilon-greedy over the table) and one
 experiment (retrain at penalty 10). With the notebook's seeds their numbers should match
 the slides; if a learner does not beat the baseline, the two knobs are the epsilon and
