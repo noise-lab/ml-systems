@@ -16,3 +16,5 @@ Read that file for the LaTeX conventions and workflow; use these parameters.
 
 For the three-week offering, which has a single combined exam, use
 [`generate-combined.md`](../combined/generate-combined.md) instead.
+
+The checking pass in the base prompt applies in full: four independent checkers, the question-type mix table against the most recent exam of this kind, and the key table, all shown to the instructor before the exam is final.

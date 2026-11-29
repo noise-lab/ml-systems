@@ -24,7 +24,7 @@ questions the instructor got, but you will get questions built from the same inp
 | Hands-ons | The ones the agenda records for the term, not a fixed list |
 | Past exams to imitate | The most recent combined exam(s) (`docs/combined/<YYYY>/`), plus the most recent nine-week midterm and final: a combined exam mixes both |
 | Length | 6 pages (7 if the feedback item spills), **75 points**, designed for 45–50 minutes with the full class period available (the nine-week exams are 4 pages / 50 points) |
-| Question mix | Mostly select-all / multiple choice and yes/no with "Why or why not?"; keep pure short answers to a handful (graded by keyword); where a question has two parts, make one part multiple choice and one a box; end with a 2-point feedback section |
+| Question mix (checked with the question-type mix table from the base prompt's checking pass, shown with the key table) | Mostly select-all / multiple choice and yes/no with "Why or why not?"; keep pure short answers to a handful (graded by keyword); where a question has two parts, make one part multiple choice and one a box; end with a 2-point feedback section |
 | Instructor output | `/Users/feamster/Dropbox/Tmp/exams/ml-systems/combined/<YYYY>/` (not committed until after the exam) |
 
 ## Coverage

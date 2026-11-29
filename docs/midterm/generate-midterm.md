@@ -21,3 +21,5 @@ quality; the pipeline (splits, cross-validation, leakage); evaluation metrics; a
 bias–variance. Include a topic only if that term's agenda covers it in the range
 (drift, for example, is often taught later in the term) and never one the agenda
 says will not be asked.
+
+The checking pass in the base prompt applies in full: four independent checkers, the question-type mix table against the most recent exam of this kind, and the key table, all shown to the instructor before the exam is final.

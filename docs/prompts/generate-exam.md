@@ -110,6 +110,7 @@ Create an exam that:
     }}
   % \gridbox{width}{height}{solution}, e.g. \gridbox{6cm}{1.4cm}{integrity}, inside a tabular with the labels
   ```
+- **Every grid of small labeled boxes says what goes in a box**, in a short parenthetical at the end of the stem ("a word or number per box", "a short phrase per box", "write R, U, or N"), and the instructions carry one sentence saying small boxes take a word, a number, or a short phrase and nothing beyond the box. Students write essays into any unlabeled box.
 - Multiple choice: `\correctanswercircle{}` for correct options, `\answercircle{}`
   otherwise. Keep option text short enough for the two-column layout.
 - **Randomize where the correct answers sit.** The key must not be readable
