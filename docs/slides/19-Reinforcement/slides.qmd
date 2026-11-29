@@ -911,7 +911,7 @@ evaluation; the Puffer deployment later found the sim-to-real gap for ABR is rea
 the next section. Code: github.com/hongzimao/pensieve.
 :::
 
-## Continuous Actions: Deterministic Policies (DDPG) {.mid}
+## When the Action Is a Number: Deep Deterministic Policy Gradient (DDPG) {.mid}
 
 ::: {.columns}
 ::: {.column width="50%"}
@@ -920,8 +920,8 @@ the next section. Code: github.com/hongzimao/pensieve.
 
 $$\nabla_\theta J \approx \mathbb{E}\big[\nabla_a Q_\phi(s,a)\big|_{a=\mu_\theta(s)} \cdot \nabla_\theta \mu_\theta(s)\big]$$
 
-- Stability as in DQN, with **soft target updates** $\theta^- \leftarrow \tau\theta + (1-\tau)\theta^-$; exploration by **added noise** (Ornstein-Uhlenbeck (OU) or Gaussian)
-- Applications: **AuTO**'s flow scheduling (Chen, Lin, Xu, SIGCOMM 2018), **DRL-TE**'s routing splits (Xu et al., INFOCOM 2018)
+- Stability as in DQN, with **soft target updates** $\theta^- \leftarrow \tau\theta + (1-\tau)\theta^-$; exploration by **added noise**
+- Uses: **AuTO** flow scheduling (Chen, Lin, Xu, SIGCOMM 2018), **DRL-TE** routing splits (Xu et al., INFOCOM 2018)
 :::
 ::: {.column width="50%"}
 ```{dot}
