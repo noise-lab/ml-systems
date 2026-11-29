@@ -639,3 +639,17 @@ was partly inaudible the entry says so rather than guessing.
     * **Final flag:** at a high level, how a diffusion model works (a model learned by denoising; Stable Diffusion starts from random noise and learns a denoiser) and its advantages (representing traffic as nPrint images is at least sensible) and disadvantages (no encoding of state, only short sequences, no understanding of protocol semantics, hence the six-finger problem without something like ControlNet); and why state-space models suit network traffic (traffic is stateful, and learning the states gives a more compact and efficient model). Not asked: the mathematics of the denoiser, state machines, the early transformer anomaly-detection work, the evaluation details, and the names of the systems
 * **Not covered:** the rest of the generative-landscape deck beyond the material above; the evaluation and privacy slides of the state-space deck; Hands-On 15 (dimensionality reduction), which was not reached for the second time. Students can run Hands-On 15 on their own; its solution is among those being pushed tonight
 * **Next:** Monday November 30, reinforcement learning, and more about the December 4 final. Enjoy the break
+
+### Meeting 17 (Mon Nov 30)
+
+*Plan; replaced with the record after class.*
+
+- Reinforcement learning for computer systems (Lecture 19; the reading is the textbook's reinforcement-learning chapter)
+    - Decisions rather than predictions: where sequential decision problems show up in networking (bitrate selection, congestion control, scheduling, routing) and why supervised learning does not fit them
+    - Markov decision processes: states, actions, transitions, rewards, discount; policies, value functions, and the Bellman equation; adaptive bitrate streaming written as an MDP
+    - Exploration versus exploitation; multi-armed bandits, epsilon-greedy, regret, upper confidence bounds and Thompson sampling; bandits in systems (server and configuration selection)
+    - Value-based methods: tabular Q-learning and its update rule; from tables to deep Q-networks (function approximation, experience replay, target networks)
+    - Policy gradient and actor-critic methods, with Pensieve (adaptive bitrate streaming) as the worked system; continuous control (DDPG, Aurora)
+    - Simulation, training and deployment: why agents train in simulation, the sim-to-real gap, reward design, safety and fallbacks
+- Hands-On 19: reinforcement learning for adaptive bitrate streaming ([notebook](../notebooks/19-Reinforcement-Clean.html)): an epsilon-greedy bandit over servers, an adaptive-bitrate environment with three heuristic baselines, tabular Q-learning, and a reward-design experiment
+- Housekeeping: Hands-On 15 and 16 solutions are in the private repos; the final is the in-class exam on Friday December 4; Assignment 4 and the project deliverable
