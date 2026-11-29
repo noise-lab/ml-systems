@@ -13,6 +13,7 @@ date: last-modified
 <style>
 .reveal .cell-output-display svg, .reveal .cell-output-display img { width: 100%; height: auto; }
 .reveal .caption { font-size: 0.55em; color: #666666; margin-top: 0.2em; }
+.reveal .slides section.mid { font-size: 0.82em; }
 </style>
 ```
 
@@ -63,12 +64,59 @@ one students miss: a greedy choice that maximises the next reward is usually not
 that maximises the episode.
 :::
 
+## Why RL Fits Networking {.mid}
+
+::: {.columns}
+::: {.column width="54%"}
+- Networking problems are **sequential decisions under uncertainty**, with **delayed or noisy feedback**
+- The environment **evolves partly in response to the agent's actions**: a reroute shifts the traffic the next decision sees; a rate change changes the queues
+- The consequence **shows up well after the decision**: the chunk that drains the buffer stalls the player two chunks later
+- **No labelled dataset of the right action**, only outcomes; the data does not exist until the agent acts
+:::
+::: {.column width="46%"}
+```{dot}
+//| fig-width: 5.6
+//| fig-height: 3.0
+digraph fit {
+  rankdir=TB; nodesep=0.5; ranksep=0.8; bgcolor="transparent";
+  node [shape=box, style="filled,rounded", fontname="Helvetica", fontsize=18, color="#555555", penwidth=1.4, margin="0.26,0.14"];
+  edge [color="#555555", penwidth=1.5, fontname="Helvetica", fontsize=15];
+  agent [label="agent\nrate, route, bitrate", fillcolor="#f2d9a8"];
+  env [label="network\nqueues, traffic, buffer", fillcolor="#cfe3f5"];
+  agent -> env [label="  action now"];
+  env -> agent [label="measurement and\nreward, later  "];
+  env:e -> env:e [label="changed by\nthe action", color="#c05621", fontcolor="#c05621", penwidth=2.6];
+}
+```
+
+:::
+:::
+
+| Problem | State | Action | Reward |
+|---|---|---|---|
+| Congestion control | RTT, throughput, loss | raise, hold or lower the rate | log throughput − δ·log delay |
+| Traffic engineering | traffic matrix, link utilisations | routing weights | −(max link utilisation) |
+| Adaptive bitrate | buffer, throughput, last bitrate | next chunk's bitrate | quality − rebuffering |
+
+::: {.notes}
+The chapter's opening argument, before any algorithm. Four properties make a problem an RL
+problem, and networking has all four: decisions come in sequence under uncertainty; the
+feedback is delayed and noisy; the environment moves partly because of what the agent did
+(the orange loop: reroute a flow and the utilisations the next decision reads have changed,
+raise the rate and the queue you measure next is the queue you filled); and nobody has a
+dataset of correct actions, only outcomes. The table is the chapter's three examples with
+the chapter's own state, action and reward; the ABR row is the hands-on. Say that a
+supervised model can predict throughput, but it cannot tell you what to do with the
+prediction when the thing you do changes the throughput. Chapter: introduction and
+"Mapping MDPs to Networking Problems".
+:::
+
 ## Where RL Has Been Tried in Networking {.smaller}
 
 | System | Problem | State | Action | Reward |
 |---|---|---|---|---|
-| **Pensieve** (Mao, Netravali, Alizadeh, SIGCOMM 2017) | adaptive bitrate | past throughputs, buffer, chunk sizes, last bitrate | next chunk's bitrate | bitrate − rebuffer − switches |
-| **Aurora** (Jay et al., ICML 2019) | congestion control | latency gradient and ratio, sending ratio | change to sending rate (continuous) | +throughput, −latency, −loss |
+| **Pensieve** (Mao, Netravali, Alizadeh, SIGCOMM 2017) | adaptive bitrate | past throughputs and download times, buffer, next chunk sizes, last bitrate | next chunk's bitrate | bitrate − rebuffer − switches |
+| **Aurora** (Jay et al., ICML 2019) | congestion control | history of latency gradient, latency ratio, sending ratio | change to sending rate (continuous) | +throughput, −latency, −loss |
 | **Decima** (Mao et al., SIGCOMM 2019) | cluster scheduling | job DAGs, embedded by a GNN | next stage, executor count | −(jobs in system) |
 | **Learning to Route** (Valadarsky et al., HotNets 2017) | traffic engineering | recent demand matrices | per-link weights | −(max link utilisation) |
 | **Park** (Mao et al., NeurIPS 2019) | benchmark suite | twelve environments, one interface: ABR, congestion control, load balancing, caching, … | | |
@@ -77,11 +125,12 @@ Every row is the same three design decisions: **what the agent sees, what it may
 
 ::: {.notes}
 Do not read the table; pick two rows. Pensieve is the one the hands-on reproduces in
-miniature. Decima is the one whose state is a graph, which is why it needs a GNN. Park is
-there because reproducibility is a real problem in this literature: twelve environments
-behind one Gym-style interface so algorithms can be compared. The sentence under the table
-is the lesson of the whole MDP section: the modelling choices, not the algorithm, usually
-decide whether the project works. See the chapter, "Mapping MDPs to Networking Problems".
+miniature. Decima is the one whose state is a graph, which is why it needs a GNN (a slide
+later on). Park is there because reproducibility is a real problem in this literature:
+twelve environments behind one Gym-style interface so algorithms can be compared. The
+sentence under the table is the lesson of the whole MDP section: the modelling choices, not
+the algorithm, usually decide whether the project works. See the chapter, "Mapping MDPs to
+Networking Problems".
 :::
 
 ## What Makes Systems Hard for RL
@@ -139,7 +188,7 @@ An MDP is a tuple $(\mathcal{S}, \mathcal{A}, T, R, \gamma)$:
 - $R(s, a, s')$: the **reward** for that transition
 - $\gamma \in [0, 1)$: the **discount**; how much the future counts
 
-**Markov property**: the next state depends only on the current state and action. If it does not, put recent history into the state.
+**Markov property**: the next state depends only on the current state and action. If it does not (a **POMDP**), put recent history into the state.
 :::
 ::: {.column width="54%"}
 ```{dot}
@@ -159,7 +208,8 @@ digraph mdp {
   mid -> high [label="small: 1.0, +0.3", color="#2f855a"];
   mid -> mid [label="big: 0.6, +1.9", color="#c05621"];
   mid -> low [label="big: 0.4, +1.9", color="#c05621", constraint=false];
-  high -> high [label="big: 0.8, +1.9", color="#c05621"];
+  high:w -> high:w [label="small: 1.0, +0.3", color="#2f855a"];
+  high:e -> high:e [label="big: 0.8, +1.9", color="#c05621"];
   high -> mid [label="big: 0.2, +1.9", color="#c05621", constraint=false];
 }
 ```
@@ -173,12 +223,14 @@ A three-state MDP for a video player (illustrative numbers). Each arrow is *acti
 ::: {.notes}
 Walk the toy. In "buffer low", the big chunk pays 1.9 when it arrives in time but stalls
 with probability 0.7, and a stall is −8; the small chunk is safe. In "buffer high" the big
-chunk is almost free. The point of the picture: the best action depends on the state, and
-the value of an action includes where it leaves you. The chapter's networking versions of
-the tuple: states are measurements (RTT, queue lengths, utilisations), actions are knobs
-(window, weights, channel), T is stochastic because the network has other users. Define
-POMDP in one sentence and say what every practical system does about it: the last k
-measurements go into the state, as Pensieve does with eight throughput samples.
+chunk is almost free, and the small chunk just wastes quality. The point of the picture: the
+best action depends on the state, and the value of an action includes where it leaves you.
+The chapter's networking versions of the tuple: states are measurements (RTT, queue lengths,
+utilisations), actions are knobs (window, weights, channel), T is stochastic because the
+network has other users, and a congestion-control reward might be log(throughput) minus
+delta times log(delay). Define POMDP in one sentence and say what every practical system
+does about it: the last k measurements go into the state, as Pensieve does with eight
+throughput samples.
 :::
 
 ## Policies and Value Functions
@@ -228,17 +280,17 @@ policy methods search over pi directly (REINFORCE), and actor-critic does both. 
 expectation forms are in the appendix.
 :::
 
-## ABR as an MDP
+## ABR as an MDP {.mid}
 
 ::: {.columns}
 ::: {.column width="46%"}
 The Hands-On 19 environment:
 
-- **State**: (**buffer** bucket, **throughput** bucket, **last bitrate**)
-- **Action**: the bitrate of the next **4-second chunk**, one of four
-- **Transition**: download time = chunk size / throughput; the buffer drains while downloading, gains 4 s when the chunk lands; the trace is **synthetic and stochastic**
+- **State**: (**buffer** bucket: <4, 4–8, 8–12, 12–20, >20 s; **throughput** bucket, cut at the four bitrates; **last bitrate**) = **5 × 5 × 4 = 100 states**
+- **Action**: the bitrate of the next **4-second chunk**: 300, 750, 1200 or 1850 kbps
+- **Transition**: download time = chunk size / throughput from a **synthetic, stochastic trace**; the buffer drains while downloading, gains 4 s when the chunk lands, caps at 30 s; a session is 200 chunks
 - **Reward** (Pensieve's linear QoE): $\;r = \text{bitrate} - 4.3 \times \text{rebuffer s} - 1 \times |\Delta \text{bitrate}|$
-- **Baselines**: fixed lowest, rate-based, buffer-based
+- **Baselines**: fixed lowest, rate-based, buffer-based (students write the last)
 :::
 ::: {.column width="54%"}
 ```{dot}
@@ -266,13 +318,14 @@ One chunk of the ABR loop. The buffer couples decisions across time: the penalty
 
 ::: {.notes}
 This slide is a contract with the hands-on: the same state, action and reward appear in the
-notebook. Things to point at. The state is discretised so a table can hold it; the
-discretisation is a design decision the Pitfalls slide and the hands-on both poke at. The
-reward's three terms and their weights come from Pensieve's QoE_lin, and the weights are
-arbitrary: 4.3 per second of stall says one second of rebuffering costs about as much as
-the quality difference between the lowest and highest bitrate over two chunks. The hands-on
-changes that number and watches the policy change. Baselines first, learner second: the
-learner has to beat buffer-based, which is a strong heuristic.
+notebook, with these exact bucket edges and bitrates. Things to point at. The state is
+discretised so a table can hold it; the discretisation is a design decision the Pitfalls
+slide and the hands-on both poke at. The reward's three terms and their weights come from
+Pensieve's QoE_lin, and the weights are arbitrary: in Pensieve's ladder the top bitrate is
+4.3 Mbps, so one second of stall erases one chunk at top quality; on the hands-on's ladder
+(top 1.85) it erases more than two. The hands-on changes that number and watches the policy
+change. Baselines first, learner second: the learner has to beat buffer-based, which is a
+strong heuristic that students write themselves.
 :::
 
 ## Exploration vs. Exploitation
@@ -289,17 +342,19 @@ learner has to beat buffer-based, which is a strong heuristic.
 ![](images/bandit-best-arm.svg)
 
 ::: {.caption}
-Four servers, unknown latencies, 200 runs averaged (`figures.py`). Pure greedy locks onto whatever looked best after the first few requests and plateaus; ε = 0.1 keeps checking and finds the fastest server about nine times in ten.
+The hands-on's four servers, 2,000 requests, 50 runs (`figures.py` reproduces the notebook). Pure greedy locks onto whatever looked fastest after one request each: at the end it is on the right server in 62% of runs. ε = 0.1 is on it 92% of the time; ε = 0.3 only 77%, because three requests in ten are random.
 :::
 :::
 :::
 
 ::: {.notes}
-The figure is from the hands-on's own Part 1 setup. Pure greedy plateaus near 0.8 here
-because in about a fifth of the runs an early noisy sample made the fastest server look
-slow, and greedy never revisited it. Epsilon 0.1 climbs to about 0.92 and would go higher
-with a decaying epsilon; epsilon 0.3 wastes 30 percent of its requests on random servers
-forever, so it sits lower. The tradeoff is the next section's subject in its purest form.
+The figure is from the hands-on's own Part 1 setup: four servers with mean latencies 100,
+70, 80 and 90 ms and 35 ms of noise, so the gap between the best and second-best server is
+smaller than the noise. Pure greedy plateaus at 0.62 because in 38 percent of the runs an
+early sample made the best server look slow and greedy never revisited it. Epsilon 0.1
+climbs to about 0.92 and would go higher with a decaying epsilon; epsilon 0.3 identifies the
+best server in every run but wastes 30 percent of its requests on random servers forever, so
+it sits at 0.77. The tradeoff is the next section's subject in its purest form.
 Chapter: "Exploration Strategies".
 :::
 
@@ -319,7 +374,7 @@ configuration tuning), and because they isolate exploration. Chapter: "Multi-Arm
 ::: {.column width="50%"}
 - **K arms**, each with an unknown reward distribution; one choice per round, one reward back
 - No state transitions: this round's choice does not change the next round's options
-- **Regret** after $n$ rounds: $\;\sum_{t=1}^{n} \big(\mu^* - \mu_{a_t}\big)$, the reward given up by not always playing the best arm
+- **Regret** after $T$ rounds: $\;\sum_{t=1}^{T} \big(\mu^* - \mu_{a_t}\big)$, the reward given up by not always playing the best arm
 - A good algorithm has regret that grows **sublinearly**: it keeps learning, so its mistakes thin out
 - Hands-On Part 1: four servers, unknown mean latency, reward = −latency
 :::
@@ -332,17 +387,17 @@ digraph bandit {
   node [shape=box, style="filled,rounded", fontname="Helvetica", fontsize=16, color="#555555", penwidth=1.4, margin="0.16,0.09"];
   edge [color="#555555", penwidth=1.5, fontname="Helvetica", fontsize=13];
   client [label="client\nestimate μ̂ per server\npick one per request", fillcolor="#f2d9a8"];
-  a [label="server A\nμ = 120 ms ± 25", fillcolor="#cfe3f5"];
-  b [label="server B\nμ = 95 ms ± 25", fillcolor="#cfe3f5"];
-  c [label="server C\nμ = 80 ms ± 25", fillcolor="#d9efd3"];
-  d [label="server D\nμ = 105 ms ± 25", fillcolor="#cfe3f5"];
-  client -> a; client -> b; client -> c [label="best, but unknown"]; client -> d;
-  c -> client [label="one latency sample", style=dashed, constraint=false];
+  a [label="server 0\nμ = 100 ms ± 35", fillcolor="#cfe3f5"];
+  b [label="server 1\nμ = 70 ms ± 35", fillcolor="#d9efd3"];
+  c [label="server 2\nμ = 80 ms ± 35", fillcolor="#cfe3f5"];
+  d [label="server 3\nμ = 90 ms ± 35", fillcolor="#cfe3f5"];
+  client -> a; client -> b [label="best, but unknown"]; client -> c; client -> d;
+  b -> client [label="one latency sample", style=dashed, constraint=false];
 }
 ```
 
 ::: {.caption}
-The hands-on's bandit: the client knows nothing about the servers except the latencies it has observed. Every request is both a decision and a measurement.
+The hands-on's bandit: the client knows nothing about the servers except the latencies it has observed. Every request is both a decision and a measurement. The noise (35 ms) is larger than the gap between the two best servers (10 ms).
 :::
 :::
 :::
@@ -353,35 +408,35 @@ and the chosen arm's mean, summed. It is a quantity the experimenter can compute
 the simulator knows the true means; the agent cannot. Linear regret means the agent keeps
 making the same mistake at a constant rate (pure greedy stuck on the wrong server, or a
 fixed epsilon exploring forever); sublinear regret means mistakes become rarer. Chapter
-examples: a wireless access point choosing a channel, AuTO scheduling short flows by
-priority level.
+examples: a wireless access point choosing a channel, AuTO's data-centre flow scheduling.
 :::
 
 ## Epsilon-Greedy and Regret
 
 ::: {.columns}
 ::: {.column width="46%"}
-- ε = 0: regret grows **linearly in the runs where greedy locked onto the wrong server**; the average hides a bimodal outcome
-- ε = 0.1: a small, steady exploration tax, and the curve **bends toward flat** once the estimates are right
-- ε = 0.3: the agent finds the best server quickly, then pays for a **random request three times in ten, forever**
+- ε = 0: regret grows **linearly in the 38% of runs where greedy locked onto the wrong server**; the average hides a bimodal outcome
+- ε = 0.1: a small, steady exploration tax, and the curve **bends** once the estimates are right: half of greedy's regret
+- ε = 0.3: finds the best server in every run, then pays for a **random request three times in ten, forever**; its line **crosses greedy's**
 - Fix: **decay ε** (or use the bonus-based rules on the next slide) so exploration fades as uncertainty does
 :::
 ::: {.column width="54%"}
 ![](images/bandit-regret.svg)
 
 ::: {.caption}
-Cumulative regret, 1,000 requests, averaged over 200 runs (`figures.py`). Final regret: 3,018 ms (ε = 0), 2,665 ms (ε = 0.1), 6,231 ms (ε = 0.3).
+Cumulative regret, 2,000 requests, mean of 50 runs (`figures.py`, the notebook's Part 1 plot). Final regret: 8,486 ms (ε = 0), 4,565 ms (ε = 0.1), 9,506 ms (ε = 0.3).
 :::
 :::
 :::
 
 ::: {.notes}
-This is the Part 1 figure the hands-on reproduces. Ask why epsilon 0.3 is worse than greedy
-even though it finds the best server: a fixed exploration rate is a fixed per-round tax, and
-over a long horizon the tax dominates. Ask why greedy is not even worse: in most runs greedy
-happens to lock onto the best or second-best server, and the average is pulled down by the
-runs where it did not. The hands-on asks students to look at individual runs for exactly
-this reason. Decaying epsilon is the pragmatic fix; the next slide is the principled one.
+This is the Part 1 figure the hands-on reproduces, with its numbers. Ask why epsilon 0.3 ends
+worse than greedy even though it finds the best server every time: a fixed exploration rate
+is a fixed per-round tax (0.3 times the average gap of about 15 ms per request), and over a
+long horizon the tax dominates; the two curves cross around request 1,400. Ask why greedy
+is not even worse: in 62 percent of runs it happens to lock onto the best server, and the
+average is pulled up by those runs. The hands-on's table reports that fraction. Decaying
+epsilon is the pragmatic fix; the next slide is the principled one.
 :::
 
 ## UCB and Thompson Sampling
@@ -394,10 +449,10 @@ this reason. Decaying epsilon is the pragmatic fix; the next slide is the princi
 
 ::: {.notes}
 Intuition only; the hands-on uses epsilon-greedy. Left panel: the grey bars are the estimates
-and the purple whiskers are the bonus; server D has been tried five times, so its bonus is
-large enough to beat server C's higher estimate, and UCB picks it; after that pull its bonus
+and the purple whiskers are the bonus; server 3 has been tried five times, so its bonus is
+large enough to beat server 1's better estimate, and UCB picks it; after that pull its bonus
 shrinks. Right panel: four posteriors; Thompson draws one sample from each and plays the
-max, so the wide server D curve gets picked occasionally even though its mean is lowest.
+max, so the wide server 3 curve gets picked occasionally even though its mean is low.
 Both are "optimism in the face of uncertainty". In systems, the chapter notes, exploration
 degrades service, so conservative or constrained variants are preferred.
 :::
@@ -408,8 +463,8 @@ degrades service, so conservative or constrained variants are preferred.
 ::: {.column width="50%"}
 - **A/B testing** is a two-armed bandit run badly: fixed split, no adaptation. Bandit allocation sends more traffic to the arm that is winning
 - **Server or CDN selection**: arms are replicas or edge sites, reward is latency or throughput
-- **Configuration tuning**: arms are settings. **Configanator** (Naseer et al., NSDI 2022) is a **contextual bandit**: the client's network characteristics are the context, the actions are TLS, HTTP and congestion-control settings on the CDN server
-- **Protocol selection**: Mutant (Pappone et al., 2025) picks among Cubic, BBR and Vegas with LinUCB from measured conditions
+- **Configuration tuning**: arms are settings. **Configanator** (Naseer et al., NSDI 2022) is a **contextual bandit**: the client's network is the context, the arms are TLS, HTTP and congestion-control settings on the CDN server
+- **Protocol selection**: Mutant (Pappone et al., 2025) picks among Cubic, BBR and Vegas with LinUCB; a **constrained** variant caps how often it may switch
 :::
 ::: {.column width="50%"}
 ```{dot}
@@ -440,9 +495,9 @@ A contextual bandit for CDN configuration, in the shape of Configanator: context
 Contextual bandits sit between bandits and MDPs: the context matters, but the action does not
 affect the next context, so there is still no planning. That is exactly the configuration
 tuning setting, which is why Configanator could use it. The constrained-bandit point from
-the chapter belongs here too: switching a configuration or a routing rule has a cost of its
-own, and constrained formulations limit how often the agent may switch or bound the chance
-of degraded service. Chapter: "Contextual and Constrained Bandits", "Additional Networking
+the chapter: switching a configuration or a routing rule has a cost of its own, and
+constrained formulations limit how often the agent may switch or bound the chance of
+degraded service. Chapter: "Contextual and Constrained Bandits", "Additional Networking
 Examples".
 :::
 
@@ -456,7 +511,7 @@ and read the policy off it. Four slides: the update rule, the hands-on's learner
 version, and what goes wrong. Chapter: "Value-Based Methods".
 :::
 
-## Q-Learning
+## Q-Learning {.mid}
 
 ::: {.columns}
 ::: {.column width="52%"}
@@ -464,9 +519,9 @@ Keep a **table** of $Q(s, a)$, all zeros to start. After taking $a$ in $s$, seei
 
 $$Q(s,a) \leftarrow (1-\alpha)\,Q(s,a) + \alpha\Big[r + \gamma \max_{a'} Q(s',a')\Big]$$
 
-- $\alpha$: **learning rate**; how far to move toward the new estimate
-- $r + \gamma \max_{a'} Q(s', a')$: the **target**, one sample of the Bellman right-hand side
-- **Off-policy**: the target uses the best next action whatever the agent does next, so ε-greedy exploration does not bias it
+- Equivalently $Q(s,a) \leftarrow Q(s,a) + \alpha\,\delta$ with **TD error** $\delta = r + \gamma \max_{a'} Q(s',a') - Q(s,a)$: the notebook's one line
+- $\alpha$: **learning rate**; the **target** $r + \gamma \max_{a'} Q(s', a')$ is one sample of the Bellman right-hand side
+- **Model-free** (never learns $T$ or $R$) and **off-policy** (the max in the target means ε-greedy exploration does not bias it)
 - Converges to $Q^*$ if every pair is visited forever and $\alpha$ decays (Watkins and Dayan, 1992)
 :::
 ::: {.column width="48%"}
@@ -498,47 +553,50 @@ One update touches one cell. The target borrows the best value in the next row, 
 ::: {.notes}
 Work the numbers in the diagram aloud: the agent was in a low-buffer state, fetched the 0.75
 chunk, got 0.75 of reward with no stall, and landed in a mid-buffer state whose best cell is
-6.2. The target is 0.75 plus 0.9 times 6.2. The old cell moves a tenth of the way toward it.
-Two things to stress. First, "model-free": the agent never learns T or R, only Q. Second,
-the off-policy property: the max in the target means exploration (the random actions) does
-not corrupt the estimate, which is why epsilon-greedy and Q-learning go together.
-Chapter: "Tabular Q-Learning".
+6.2. The target is 0.75 plus 0.9 times 6.2. The old cell moves a tenth of the way toward it
+(alpha 0.1). The two forms of the update are the same algebra; the notebook writes the
+second, with the bracket called the temporal-difference error. Two things to stress. First,
+"model-free": the agent never learns T or R, only Q. Second, the off-policy property: the
+max in the target means exploration (the random actions) does not corrupt the estimate,
+which is why epsilon-greedy and Q-learning go together. Chapter: "Tabular Q-Learning".
 :::
 
-## Q-Learning on ABR
+## Q-Learning on ABR {.mid}
 
 ::: {.columns}
 ::: {.column width="50%"}
 ![](images/abr-learning-curve.svg)
 
 ::: {.caption}
-Greedy policy evaluated on five held-out sessionss every 50 episodes (`figures.py`, α = 0.05, γ = 0.9, ε decays 1 → 0.05). Final QoE 53 against 48 (buffer-based), 33 (rate-based), 18 (fixed lowest).
+The notebook's learner (`figures.py`; 1,000 episodes, γ = 0.9, α 0.3 → 0.01, ε 1 → 0.05), greedy policy scored on the 20 held-out sessions every 25 episodes. Final QoE 177 vs 157 (buffer-based), 143 (rate-based), 55 (fixed lowest).
 :::
 :::
 ::: {.column width="50%"}
-![](images/abr-qtable.svg)
+![](images/abr-policy-grid.svg)
 
 ::: {.caption}
-One slice of the 96 × 4 table: with mid throughput and the last chunk at 0.75 Mbps, the greedy choice (orange box) steps up as the buffer grows.
+The notebook's "What did it learn?" table: the greedy bitrate for every (buffer, throughput) after a 750 kbps chunk.
 :::
 :::
 :::
 
-- The table has **6 × 4 × 4 = 96 states × 4 actions**; the learner sees a few thousand sessions and outperforms the heuristics it was never told about
-- The learned slice **reads like a buffer-based rule**, with the throughput bucket and the switch penalty folded in
+- **400 cells, 1,000 sessions, 78 states visited**; it **beats the heuristics it was never told about**: fewer stalls (6.6 s vs 8.9) and switches (43 vs 61) per session
+- The grid is **a buffer rule with a rate correction**, and more cautious than the 10/16/22 s heuristic
 
 ::: {.notes}
-This is Part 3 of the hands-on, run ahead of time. Left: the curve is noisy early because
-epsilon is high and the table is empty; the greedy policy crosses the buffer-based line after
-roughly a thousand episodes and settles above it. Right: read the slice as a policy. With an
-empty buffer the best action is the lowest bitrate; as the buffer grows the greedy choice
-climbs. That is the buffer-based heuristic, rediscovered, with one difference: the learner
-also knows the switch penalty, so it hesitates to jump two levels at once. Students'
-numbers will differ (their traces are theirs), but the shape should match. If it does not,
-the first suspects are epsilon decaying too fast and too few episodes.
+This is Part 3 of the hands-on, run ahead of time with the notebook's own seeds, so these
+are the numbers students will see. Left: the faint grey line is what the notebook itself
+plots, the exploring episodes' QoE; the purple line is the greedy policy on the held-out
+sessions, which crosses the buffer-based line around episode 275 and settles above it.
+Right: read the grid as a policy. A rate-based policy would be constant down each column, a
+buffer-based one constant across each row; this is neither, and it is more conservative
+than the heuristic because the switch penalty and the −4.3 stalls both punish ambition. The
+top row was never visited: with the buffer below 4 s the agent is always mid-stall or just
+started. Students' numbers will match if they keep the seeds; if their learner does not beat
+buffer-based, the first suspects are epsilon or alpha decaying too fast and too few episodes.
 :::
 
-## From Tables to Networks: DQN
+## From Tables to Networks: DQN {.mid}
 
 ```{dot}
 //| fig-width: 12.4
@@ -560,48 +618,52 @@ digraph dqn {
 ```
 
 - **Function approximation**: a network replaces the table, so continuous and large state spaces work (Mnih et al., *Nature* 2015)
-- **Experience replay** breaks the correlation between consecutive transitions; the **target network** stops the target moving with every update
-- Uses: **Orca** picks congestion-control strategies (Abbasloo et al., SIGCOMM 2020); **NeuroCuts** learns packet-classification trees (Liang et al., SIGCOMM 2019)
-- The hands-on **stays tabular** on purpose: 96 states fit in a table, and the policy can be read off it
+- **Experience replay** breaks the correlation between consecutive transitions; the **target network** stops the target moving with every update; **Double DQN** (van Hasselt et al., AAAI 2016) picks the next action with one network and scores it with the other, to curb overestimation
+- The chapter's networking examples all **shrink the decision** and hand the rest to a classical algorithm: **Orca** adjusts CUBIC's window (Abbasloo et al., SIGCOMM 2020), **CFR-RL** picks which flows to reroute, then solves an LP (Zhang et al., 2020), **NeuroCuts** picks tree splits for packet classification (Liang et al., SIGCOMM 2019)
+- The hands-on **stays tabular** on purpose: 100 states fit in a table, and the policy can be read off it
 
 ::: {.notes}
 Same update rule, three engineering changes. Say why each exists, from the chapter: a
 network generalises, so an update for one state moves estimates for many; consecutive
 transitions are correlated, so train on random samples of the past (replay); the target
 depends on the network being trained, so compute it with a frozen copy (target network).
-Double DQN (van Hasselt et al., AAAI 2016) decouples choosing the best next action from
-evaluating it, which addresses the overestimation on the next slide. And the honest reason
-the hands-on is tabular: with 96 states a table is the better tool, and students can read
-the policy.
+Double DQN decouples choosing the best next action from evaluating it, which addresses the
+overestimation on the next slide. The networking bullet's real lesson is the shrinking of
+the action space: none of the three systems lets the network decide everything. (The chapter
+files all three under DQN; the published Orca agent is a continuous actor-critic over a
+scaling factor for CUBIC's window, so quote the design, not the algorithm, if asked.) And the
+honest reason the hands-on is tabular: with 100 states a table is the better tool, and
+students can read the policy.
 :::
 
-## Pitfalls
+## Pitfalls {.mid}
 
 ::: {.columns}
 ::: {.column width="48%"}
 - **Discretisation**: too coarse and two different situations share a cell; too fine and the table is sparse and learns slowly. Buckets are a model choice, not a detail
-- **Overestimation**: the max in the target picks the luckiest estimate, so Q drifts upward. Double DQN separates selection from evaluation
-- **Sample efficiency**: every cell needs many visits; here 5,000 sessions for 384 cells. Real networks do not hand out 5,000 sessions to an experiment
+- **Overestimation**: the max in the target picks the luckiest estimate, so Q drifts upward; Double DQN separates selection from evaluation
+- **Sample efficiency**: 1,000 sessions for 400 cells, and 22 states never seen. Real networks do not hand out 1,000 sessions to an experiment
+- **Rare, expensive events**: one stall can score −40, and a late unlucky sample would overturn a cell: why the notebook decays α as well as ε
 - **Non-stationarity**: a table learned on one trace distribution is wrong on another; the held-out evaluation is the honest check
 :::
 ::: {.column width="52%"}
 ![](images/abr-discretization.svg)
 
 ::: {.caption}
-Same learner and traces, three buffer discretisations (`figures.py`). Three buckets lose detail; twelve buckets (192 states) learn more slowly and end lower; six is the sweet spot for this budget.
+Same learner and trace, three buffer discretisations (`figures.py`). Two buckets (40 states) cannot tell a 6-second buffer from a 9-second one and end at 139; fifteen buckets (300 states) learn more slowly and end at 169; the notebook's five end at 177.
 :::
 :::
 :::
 
 ::: {.notes}
 The figure is the hands-on's Part 4 discretisation question, answered empirically. Ask the
-room before revealing which curve ends highest: most guess that finer is better. Twelve
-buckets ends lower because each cell is visited a quarter as often, so the estimates are
-still noisy when epsilon has decayed; with four times the episodes it would catch up. Three
-buckets ends lower for a different reason: it cannot express "buffer is 8 seconds" versus
-"buffer is 2 seconds". The general statement is bias versus variance, the same tradeoff as
-everywhere in this course. Chapter: the DQN section on overestimation and the summary's
-remarks on sample efficiency.
+room before revealing which curve ends highest: most guess that finer is better. Fifteen
+buckets ends lower because each cell is visited a third as often, so the estimates are
+still noisy when epsilon and alpha have decayed; with three times the episodes it would
+catch up. Two buckets ends lower for a different reason: it cannot express "buffer is 9
+seconds" versus "buffer is 6 seconds", so it cannot time the step up. The general statement
+is bias versus variance, the same tradeoff as everywhere in this course. Chapter: the DQN
+section on overestimation and the summary's remarks on sample efficiency.
 :::
 
 # Policy Gradient and Actor-Critic {.center}
@@ -611,22 +673,23 @@ remarks on sample efficiency.
 ::: {.notes}
 Value methods need a max over actions, which fails for continuous or huge action spaces,
 and they produce deterministic policies. Policy methods parameterise pi directly and
-follow the gradient of expected reward. Four slides: the idea, the actor-critic
-architecture, Pensieve as the worked system, and the continuous-control variant.
-Chapter: "Policy Gradient Methods", "Actor-Critic Methods", "DDPG".
+follow the gradient of expected reward. Five slides: the idea, the actor-critic
+architecture, Pensieve as the worked system, the continuous-control variant, and what
+changes when there are many agents or the state is a graph.
+Chapter: "Policy Gradient Methods", "Actor-Critic Methods", "DDPG", "Advanced Topics".
 :::
 
-## Learning the Policy Directly
+## Learning the Policy Directly {.mid}
 
 ::: {.columns}
 ::: {.column width="54%"}
 - Parameterise the policy: $\pi_\theta(a \mid s)$ outputs a **distribution over actions**, discrete or **continuous** (a mean and a variance); exploration is built in, no ε needed
-- Objective: expected return $J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta}\big[\sum_t \gamma^t r_t\big]$ over whole **trajectories**
+- Objective: the expected return $J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta}\big[\sum_t \gamma^t r_t\big]$ over whole **trajectories** (a session)
 - **REINFORCE** (Williams, 1992): run the policy, then make the actions that preceded high returns more likely:
 
 $$\nabla_\theta J(\theta) = \mathbb{E}\Big[\sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t)\,\big(G_t - b(s_t)\big)\Big]$$
 
-- $G_t$: the return from step $t$; the **baseline** $b(s_t)$ cuts variance without bias
+- $G_t$: the return from step $t$; the **baseline** $b(s_t)$ cuts variance without bias. With $b = V(s)$ the weight is the **advantage** $A = Q(s,a) - V(s)$
 :::
 ::: {.column width="46%"}
 ```{dot}
@@ -656,14 +719,16 @@ The equation is the policy gradient theorem (Sutton, McAllester, Singh, Mansour,
 in its practical form; the statement is in the appendix. Say the intuition before the
 symbols: you cannot backpropagate through the network you are controlling, but you can
 nudge the probability of each action you took in proportion to how well things went after
-it. Two consequences for systems. Continuous actions (a sending rate) come for free by
-outputting a Gaussian. Variance is the problem: a whole session's return depends on many
-later random events, so a single lucky session misleads. The baseline is the fix, and when
-the baseline is a learned value function you have the next slide.
+it. In ABR a trajectory is a whole session, and the return for choosing a bitrate at chunk t
+is the QoE of the rest of the session. Two consequences for systems. Continuous actions (a
+sending rate) come for free by outputting a Gaussian. Variance is the problem: a whole
+session's return depends on many later random events, so a single lucky session misleads.
+The baseline is the fix: it does not change the expectation, and when it is a learned value
+function you have the next slide.
 Chapter: "The REINFORCE Algorithm", "Variance Reduction with Baselines".
 :::
 
-## Actor-Critic
+## Actor-Critic {.mid}
 
 ::: {.columns}
 ::: {.column width="46%"}
@@ -671,7 +736,7 @@ Chapter: "The REINFORCE Algorithm", "Variance Reduction with Baselines".
 - **Critic**: a value estimate $V_\phi(s)$, trained by temporal difference, like Q-learning
 - The critic is the baseline, and more: the **TD advantage** $A_t = r_t + \gamma V_\phi(s_{t+1}) - V_\phi(s_t)$ judges an action **after one step**, not after the whole session
 - **A3C** (Mnih et al., ICML 2016): many agents in parallel environments push gradients asynchronously; Pensieve trains with it
-- **PPO** (Schulman et al., 2017) clips each update so one bad batch cannot wreck the policy; Aurora uses it
+- **PPO** (Schulman et al., 2017) clips the probability ratio $\pi_\theta / \pi_{\theta_{\text{old}}}$ to $[1-\epsilon, 1+\epsilon]$, so one batch cannot move the policy far; Aurora uses it
 :::
 ::: {.column width="54%"}
 ```{dot}
@@ -703,12 +768,12 @@ in one system. The critic solves REINFORCE's two problems at once: it is the bas
 it lets the agent evaluate an action after one transition instead of waiting for the
 session to end. A3C's contribution is parallelism: sixteen agents on sixteen different
 throughput traces, gradients merged asynchronously, which is both faster and a form of
-domain randomisation. PPO's clipped objective is in the chapter; the one-sentence version
+domain randomisation. PPO's clipped objective is in the appendix; the one-sentence version
 is "never move the policy far in one update", which matters for a congestion controller
 that must not flip from timid to aggressive in one step. Chapter: "Actor-Critic Methods".
 :::
 
-## Pensieve: ABR with Actor-Critic
+## Pensieve: ABR with Actor-Critic {.mid}
 
 ```{dot}
 //| fig-width: 12.4
@@ -729,6 +794,7 @@ digraph pensieve {
 
 - **Mao, Netravali, Alizadeh, SIGCOMM 2017**: no network model, no fixed heuristic; the policy is learned from the reward alone
 - **Trained entirely in simulation** on throughput traces, then evaluated in emulation and on real networks; reported **12 to 25% higher average QoE than the best prior scheme** (robustMPC)
+- The chapter's own A2C example shows the learned behaviour: when the link rate drops, the policy **keeps a higher bitrate for a few more chunks and spends the buffer it built**, instead of reacting to the last throughput sample
 - The hands-on is Pensieve with a **table in place of the network**: same state ingredients, same reward, four bitrates instead of six
 
 ::: {.notes}
@@ -743,14 +809,17 @@ evaluation; the Puffer deployment later found the sim-to-real gap for ABR is rea
 the next section. Code: github.com/hongzimao/pensieve.
 :::
 
-## DDPG and Continuous Control
+## DDPG and Continuous Control {.mid}
 
 ::: {.columns}
 ::: {.column width="50%"}
 - Many knobs are **continuous**: a sending rate, a routing weight in [0, 1], a power level. No max over actions is available
-- **Stochastic policy gradient** handles it with a Gaussian output; **Aurora** (Jay et al., ICML 2019) does this with PPO: the action is a change to the sending rate
-- **DDPG** (Lillicrap et al., ICLR 2016): a **deterministic actor** $\mu_\theta(s)$ and a critic $Q_\phi(s, a)$; the actor follows the critic's gradient $\nabla_a Q$. Replay buffer, soft target updates, exploration by **added noise**
-- Uses: **AuTO** sets long-flow rates (Chen et al., SIGCOMM 2018); **DRL-TE** sets routing weights (Xu et al., 2018)
+- **Stochastic policy gradient** handles it with a Gaussian output; **Aurora** (Jay et al., ICML 2019) does this with PPO, the action being a change to the sending rate
+- **DDPG** (Lillicrap et al., ICLR 2016): a **deterministic actor** $\mu_\theta(s)$ and a critic $Q_\phi(s, a)$; the actor climbs the critic by the chain rule:
+
+$$\nabla_\theta J \approx \mathbb{E}\big[\nabla_a Q_\phi(s,a)\big|_{a=\mu_\theta(s)} \cdot \nabla_\theta \mu_\theta(s)\big]$$
+
+- Replay buffer, **soft target updates** $\theta^- \leftarrow \tau\theta + (1-\tau)\theta^-$, exploration by **added noise**. Uses: **AuTO**'s flow scheduling (Chen, Lin, Xu, SIGCOMM 2018), **DRL-TE**'s routing splits (Xu et al., INFOCOM 2018)
 :::
 ::: {.column width="50%"}
 ```{dot}
@@ -781,10 +850,63 @@ One slide, two routes to a continuous action. Aurora's route is the stochastic p
 the previous slides: PPO with a Gaussian over rate changes, trained in a simple simulator,
 and the paper's point is that it generalises to conditions beyond its training range.
 DDPG's route is deterministic: the actor outputs the rate, the critic is a Q-network over
-(state, rate), and the actor's gradient is the chain rule through the critic. The three
-stability tricks are DQN's (replay, target networks) plus soft target blending, and because
-the actor is deterministic, exploration has to be injected as noise. Chapter: "Deep
-Deterministic Policy Gradient (DDPG)".
+(state, rate), and the actor's gradient is the chain rule through the critic: the critic
+says which way the action should move, the actor's Jacobian says how to move the weights to
+do it. The three stability tricks are DQN's (replay, a target network) with the target
+blended slowly instead of copied, and because the actor is deterministic, exploration has to
+be injected as noise (Ornstein-Uhlenbeck or Gaussian). Chapter: "Deep Deterministic Policy
+Gradient (DDPG)".
+:::
+
+## Many Agents, Graph-Shaped State {.mid}
+
+::: {.columns}
+::: {.column width="52%"}
+- Networks are **distributed**: many senders, switches or sites decide at once. To each agent the others are a **non-stationary** environment, the joint action space is exponential, and **credit assignment** is unclear
+- **Centralised training, decentralised execution** (Lowe et al., NIPS 2017): a critic that sees everything while training, policies that see only local state when deployed; an SDN controller offline, switches at line rate
+- **Teal** (Xu et al., SIGCOMM 2023): one shared policy per WAN edge site, trained centrally, near-optimal traffic engineering with no central solver at run time
+- **Graph neural networks as the state encoder**: an MLP needs a fixed-size input, so a policy trained on 20 nodes cannot see 50; a GNN aggregates each node's neighbours layer by layer and **transfers across topologies**. **Decima** embeds job DAGs this way; Teal embeds the network
+:::
+::: {.column width="48%"}
+```{dot}
+//| fig-width: 5.8
+//| fig-height: 4.8
+digraph ctde {
+  rankdir=TB; nodesep=0.3; ranksep=0.45; bgcolor="transparent";
+  node [shape=box, style="filled,rounded", fontname="Helvetica", fontsize=15, color="#555555", penwidth=1.4, margin="0.14,0.08"];
+  edge [color="#555555", penwidth=1.5, fontname="Helvetica", fontsize=12];
+  critic [label="central critic (training only)\nsees every site's state and action", fillcolor="#d9efd3"];
+  g [label="GNN state encoder\nnode ← aggregate(neighbours), repeated\nsame weights for any topology", fillcolor="#eeeeee"];
+  a1 [label="site A policy\nlocal state → split ratios", fillcolor="#f2d9a8"];
+  a2 [label="site B policy\n(shared weights)", fillcolor="#f2d9a8"];
+  a3 [label="site C policy\n(shared weights)", fillcolor="#f2d9a8"];
+  net [label="WAN: shared links,\nmax utilisation is the reward", fillcolor="#cfe3f5"];
+  g -> a1; g -> a2; g -> a3;
+  a1 -> net; a2 -> net; a3 -> net;
+  net -> critic [label="all observations", style=dashed, constraint=false];
+  critic -> a1 [label="advantages", style=dashed, constraint=false];
+  critic -> a2 [style=dashed, constraint=false]; critic -> a3 [style=dashed, constraint=false];
+}
+```
+
+::: {.caption}
+Centralised training with decentralised execution, in the shape of Teal: a graph encoder feeds per-site policies with shared weights; the critic that coordinates them exists only in training.
+:::
+:::
+:::
+
+::: {.notes}
+The chapter's "Advanced Topics" in one slide; it is in the reading, so students will ask.
+Two problems, two tools. Multi-agent: when every sender learns at once, each one's
+environment keeps changing under it, and nobody knows whose action earned the team's
+reward. CTDE is the practical answer: let a central critic with full information assign
+credit during training, then deploy policies that need only local state, which is exactly
+what a network can afford (a controller offline, switches on their own at line rate). Graph
+state: an MLP's input is a fixed vector, so a topology change breaks the policy; a GNN
+computes each node's embedding from its neighbours with the same weights everywhere, so the
+policy transfers to a network or a job DAG it never saw. Decima (SIGCOMM 2019) is the
+scheduling example, Teal (SIGCOMM 2023) the traffic-engineering one; Teal uses both tools.
+Chapter: "Multi-Agent Reinforcement Learning", "Graph Neural Networks for RL".
 :::
 
 # Simulation, Training, and Deployment {.center}
@@ -792,9 +914,9 @@ Deterministic Policy Gradient (DDPG)".
 > Where networking RL projects succeed or fail.
 
 ::: {.notes}
-The algorithms are the smaller half of the problem. Four slides on the pipeline: why
+The algorithms are the smaller half of the problem. Five slides on the pipeline: why
 training happens in simulation, what the simulator leaves out, how the reward shapes the
-policy, and how a deployed agent is kept from hurting anyone.
+policy, how a deployed agent is kept from hurting anyone, and where the field stands.
 Chapter: "Simulation, Training, and Deployment", "Safe and Constrained RL".
 :::
 
@@ -810,7 +932,7 @@ digraph pipe {
   traces [label="measurements\ntraces, topologies,\nworkloads", fillcolor="#cfe3f5"];
   sim [label="simulator or emulator\ntrace replay (Pensieve) · ns-3 (ns3-gym)\nMininet (Iroko) · Park", fillcolor="#eeeeee"];
   train [label="training\nmillions of episodes,\nexploration is free", fillcolor="#f2d9a8"];
-  eval [label="evaluation\nheld-out sessionss,\nemulated paths (Pantheon)", fillcolor="#eeeeee"];
+  eval [label="evaluation\nheld-out sessions,\nemulated paths (Pantheon)", fillcolor="#eeeeee"];
   deploy [label="deployment\nfast inference, little\nexploration, monitoring", fillcolor="#d9efd3"];
   traces -> sim -> train -> eval -> deploy;
   deploy -> traces [label="new measurements", style=dashed, constraint=false];
@@ -820,26 +942,26 @@ digraph pipe {
 - **Why simulate**: RL needs millions of interactions, and exploration on a live network degrades service for real users
 - **Three kinds of environment**: purpose-built suites (**Park**, Mao et al., NeurIPS 2019; Iroko), **simulator bridges** (ns3-gym), **trace replay** (Pensieve)
 - **Evaluate on held-out data**, as the hands-on does: a policy tuned on its training traces has memorised them, not learned ABR
-- **Reproducibility**: seeds and hyperparameters move results a lot; a shared benchmark (Park, Pantheon) is the fix
+- **Deployment constraints**: inference in microseconds (**MVFST-RL** in a QUIC stack, Sivakumar et al., 2019); **reproducibility** through a shared benchmark (Park, Pantheon), since seeds move results
 
 ::: {.notes}
-The pipeline every system in the table on slide 4 followed. Say the cost argument plainly:
-Pensieve trained on the equivalent of years of viewing in a few hours because the simulator
-replaces a real download with a division. Then the three environment kinds, and what each
-trades: a purpose-built suite is clean and comparable but abstract; a bridged simulator
-keeps the protocol models but is slow; trace replay is grounded in real conditions but a
-trace recorded under one policy may not predict outcomes under another (CausalSim, Alomar
-et al., NSDI 2023, corrects for that bias). The held-out point is the one students need for
-the hands-on. Chapter: "Simulation Environments".
+The pipeline every system in the table on the "Where RL Has Been Tried" slide followed. Say
+the cost argument plainly: Pensieve trained on the equivalent of years of viewing in a few
+hours because the simulator replaces a real download with a division. Then the three
+environment kinds, and what each trades: a purpose-built suite is clean and comparable but
+abstract; a bridged simulator keeps the protocol models but is slow; trace replay is
+grounded in real conditions but a trace recorded under one policy may not predict outcomes
+under another (CausalSim, Alomar et al., NSDI 2023, corrects for that bias). The held-out
+point is the one students need for the hands-on. Chapter: "Simulation Environments".
 :::
 
-## The Sim-to-Real Gap
+## The Sim-to-Real Gap {.mid}
 
 ::: {.columns}
 ::: {.column width="52%"}
 - The simulator **omits** what it does not model: competing flows, the CDN, the player's quirks, users, the agent's own effect on the network
 - A trace records a network **under some other policy**; replaying it assumes the new policy would have seen the same throughput
-- **Puffer** (Yan et al., NSDI 2020): a year-long randomised experiment with real users found that ABR policies that won in simulation **struggled to beat a simple buffer-based rule** live
+- **Puffer** (Yan et al., NSDI 2020): a public streaming site run as a **blinded randomised trial** found that ABR schemes that won in simulation **struggled to beat a simple buffer-based rule** live; a predictor trained in situ on the site's own data did beat it, and its emulation-trained twin did badly
 - Mitigations: **domain randomisation** (train across many link rates and delays; Tobin et al., 2017), **online fine-tuning** with reduced exploration, training **in situ**
 :::
 ::: {.column width="48%"}
@@ -869,13 +991,16 @@ The gap is everything in the right-hand box that the left-hand box lacks. Puffer
 ::: {.notes}
 Puffer is the most important empirical result in this section, so give it a minute: a
 public video-streaming site run as a randomised controlled trial, tens of thousands of
-users over more than a year, algorithms assigned at random per session. Schemes that had
-beaten BBA in simulation did not do so in deployment; a model trained in situ on the
-site's own data did. The lesson for the hands-on's Part 4 questions: the simulator is a
-hypothesis about the world, and the throughput trace was recorded under some other ABR
-policy, so it cannot show how the network would have responded to this one. Domain
-randomisation is the engineering answer; in situ training is the scientific one.
-Chapter: "Simulation Environments" (the mitigation list) and the Puffer paragraph.
+users and tens of stream-years, algorithms assigned at random per session. Schemes that had
+beaten BBA in simulation (Pensieve among them) did not do so in deployment; Fugu, a model
+trained in situ on the site's own data, did, and the same model trained in emulation did
+badly. Fugu is a supervised transmission-time predictor inside a classical controller, not
+an RL agent, which is itself part of the lesson. The lesson for the hands-on's Part 4
+questions: the simulator is a hypothesis about the world, and the throughput trace was
+recorded under some other ABR policy, so it cannot show how the network would have
+responded to this one. Domain randomisation is the engineering answer; in situ training is
+the scientific one. Chapter: "Simulation Environments" (the mitigation list) and the Puffer
+paragraph.
 :::
 
 ## Reward Design
@@ -883,20 +1008,24 @@ Chapter: "Simulation Environments" (the mitigation list) and the Puffer paragrap
 ![](images/abr-reward-penalty.svg)
 
 - **The reward is the specification.** Three learners, identical in every way except the rebuffer penalty, produce three different controllers
-- Penalty 1: the agent **accepts stalls** for bitrate (about 23 s of rebuffering per session). Penalty 4.3: the Pensieve weight, under 4 s. Penalty 20: it **protects the buffer** and gives up a little bitrate
+- Penalty 1: the agent **buys 90 kbps with 41 seconds of stalls** per 13-minute session. Penalty 4.3: the Pensieve weight, 6.6 s. Penalty 10: it **protects the buffer**, 2.6 s of stalls for 200 kbps less
+- Compare total QoE only **under the same reward**: scored at 4.3 the three policies earn 40, 177 and 163; each policy wins under the reward it was trained for
 - **Reward hacking** (Amodei et al., 2016): the agent optimises the scalar you wrote, not the thing you meant; rewarding throughput alone yields a sender that fills every queue
-- Hands-On Part 3 ends with exactly this experiment: change the penalty, retrain, watch the policy move
+- Hands-On Part 3 ends with exactly this experiment: 4.3 → 10, retrain, watch the policy move
 
 ::: {.notes}
-The figure is the hands-on's penalty experiment run in advance. Three bars per panel, one
-per penalty weight, on held-out sessionss. Read left to right: average bitrate barely
-moves; rebuffering falls from about 23 seconds to under 2; switches move too because the
-switch penalty is now relatively more or less important. The lesson is from the chapter's
-reward-design paragraphs: a reward is a proxy for an operator's goal, and the agent will find
-the cheapest way to score it. Ask what a penalty of zero would produce (always the highest
-bitrate, constant stalling) and what a penalty of a thousand would (the lowest bitrate,
-forever). Multi-objective rewards such as Aurora's are the norm because networking goals
-are never one number.
+The figure is the hands-on's penalty experiment run in advance; the 4.3 and 10 bars are the
+notebook's own numbers and the penalty-1 run is added for contrast. Three bars per panel,
+one per penalty weight, means over the 20 held-out sessions. Read left to right: bitrate
+drops a little, rebuffering collapses from 41 seconds to under 3, switches move too because
+the switch penalty is now relatively more or less important. The QoE point matters for the
+hands-on: a total QoE is only comparable between policies scored under the same reward,
+which is why the notebook asks students to score both policies at both penalties. The
+lesson is from the chapter's reward-design paragraphs: a reward is a proxy for an
+operator's goal, and the agent will find the cheapest way to score it. Ask what a penalty
+of zero would produce (always the highest bitrate, constant stalling) and what a penalty of
+a thousand would (the lowest bitrate, forever). Multi-objective rewards such as Aurora's
+are the norm because networking goals are never one number.
 :::
 
 ## Safety and Guardrails
@@ -920,9 +1049,9 @@ digraph safe {
 }
 ```
 
-- **Hybrid designs** bound the worst case: **Orca** runs CUBIC and lets the agent pick strategies on top (Abbasloo et al., SIGCOMM 2020); Sage (Yen et al., SIGCOMM 2023) adds failure detection
-- **Constrained MDPs** add hard requirements via Lagrangian penalties; **control-barrier layers** filter actions so a constraint is never violated (Dinh et al., 2024)
-- **Conservative exploration**: start from a known-good policy and widen slowly; **Genet** (Xia et al., SIGCOMM 2022) uses classical algorithms as a training curriculum
+- **Hybrid designs** bound the worst case: **Orca** runs CUBIC and lets the agent adjust it coarsely (Abbasloo et al., SIGCOMM 2020); **Genet** (Xia et al., SIGCOMM 2022) uses classical algorithms as a training curriculum, pushing the agent into the conditions where it still trails them
+- **Constrained MDPs** add hard requirements via Lagrangian penalties (CLARA for 5G slicing, Liu et al., 2021); **control-barrier layers** filter actions so a constraint is never violated (Dinh et al., 2024)
+- **Conservative exploration**: clip actions to a band around a classical algorithm's choice; start from a known-good policy and widen slowly
 - **Monitor** reward and state drift in production; the environment the agent learned is not permanent
 
 ::: {.notes}
@@ -931,16 +1060,31 @@ approaches: bounded actions, a fallback classical algorithm, and monitoring. The
 verdict is worth quoting: hybrid approaches are the most practical for now, but each needs its
 fallback engineered by hand, and formal safety with RL's performance is open. Students
 sometimes read a fallback as an admission of failure; reframe it as the reason an operator
-would ever turn the agent on. Chapter: "Safe and Constrained Reinforcement Learning".
+would ever turn the agent on. The chapter also names Sage (Yen, Abbasloo, Chao, SIGCOMM
+2023) here; its design is on the next slide, since it learns from classical schemes rather
+than falling back to one. Chapter: "Safe and Constrained Reinforcement Learning".
 :::
 
-# Hands-On 19 Preview {.center}
+## Where RL for Systems Stands {.mid}
 
-> Bandits, an ABR environment, tabular Q-learning, and the questions that matter.
+- **Deployed, with caveats.** Facebook ran an RL ABR policy on a randomised slice of its web video for a week, 30 million sessions, and beat its hand-engineered ABR (Mao et al., ICML RL4RealLife workshop, 2019). Puffer's in-situ-trained controller beat BBA and MPC-style schemes live, and the site still publishes results daily (Yan et al., NSDI 2020)
+- **Offline RL from production data.** Microsoft's bandwidth-estimation challenge for Teams calls moved from online RL in ns-3 (2021) to **offline RL on real call traces** (Khairy et al., ACM MMSys 2024): simulator-trained estimators did not transfer, and network rewards disagreed with user-rated quality
+- **Learned policy, classical runtime.** NVIDIA's RL congestion controller for data-centre NICs ships as **decision trees distilled from the network**, about 500× faster, for a microsecond budget (Fuhrer et al., IEEE CCGrid 2023). **Sage** learns congestion control offline from traces of forty years of heuristics (Yen, Abbasloo, Chao, SIGCOMM 2023)
+- **Foundation-model policies.** **NetLLM** adapts a 7B-parameter LLM with task heads for ABR, viewport prediction and cluster scheduling (Wu et al., SIGCOMM 2024); whether it survives the sim-to-real test is open
+- **The verdict so far**: a well-tuned heuristic (BBA, BBR, CUBIC) is still the bar. Learned components win when trained on the deployment's own data, deciding a small part of the problem, inside a classical safety net
 
 ::: {.notes}
-About forty minutes. The notebook is self-contained; the deck's figures were made with the
-same design, so students can check their shapes against the slides.
+A currency slide; everything on it was verified against the papers' own pages. The
+through-line: the field moved from "replace the heuristic" (Pensieve, Aurora) to "learn the
+part the heuristic gets wrong, from the system's own data, and keep the heuristic around".
+Facebook's week-long deployment is the one large-scale positive result for RL ABR; Puffer is
+the one large-scale negative result for simulation-trained RL ABR, and both are true. The
+Microsoft challenge is the cleanest statement of the lesson from an operator: the 2021
+edition trained in ns-3 and the policies did not transfer, so the 2024 edition handed out
+real Teams traces and asked for offline RL (the winner used implicit Q-learning). NVIDIA's
+distillation to decision trees is the inference-latency point made concrete: the neural
+network is the training artefact, not the deployed one. NetLLM is where the newest work is
+going; treat it as a research direction, not a result.
 :::
 
 ## Hands-On 19: Four Parts
@@ -952,9 +1096,9 @@ digraph ho {
   rankdir=LR; nodesep=0.3; ranksep=0.45; bgcolor="transparent";
   node [shape=box, style="filled,rounded", fontname="Helvetica", fontsize=16, color="#555555", penwidth=1.4, margin="0.16,0.09"];
   edge [color="#555555", penwidth=1.5];
-  p1 [label="Part 1 · bandit\nfour servers, unknown latency\nε-greedy, ε ∈ {0, 0.1, 0.3}\ncumulative regret", fillcolor="#cfe3f5"];
-  p2 [label="Part 2 · ABR environment\n4 bitrates, 4 s chunks, synthetic trace\nQoE = bitrate − 4.3·stall − 1·switch\nthree baselines", fillcolor="#f2d9a8"];
-  p3 [label="Part 3 · Q-learning\ndecaying ε, held-out sessions\nthen change the rebuffer penalty", fillcolor="#d9efd3"];
+  p1 [label="Part 1 · bandit\nfour servers, 70–100 ms, σ = 35 ms\nwrite ε-greedy; ε ∈ {0, 0.1, 0.3}\n2,000 requests × 50 runs, regret", fillcolor="#cfe3f5"];
+  p2 [label="Part 2 · ABR environment\n4 bitrates, 4 s chunks, synthetic trace\nQoE = bitrate − 4.3·stall − 1·switch\ntwo baselines given, write buffer-based", fillcolor="#f2d9a8"];
+  p3 [label="Part 3 · Q-learning\nwrite the update and ε-greedy\n1,000 episodes, ε and α decay\n20 held-out sessions, then penalty 10", fillcolor="#d9efd3"];
   p4 [label="Part 4 · questions\ndiscretisation · sim-to-real\nreward design · other formulations", fillcolor="#f8d7c4"];
   p1 -> p2 -> p3 -> p4;
 }
@@ -964,23 +1108,27 @@ digraph ho {
 ::: {.column width="50%"}
 **What to look for**
 
-- Part 1: is regret linear or bending? Look at **single runs**, not only the average
-- Part 2: which baseline wins on your trace, and **why** (buffer-based should)
+- Part 1: is regret linear or bending? In what fraction of runs does greedy end on the **wrong server**?
+- Part 2: which baseline wins on your trace, and **why** (buffer-based should, by about 13 QoE)
 :::
 ::: {.column width="50%"}
 &nbsp;
 
-- Part 3: does the greedy policy **cross the buffer-based line**, and does the Q-table slice read like a rule?
+- Part 3: does the greedy policy **beat the buffer-based line** on the held-out sessions, and does the policy table read like a rule?
 - Part 4: there is no right answer to the discretisation question; there is a **measured** one
 :::
 :::
 
 ::: {.notes}
-Point back to the slides each part reproduces: slide 13 for Part 1, slide 9 for Part 2,
-slides 18 and 29 for Part 3, slides 20 and 28 for Part 4. Expect epsilon decay and episode
-count to be the two knobs students touch when their learner does not beat the baseline.
-The last question (other networking formulations) is a good pre-breakout prompt: ask each
-group to write state, action, reward for one problem that is not ABR.
+Point back to the slides each part reproduces: "Epsilon-Greedy and Regret" for Part 1, "ABR
+as an MDP" for Part 2, "Q-Learning on ABR" and "Reward Design" for Part 3, "Pitfalls" and
+"The Sim-to-Real Gap" for Part 4. Students write three functions (epsilon-greedy selection,
+the buffer-based heuristic, the Q-update plus epsilon-greedy over the table) and one
+experiment (retrain at penalty 10). With the notebook's seeds their numbers should match
+the slides; if a learner does not beat the baseline, the two knobs are the epsilon and
+alpha schedules and the episode count. The last question (other networking formulations)
+is a good pre-breakout prompt: ask each group to write state, action, reward for one
+problem that is not ABR.
 :::
 
 ## Key Takeaways
@@ -990,7 +1138,7 @@ group to write state, action, reward for one problem that is not ABR.
 3. **Exploration is unavoidable and, in production, expensive.** ε-greedy, UCB, and Thompson sampling are three prices for the same information; regret measures the bill
 4. **Value methods learn Q and take the max; policy methods learn π directly; actor-critic does both.** Tabular Q-learning solved the hands-on; Pensieve needed A3C
 5. **The reward is the specification**, and the agent will find the cheapest way to score it
-6. **Simulation makes training possible and deployment risky.** Hold out data, randomise, fine-tune, and keep a classical fallback
+6. **Simulation makes training possible and deployment risky.** Hold out data, randomise, train on the system's own data, and keep a classical fallback
 
 ::: {.notes}
 Tie back to the course arc: supervised models in earlier lectures predicted QoE from
@@ -1015,36 +1163,48 @@ debrief. Question 1 surfaces who has internalised the bandit versus MDP distinct
 4 connects to the guardrails slide and is a good cold call.
 :::
 
-# Appendix: The Math {.center}
+## Appendix: Value Equations {.smaller}
 
-> The three equations the body slides paraphrased.
-
-::: {.notes}
-Not taught in the main pass; for a student who wants the statements the body slides
-summarised. Notation follows the chapter.
-:::
-
-## Bellman Optimality, Q-Learning, and the Policy Gradient {.smaller}
-
-**Value functions and Bellman optimality** (Bellman, 1957):
+**Value functions and Bellman optimality** (Bellman, 1957), in the chapter's notation:
 
 $$V^\pi(s) = \mathbb{E}\Big[\sum_{t=0}^{\infty} \gamma^t R(s_t,a_t,s_{t+1}) \,\Big|\, s_0 = s, \pi\Big], \qquad
-Q^*(s,a) = \sum_{s'} T(s,a,s')\Big[R(s,a,s') + \gamma \max_{a'} Q^*(s',a')\Big], \qquad \pi^*(s) = \arg\max_a Q^*(s,a)$$
+Q^\pi(s,a) = \mathbb{E}\Big[\sum_{t=0}^{\infty} \gamma^t R(s_t,a_t,s_{t+1}) \,\Big|\, s_0 = s, a_0 = a, \pi\Big]$$
+
+$$Q^*(s,a) = \sum_{s'} T(s,a,s')\Big[R(s,a,s') + \gamma \max_{a'} Q^*(s',a')\Big], \qquad \pi^*(s) = \arg\max_a Q^*(s,a)$$
 
 **Q-learning update** (Watkins and Dayan, 1992), learning rate $\alpha$, discount $\gamma$; converges to $Q^*$ when every pair is visited infinitely often and $\alpha$ decays appropriately:
 
 $$Q(s,a) \leftarrow (1-\alpha)\,Q(s,a) + \alpha\Big[r + \gamma \max_{a'} Q(s',a')\Big]$$
 
-**Policy gradient theorem** (Sutton, McAllester, Singh, Mansour, 1999), for $J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta}\big[\sum_t \gamma^t r_t\big]$ and return $G_t = \sum_{k \ge t} \gamma^{k-t} r_k$:
-
-$$\nabla_\theta J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta}\Big[\sum_{t} \nabla_\theta \log \pi_\theta(a_t \mid s_t)\,\big(G_t - b(s_t)\big)\Big], \qquad
-A(s_t,a_t) \approx r_t + \gamma V_\phi(s_{t+1}) - V_\phi(s_t)$$
-
-The baseline $b$ may be any function of the state without biasing the gradient; choosing $b = V_\phi$ gives the advantage, and the one-step temporal-difference form on the right is what an actor-critic uses.
+**DQN** (Mnih et al., 2015) replaces the table with $Q_\theta$, trains on mini-batches from a replay buffer, and uses a frozen copy $\theta^-$ for the target; **Double DQN** (van Hasselt et al., 2016) scores $\arg\max_{a'} Q_\theta(s',a')$ with $Q_{\theta^-}$ instead of taking $\max_{a'} Q_{\theta^-}(s',a')$.
 
 ::: {.notes}
-Three statements, no derivations. The chapter gives the expectation forms of V and Q, the
-Bellman equation, the tabular update, REINFORCE with a baseline, and the TD advantage, in
-that order; the DDPG actor gradient and PPO's clipped surrogate are in the chapter and not
-restated here.
+Not taught in the main pass; for a student who wants the statements the body slides
+summarised. Notation follows the chapter: T for the transition function, R for the reward
+on a transition, V and Q as expectations over trajectories.
+:::
+
+## Appendix: Policy Equations {.smaller}
+
+**Policy gradient theorem** (Sutton, McAllester, Singh, Mansour, 1999), for $J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta}\big[\sum_t \gamma^t r_t\big]$ and return $G_t = \sum_{k \ge t} \gamma^{k-t} r_k$; the baseline $b$ may be any function of the state without biasing the gradient, and $b = V$ gives the advantage $A(s,a) = Q(s,a) - V(s)$:
+
+$$\nabla_\theta J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta}\Big[\sum_{t} \nabla_\theta \log \pi_\theta(a_t \mid s_t)\,\big(G_t - b(s_t)\big)\Big]$$
+
+**Actor-critic** replaces $G_t - b(s_t)$ with the one-step temporal-difference advantage from a learned critic $V_\phi$:
+
+$$A(s_t,a_t) \approx r_t + \gamma V_\phi(s_{t+1}) - V_\phi(s_t), \qquad \nabla_\theta J(\theta) \approx \mathbb{E}\big[\nabla_\theta \log \pi_\theta(a_t \mid s_t)\, A(s_t,a_t)\big]$$
+
+**PPO's clipped surrogate** (Schulman et al., 2017), with ratio $\rho_t = \pi_\theta(a_t \mid s_t) / \pi_{\theta_{\text{old}}}(a_t \mid s_t)$ and $\epsilon \approx 0.1$ to $0.2$:
+
+$$L^{\text{CLIP}}(\theta) = \mathbb{E}\Big[\min\big(\rho_t A_t,\; \text{clip}(\rho_t, 1-\epsilon, 1+\epsilon)\, A_t\big)\Big]$$
+
+**DDPG's actor gradient** (Lillicrap et al., 2016), deterministic actor $\mu_\theta$, critic $Q_\phi$, soft target update $\theta^- \leftarrow \tau_{\text{soft}}\theta + (1-\tau_{\text{soft}})\theta^-$:
+
+$$\nabla_\theta J(\theta) \approx \mathbb{E}\Big[\nabla_a Q_\phi(s,a)\big|_{a=\mu_\theta(s)} \cdot \nabla_\theta \mu_\theta(s)\Big]$$
+
+::: {.notes}
+The four statements from the chapter's policy-side sections, no derivations: REINFORCE with
+a baseline, the TD advantage an actor-critic uses, PPO's clip (the ratio is 1 when the new
+policy agrees with the old one; the min with the clipped term removes the incentive to move
+further than epsilon), and the DDPG chain rule through the critic.
 :::

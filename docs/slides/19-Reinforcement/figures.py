@@ -1,30 +1,39 @@
 #!/usr/bin/env python3
 """Generated figures for the 19-Reinforcement deck (run with a Python that has
 numpy and matplotlib: /usr/local/bin/python3.12 figures.py). Writes SVGs to
-images/. Every figure comes from a small simulation in this file, seeded, so the
-deck can be regenerated exactly.
+images/. Every figure comes from a simulation in this file that reproduces the
+Hands-On 19 notebook (docs/notebooks/19-Reinforcement-Clean.ipynb) line for
+line: the same four servers, the same trace generator, the same ABREnv, the same
+baselines, the same training schedule and seeds. The numbers printed here are
+therefore the numbers students see in the notebook's own tables, and the
+slides quote them.
 
-  bandit-regret.svg          cumulative regret of epsilon-greedy over four servers
-                             with unknown latency, epsilon in {0, 0.1, 0.3}
-  bandit-best-arm.svg        fraction of rounds the truly fastest server is chosen;
-                             pure greedy plateaus (it never tries the server it
-                             underestimated)
+  bandit-regret.svg          cumulative regret of epsilon-greedy over the hands-on's
+                             four servers, epsilon in {0, 0.1, 0.3}, 2,000 requests,
+                             mean of 50 runs (the notebook's Part 1 plot)
+  bandit-best-arm.svg        fraction of runs choosing the truly fastest server at
+                             each request; pure greedy plateaus (it never retries
+                             a server it underestimated)
   ucb-thompson.svg           UCB: estimate plus confidence bonus per server;
                              Thompson: one posterior per server
-  abr-learning-curve.svg     tabular Q-learning on the ABR MDP, held-out QoE per
-                             evaluation against the three baselines
-  abr-qtable.svg             one slice of the learned Q-table (buffer bucket x
-                             action at a middle throughput bucket)
-  abr-discretization.svg     the same learner with 3, 6 and 12 buffer buckets
+  abr-learning-curve.svg     the notebook's Part 3 learner, greedy policy evaluated
+                             on the 20 held-out sessions every 25 episodes, against
+                             the three baselines
+  abr-policy-grid.svg        the notebook's "What did it learn?" table as a picture:
+                             greedy bitrate per (buffer bucket, throughput bucket)
+                             after a 750 kbps chunk
+  abr-discretization.svg     the same learner with 2, 5 and 15 buffer buckets
   abr-reward-penalty.svg     what the learned policy does when the rebuffer
-                             penalty changes (average bitrate, rebuffering,
-                             switches on the held-out trace)
+                             penalty changes (1, 4.3, 10); the 4.3 and 10 bars are
+                             the notebook's own Part 3 experiment
 
-The ABR environment follows the Hands-On 19 design: four bitrates, four-second
-chunks, a synthetic throughput trace, state = (buffer bucket, throughput bucket,
-last bitrate), reward = bitrate utility - 4.3 x rebuffer seconds - 1 x |bitrate
-change| in Mbps (the linear QoE from the Pensieve paper), baselines fixed-lowest,
-rate-based and buffer-based.
+Hands-on constants (do not change here without changing the notebook): bitrates
+300/750/1200/1850 kbps, 4-second chunks, 200-chunk sessions, 30 s buffer cap,
+buffer buckets at 4/8/12/20 s, throughput buckets at the bitrate levels, reward =
+bitrate (Mbps) - 4.3 x rebuffer seconds - 1 x |bitrate change| (Pensieve's
+linear QoE), one training trace with 10% log-normal jitter, 20 held-out traces,
+1,000 episodes, gamma 0.9, alpha 0.3 -> 0.01 and epsilon 1 -> 0.05 decaying
+geometrically over the first 80% of training.
 """
 from pathlib import Path
 
@@ -32,6 +41,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+import pandas as pd
 
 matplotlib.rcParams.update({
     "svg.fonttype": "none",
@@ -49,61 +59,86 @@ GREEN = "#2f855a"
 PURPLE = "#6b46c1"
 LIGHT = "#bbbbbb"
 
+SEED = 0   # the notebook's SEED
+
 
 # ----------------------------------------------------------------------------
-# Part 1: bandits over four servers
+# Part 1: bandits over four servers (verbatim from the notebook)
 # ----------------------------------------------------------------------------
-LATENCY_MS = np.array([120.0, 95.0, 80.0, 105.0])   # true mean latency per server
-LATENCY_SD = 25.0                                    # noise on each request
-SERVER_NAMES = ["server A", "server B", "server C", "server D"]
+class ServerBandit:
+    def __init__(self, latency_means, latency_std, rng):
+        self.means = np.asarray(latency_means, dtype=float)
+        self.std = float(latency_std)
+        self.rng = rng
+        self.n_arms = len(self.means)
+
+    def pull(self, arm):
+        latency = max(1.0, self.rng.normal(self.means[arm], self.std))
+        return -latency
+
+    def regret_of(self, arm):
+        return self.means[arm] - self.means.min()
 
 
-def run_bandit(epsilon, rounds, rng):
-    """Epsilon-greedy over four servers. Reward is negative latency. Returns the
-    per-round regret and the indicator 'chose the best server'."""
-    best = LATENCY_MS.min()
-    est = np.zeros(4)
-    n = np.zeros(4)
-    regret = np.empty(rounds)
-    best_chosen = np.empty(rounds)
-    for t in range(rounds):
-        if rng.random() < epsilon:
-            a = rng.integers(4)
-        else:
-            a = int(np.argmax(est)) if n.sum() > 0 else int(rng.integers(4))
-        lat = LATENCY_MS[a] + LATENCY_SD * rng.standard_normal()
-        n[a] += 1
-        est[a] += (-lat - est[a]) / n[a]          # running mean of reward
-        regret[t] = LATENCY_MS[a] - best           # expected regret this round
-        best_chosen[t] = a == int(np.argmin(LATENCY_MS))
-    return regret, best_chosen
+LATENCY_MEANS = [100.0, 70.0, 80.0, 90.0]   # ms; server 1 is best
+LATENCY_STD = 35.0
+SERVER_NAMES = ["server 0", "server 1", "server 2", "server 3"]
+EPSILONS = [0.0, 0.1, 0.3]
+N_RUNS = 50
+STEPS = 2000
 
 
-def bandit_figures(rounds=1000, seeds=200):
-    eps_list = [(0.0, ORANGE, "ε = 0 (pure greedy)"),
-                (0.1, BLUE, "ε = 0.1"),
-                (0.3, GREEN, "ε = 0.3")]
+def select_action(Q, epsilon, rng):
+    if rng.random() < epsilon:
+        return int(rng.integers(len(Q)))
+    return int(np.argmax(Q))
+
+
+def run_bandit(epsilon, steps=STEPS, seed=0):
+    """One run; returns cumulative regret per step, the 'chose the best server'
+    indicator per step, and the final estimates."""
+    rng = np.random.default_rng(seed)
+    bandit = ServerBandit(LATENCY_MEANS, LATENCY_STD, rng)
+    Q = np.zeros(bandit.n_arms)
+    N = np.zeros(bandit.n_arms)
+    regret = np.zeros(steps)
+    best = np.zeros(steps)
+    total = 0.0
+    best_arm = int(np.argmin(LATENCY_MEANS))
+    for t in range(steps):
+        a = select_action(Q, epsilon, rng)
+        r = bandit.pull(a)
+        N[a] += 1
+        Q[a] += (r - Q[a]) / N[a]
+        total += bandit.regret_of(a)
+        regret[t] = total
+        best[t] = a == best_arm
+    return regret, best, Q
+
+
+def bandit_figures():
+    styles = {0.0: (ORANGE, "ε = 0 (pure greedy)"), 0.1: (BLUE, "ε = 0.1"), 0.3: (GREEN, "ε = 0.3")}
     curves = {}
-    for eps, _, _ in eps_list:
-        reg = np.zeros(rounds)
-        best = np.zeros(rounds)
-        for s in range(seeds):
-            r, b = run_bandit(eps, rounds, np.random.default_rng(1000 + s))
-            reg += np.cumsum(r)
-            best += b
-        curves[eps] = (reg / seeds, best / seeds)
+    for eps in EPSILONS:
+        runs = [run_bandit(eps, STEPS, seed=s) for s in range(N_RUNS)]
+        mean_regret = np.mean([r for r, _, _ in runs], axis=0)
+        best_frac = np.mean([b for _, b, _ in runs], axis=0)
+        found_best = np.mean([np.argmax(Q) == np.argmin(LATENCY_MEANS) for _, _, Q in runs])
+        curves[eps] = (mean_regret, best_frac, found_best)
+        print(f"eps={eps}: regret after {STEPS} steps = {mean_regret[-1]:.1f} ms; "
+              f"runs ending up preferring the best server = {found_best:.2f}; "
+              f"best-server rate over the last 200 requests = {best_frac[-200:].mean():.2f}")
 
     fig, ax = plt.subplots(figsize=(6.4, 4.2))
-    for eps, color, label in eps_list:
-        reg, _ = curves[eps]
+    for eps in EPSILONS:
+        color, label = styles[eps]
+        reg = curves[eps][0]
         ax.plot(reg, color=color, lw=2.2, label=label)
-        ax.annotate(f"{reg[-1]:,.0f} ms", (rounds - 1, reg[-1]), xytext=(6, 0),
+        ax.annotate(f"{reg[-1]:,.0f} ms", (STEPS - 1, reg[-1]), xytext=(6, 0),
                     textcoords="offset points", va="center", fontsize=11, color=GREY)
-        print(f"eps={eps}: cumulative regret after {rounds} rounds = {reg[-1]:.0f} ms, "
-              f"best-server rate in last 100 rounds = {curves[eps][1][-100:].mean():.2f}")
-    ax.set_xlabel("requests (rounds)")
-    ax.set_ylabel("cumulative regret (ms of latency above the best server)")
-    ax.set_xlim(0, rounds * 1.12)
+    ax.set_xlabel("request number")
+    ax.set_ylabel("cumulative regret (ms of extra latency)")
+    ax.set_xlim(0, STEPS * 1.14)
     ax.legend(loc="upper left", frameon=False, fontsize=11)
     ax.grid(True, color="#eeeeee")
     fig.tight_layout()
@@ -111,15 +146,15 @@ def bandit_figures(rounds=1000, seeds=200):
     plt.close(fig)
 
     fig, ax = plt.subplots(figsize=(6.4, 4.2))
-    k = 25
+    k = 50
     kern = np.ones(k) / k
-    for eps, color, label in eps_list:
-        _, best = curves[eps]
-        sm = np.convolve(best, kern, mode="valid")
-        ax.plot(np.arange(k - 1, rounds), sm, color=color, lw=2.2, label=label)
+    for eps in EPSILONS:
+        color, label = styles[eps]
+        sm = np.convolve(curves[eps][1], kern, mode="valid")
+        ax.plot(np.arange(k - 1, STEPS), sm, color=color, lw=2.2, label=label)
     ax.set_ylim(0, 1.02)
-    ax.set_xlabel("requests (rounds)")
-    ax.set_ylabel("fraction of rounds the fastest server is chosen")
+    ax.set_xlabel("request number")
+    ax.set_ylabel("fraction of runs choosing the fastest server")
     ax.legend(loc="lower right", frameon=False, fontsize=11)
     ax.grid(True, color="#eeeeee")
     fig.tight_layout()
@@ -129,29 +164,30 @@ def bandit_figures(rounds=1000, seeds=200):
 
 def ucb_thompson_figure(t=60):
     rng = np.random.default_rng(7)
-    n = np.array([30, 15, 10, 5])                 # pulls so far, per server
-    est = -(LATENCY_MS + LATENCY_SD / np.sqrt(n) * rng.standard_normal(4))
-    c = 2.0 * LATENCY_SD
+    means = np.array(LATENCY_MEANS)
+    n = np.array([10, 30, 15, 5])                 # pulls so far, per server
+    est = -(means + LATENCY_STD / np.sqrt(n) * rng.standard_normal(4))
+    c = 2.0 * LATENCY_STD
     bonus = c * np.sqrt(np.log(t) / n)
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.4, 4.0))
     x = np.arange(4)
     ax1.bar(x, est, color=[LIGHT] * 4, width=0.55, edgecolor=GREY)
     ax1.errorbar(x, est, yerr=[np.zeros(4), bonus], fmt="none", ecolor=PURPLE, elinewidth=2.4, capsize=8)
     for i in range(4):
-        ax1.text(x[i], est[i] + bonus[i] + 2, f"n = {n[i]}", ha="center", fontsize=11, color=GREY)
+        ax1.text(x[i], est[i] + bonus[i] + 3, f"n = {n[i]}", ha="center", fontsize=11, color=GREY)
     pick = int(np.argmax(est + bonus))
-    ax1.scatter([pick], [est[pick] + bonus[pick] + 8], marker="v", s=120, color=PURPLE, zorder=3)
-    ax1.text(pick + 0.42, est[pick] + bonus[pick] + 8, "UCB picks this", ha="left", va="center", fontsize=11, color=PURPLE)
+    ax1.scatter([pick], [est[pick] + bonus[pick] + 12], marker="v", s=120, color=PURPLE, zorder=3)
+    ax1.text(pick + 0.42, est[pick] + bonus[pick] + 12, "UCB picks this", ha="left", va="center", fontsize=11, color=PURPLE)
     ax1.set_xticks(x, SERVER_NAMES)
     ax1.set_ylabel("estimated reward (−latency, ms)")
-    ax1.set_ylim(-165, -25)
+    ax1.set_ylim(-150, 0)
     ax1.set_title("UCB: estimate + bonus for uncertainty", fontsize=13, color=GREY)
     ax1.grid(True, axis="y", color="#eeeeee")
 
-    grid = np.linspace(-170, -40, 400)
+    grid = np.linspace(-160, -20, 400)
     colors = [BLUE, ORANGE, GREEN, PURPLE]
     for i in range(4):
-        sd = LATENCY_SD / np.sqrt(n[i])
+        sd = LATENCY_STD / np.sqrt(n[i])
         pdf = np.exp(-0.5 * ((grid - est[i]) / sd) ** 2) / (sd * np.sqrt(2 * np.pi))
         ax2.plot(grid, pdf, color=colors[i], lw=2.2, label=f"{SERVER_NAMES[i]} (n = {n[i]})")
         ax2.fill_between(grid, pdf, color=colors[i], alpha=0.12)
@@ -163,201 +199,295 @@ def ucb_thompson_figure(t=60):
     fig.tight_layout()
     fig.savefig(OUT / "ucb-thompson.svg")
     plt.close(fig)
+    print("UCB picks", SERVER_NAMES[pick])
 
 
 # ----------------------------------------------------------------------------
-# Parts 2 and 3: the ABR MDP and tabular Q-learning
+# Parts 2 and 3: the ABR MDP and tabular Q-learning (verbatim from the notebook)
 # ----------------------------------------------------------------------------
-BITRATES = np.array([0.3, 0.75, 1.2, 1.85])   # Mbps
-CHUNK_S = 4.0
-BUF_CAP_S = 40.0
-CHUNKS_PER_EPISODE = 80
-THR_EDGES = np.array([0.5, 1.0, 1.6])          # Mbps, 4 throughput buckets
+BITRATES_KBPS = np.array([300, 750, 1200, 1850])
+CHUNK_SECONDS = 4.0
+N_CHUNKS = 200
 
 
-def make_trace(rng, n=CHUNKS_PER_EPISODE):
-    """Synthetic throughput in Mbps: a slow log-space random walk with a few
-    abrupt level shifts, clipped to a plausible range."""
-    level = np.log(rng.uniform(0.6, 2.0))
-    out = np.empty(n)
-    for i in range(n):
-        if rng.random() < 0.04:
-            level = np.log(rng.uniform(0.3, 3.0))
-        level += 0.08 * rng.standard_normal()
-        level = np.clip(level, np.log(0.2), np.log(3.5))
-        out[i] = np.exp(level) * rng.uniform(0.85, 1.15)
-    return out
+def make_trace(n_chunks, seed, mean_mbps=1.6, theta=0.15, sigma=0.18,
+               drop_prob=0.06, drop_factor=0.25):
+    rng = np.random.default_rng(seed)
+    log_mu = np.log(mean_mbps)
+    x = log_mu
+    trace = np.empty(n_chunks)
+    drop_left = 0
+    for i in range(n_chunks):
+        x = x + theta * (log_mu - x) + sigma * rng.normal()
+        if drop_left == 0 and rng.random() < drop_prob:
+            drop_left = int(rng.integers(3, 7))
+        value = np.exp(x) * (drop_factor if drop_left > 0 else 1.0)
+        if drop_left > 0:
+            drop_left -= 1
+        trace[i] = np.clip(value, 0.15, 6.0)
+    return trace
+
+
+TRAIN_TRACE = make_trace(N_CHUNKS, seed=1)
+EVAL_TRACES = [make_trace(N_CHUNKS, seed=1000 + k) for k in range(20)]
 
 
 class ABREnv:
-    def __init__(self, buf_buckets=6, rebuf_penalty=4.3, switch_penalty=1.0):
-        self.buf_edges = np.linspace(0, 24, buf_buckets)[1:]  # bucket edges in seconds
-        self.n_buf = buf_buckets
-        self.rebuf_penalty = rebuf_penalty
-        self.switch_penalty = switch_penalty
+    BUFFER_EDGES = np.array([4.0, 8.0, 12.0, 20.0])
+    THROUGHPUT_EDGES = BITRATES_KBPS / 1000.0
 
-    def n_states(self):
-        return self.n_buf * (len(THR_EDGES) + 1) * len(BITRATES)
+    def __init__(self, trace, buffer_cap=30.0, rebuf_penalty=4.3, smooth_penalty=1.0,
+                 noise=0.0, seed=0, buffer_edges=None):
+        self.trace = np.asarray(trace, dtype=float)
+        self.buffer_cap = float(buffer_cap)
+        self.rebuf_penalty = float(rebuf_penalty)
+        self.smooth_penalty = float(smooth_penalty)
+        self.noise = float(noise)
+        self.rng = np.random.default_rng(seed)
+        if buffer_edges is not None:                      # discretisation experiment only
+            self.BUFFER_EDGES = np.asarray(buffer_edges, dtype=float)
+        self.n_actions = len(BITRATES_KBPS)
+        self.n_buffer_buckets = len(self.BUFFER_EDGES) + 1
+        self.n_throughput_buckets = len(self.THROUGHPUT_EDGES) + 1
+        self.n_states = self.n_buffer_buckets * self.n_throughput_buckets * self.n_actions
+        self.reset()
 
-    def state(self, buf, thr, last):
-        b = int(np.searchsorted(self.buf_edges, buf))
-        t = int(np.searchsorted(THR_EDGES, thr))
-        return (b * (len(THR_EDGES) + 1) + t) * len(BITRATES) + last
+    def _state(self):
+        b = int(np.searchsorted(self.BUFFER_EDGES, self.buffer_s, side="right"))
+        t = int(np.searchsorted(self.THROUGHPUT_EDGES, self.throughput_mbps, side="right"))
+        return (b, t, self.last_action)
 
-    def run(self, trace, policy):
-        """policy(state_index, buffer_s, measured_thr, last_action) -> action.
-        Returns (total QoE, average bitrate, rebuffer seconds, switches, trajectory)."""
-        buf, last, thr_meas = 0.0, 0, trace[0]
-        total, bits, rebuf, switches = 0.0, [], 0.0, 0
-        traj = []
-        for i, thr in enumerate(trace):
-            s = self.state(buf, thr_meas, last)
-            a = policy(s, buf, thr_meas, last)
-            dl = BITRATES[a] * CHUNK_S / thr                  # seconds to fetch the chunk
-            stall = max(0.0, dl - buf)
-            buf = max(0.0, buf - dl) + CHUNK_S
-            if buf > BUF_CAP_S:                                # wait for room
-                buf = BUF_CAP_S
-            r = BITRATES[a] - self.rebuf_penalty * stall - self.switch_penalty * abs(BITRATES[a] - BITRATES[last])
-            thr_meas = BITRATES[a] * CHUNK_S / dl              # observed throughput
-            s2 = self.state(buf, thr_meas, a)
-            traj.append((s, a, r, s2))
-            total += r
-            bits.append(BITRATES[a])
-            rebuf += stall
-            switches += a != last
-            last = a
-        return total, float(np.mean(bits)), rebuf, switches, traj
+    def state_index(self, state):
+        b, t, a = state
+        return (b * self.n_throughput_buckets + t) * self.n_actions + a
+
+    def reset(self):
+        self.chunk = 0
+        self.buffer_s = 0.0
+        self.last_action = 0
+        self.throughput_mbps = float(self.trace[0])
+        return self._state()
+
+    def step(self, action):
+        action = int(action)
+        throughput = float(self.trace[self.chunk])
+        if self.noise > 0:
+            throughput *= float(np.exp(self.rng.normal(0.0, self.noise)))
+        chunk_bits = BITRATES_KBPS[action] * 1000.0 * CHUNK_SECONDS
+        download_s = chunk_bits / (throughput * 1e6)
+        rebuffer_s = max(0.0, download_s - self.buffer_s)
+        self.buffer_s = max(0.0, self.buffer_s - download_s) + CHUNK_SECONDS
+        self.buffer_s = min(self.buffer_s, self.buffer_cap)
+        quality = BITRATES_KBPS[action] / 1000.0
+        prev_quality = BITRATES_KBPS[self.last_action] / 1000.0
+        reward = quality - self.rebuf_penalty * rebuffer_s - self.smooth_penalty * abs(quality - prev_quality)
+        self.throughput_mbps = throughput
+        self.last_action = action
+        self.chunk += 1
+        done = self.chunk >= len(self.trace)
+        info = {"bitrate_kbps": int(BITRATES_KBPS[action]), "rebuffer_s": rebuffer_s, "buffer_s": self.buffer_s}
+        return self._state(), reward, done, info
 
 
-def baseline_fixed(s, buf, thr, last):
+def run_policy(env, policy):
+    state = env.reset()
+    done = False
+    rows = []
+    while not done:
+        action = policy(state, env)
+        state, reward, done, info = env.step(action)
+        info["action"] = action
+        info["reward"] = reward
+        rows.append(info)
+    return pd.DataFrame(rows)
+
+
+def summarize(log):
+    switches = int((log["action"].diff().fillna(0) != 0).sum())
+    return {"total QoE": log["reward"].sum(), "mean bitrate (kbps)": log["bitrate_kbps"].mean(),
+            "rebuffer (s)": log["rebuffer_s"].sum(), "switches": switches}
+
+
+def evaluate(policy, rebuf_penalty=4.3, traces=None, buffer_edges=None):
+    traces = EVAL_TRACES if traces is None else traces
+    rows = [summarize(run_policy(ABREnv(t, rebuf_penalty=rebuf_penalty, buffer_edges=buffer_edges), policy))
+            for t in traces]
+    return pd.DataFrame(rows).mean()
+
+
+def policy_lowest(state, env):
     return 0
 
 
-def baseline_rate(s, buf, thr, last):
-    ok = np.where(BITRATES <= 0.9 * thr)[0]
-    return int(ok[-1]) if len(ok) else 0
+def policy_rate_based(state, env):
+    affordable = np.where(BITRATES_KBPS / 1000.0 <= env.throughput_mbps)[0]
+    return int(affordable.max()) if len(affordable) else 0
 
 
-def baseline_buffer(s, buf, thr, last, reservoir=5.0, cushion=20.0):
-    frac = np.clip((buf - reservoir) / (cushion - reservoir), 0, 1)
-    return int(round(frac * (len(BITRATES) - 1)))
+def policy_buffer_based(state, env):
+    buffer_s = env.buffer_s
+    if buffer_s < 10:
+        return 0
+    if buffer_s < 16:
+        return 1
+    if buffer_s < 22:
+        return 2
+    return 3
 
 
-def q_learning(env, train_traces, held_out, episodes=5000, alpha=0.05, gamma=0.9,
-               eval_every=50, seed=0):
+def policy_from_q(Q):
+    def policy(state, env):
+        return int(np.argmax(Q[env.state_index(state)]))
+    return policy
+
+
+def train_q_learning(env, episodes=1000, gamma=0.9, alpha_start=0.3, alpha_end=0.01,
+                     eps_start=1.0, eps_end=0.05, seed=0, eval_every=None, buffer_edges=None):
+    """The notebook's training loop. `eval_every` adds a held-out evaluation of the
+    greedy policy every N episodes; it uses fresh noise-free environments and no
+    random draws, so the training trajectory (and the final Q-table) is unchanged."""
     rng = np.random.default_rng(seed)
-    Q = np.zeros((env.n_states(), len(BITRATES)))
+    Q = np.zeros((env.n_states, env.n_actions))
+    eps_decay = (eps_end / eps_start) ** (1.0 / (0.8 * episodes))
+    alpha_decay = (alpha_end / alpha_start) ** (1.0 / (0.8 * episodes))
+    epsilon, alpha = eps_start, alpha_start
+    episode_reward = np.zeros(episodes)
     curve = []
     for ep in range(episodes):
-        eps = max(0.05, 1.0 - ep / (0.7 * episodes))        # decaying epsilon
+        s = env.state_index(env.reset())
+        done = False
+        total = 0.0
+        while not done:
+            a = select_action(Q[s], epsilon, rng)           # epsilon_greedy(Q, s, ...)
+            state_next, r, done, _ = env.step(a)
+            s_next = env.state_index(state_next)
+            Q[s, a] += alpha * (r + gamma * np.max(Q[s_next]) - Q[s, a])   # q_update
+            s = s_next
+            total += r
+        episode_reward[ep] = total
+        epsilon = max(eps_end, epsilon * eps_decay)
+        alpha = max(alpha_end, alpha * alpha_decay)
+        if eval_every and (ep % eval_every == eval_every - 1 or ep == 0):
+            curve.append((ep + 1, evaluate(policy_from_q(Q), buffer_edges=buffer_edges)["total QoE"]))
+    return Q, episode_reward, np.array(curve)
 
-        def pol(s, buf, thr, last):
-            if rng.random() < eps:
-                return int(rng.integers(len(BITRATES)))
-            return int(np.argmax(Q[s]))
 
-        trace = train_traces[rng.integers(len(train_traces))]
-        _, _, _, _, traj = env.run(trace, pol)
-        for s, a, r, s2 in traj:
-            Q[s, a] += alpha * (r + gamma * Q[s2].max() - Q[s, a])
-        if ep % eval_every == 0 or ep == episodes - 1:
-            greedy = lambda s, buf, thr, last: int(np.argmax(Q[s]))
-            total = np.mean([env.run(tr, greedy)[0] for tr in held_out])
-            curve.append((ep, total))
-    return Q, np.array(curve)
+GAMMA, EPISODES = 0.9, 1000
 
 
 def abr_figures():
-    rng = np.random.default_rng(42)
-    train_traces = [make_trace(rng) for _ in range(40)]
-    held_out = [make_trace(np.random.default_rng(900 + i)) for i in range(5)]
-    env = ABREnv()
-    Q, curve = q_learning(env, train_traces, held_out)
-    base = {name: np.mean([env.run(tr, p)[0] for tr in held_out])
-            for name, p in [("fixed lowest", baseline_fixed), ("rate-based", baseline_rate),
-                            ("buffer-based", baseline_buffer)]}
-    print("held-out QoE:", {k: round(v, 1) for k, v in base.items()}, "Q-learning", round(curve[-1, 1], 1))
+    heuristics = {"fixed lowest": policy_lowest, "rate-based": policy_rate_based, "buffer-based": policy_buffer_based}
+    base = {name: evaluate(p) for name, p in heuristics.items()}
+    for name, v in base.items():
+        print(f"{name}: " + ", ".join(f"{k} {val:.2f}" for k, val in v.items()))
 
-    # learning curve
+    train_env = ABREnv(TRAIN_TRACE, noise=0.1, seed=SEED)
+    Q, learning_curve, curve = train_q_learning(train_env, episodes=EPISODES, gamma=GAMMA, seed=3, eval_every=25)
+    visited = (Q != 0).any(axis=1).sum()
+    final = evaluate(policy_from_q(Q))
+    print(f"Q-learning: " + ", ".join(f"{k} {val:.2f}" for k, val in final.items()))
+    print(f"{visited} of {Q.shape[0]} states were visited during training")
+    cross = next((ep for ep, v in curve if v > base["buffer-based"]["total QoE"]), None)
+    print("greedy policy first beats buffer-based on held-out sessions at episode", cross)
+
+    # learning curve: held-out greedy QoE against the baselines, with the exploring
+    # episodes' QoE faint behind it (what the notebook itself plots)
     fig, ax = plt.subplots(figsize=(6.4, 4.2))
-    ax.plot(curve[:, 0], curve[:, 1], color=PURPLE, lw=2.2, label="tabular Q-learning (greedy policy)")
+    ax.plot(np.arange(1, EPISODES + 1), pd.Series(learning_curve).rolling(50).mean(), color=LIGHT, lw=1.4,
+            label="training episodes (while exploring), 50-episode mean")
+    ax.plot(curve[:, 0], curve[:, 1], color=PURPLE, lw=2.2, label="greedy policy on 20 held-out sessions")
     for (name, val), color in zip(base.items(), [GREY, BLUE, GREEN]):
-        ax.axhline(val, color=color, lw=1.6, ls="--")
-        ax.text(curve[-1, 0] * 1.01, val, name, va="center", fontsize=11, color=color)
-    ax.set_xlabel("training episodes (one episode = one 80-chunk session)")
-    ax.set_ylabel("QoE per session on held-out traces")
-    ax.set_xlim(0, curve[-1, 0] * 1.3)
-    ax.legend(loc="lower right", frameon=False, fontsize=11)
+        ax.axhline(val["total QoE"], color=color, lw=1.6, ls="--")
+        ax.text(EPISODES * 1.01, val["total QoE"], name, va="center", fontsize=11, color=color)
+    ax.set_xlabel("training episodes (one episode = one 200-chunk session)")
+    ax.set_ylabel("total QoE per session")
+    ax.set_xlim(0, EPISODES * 1.3)
+    ax.set_ylim(0, 200)
+    ax.legend(loc="lower right", frameon=False, fontsize=10)
     ax.grid(True, color="#eeeeee")
     fig.tight_layout()
     fig.savefig(OUT / "abr-learning-curve.svg")
     plt.close(fig)
 
-    # one slice of the Q-table: throughput bucket 2 (1.0 to 1.6 Mbps), last bitrate = 0.75
-    t_bucket, last = 2, 1
-    rows = np.array([Q[env.state(b, 1.3, last)] for b in np.r_[0.0, env.buf_edges + 0.01]])
-    fig, ax = plt.subplots(figsize=(6.0, 4.2))
-    im = ax.imshow(rows, cmap="Purples", aspect="auto")
-    for i in range(rows.shape[0]):
-        j = int(np.argmax(rows[i]))
-        ax.add_patch(plt.Rectangle((j - 0.5, i - 0.5), 1, 1, fill=False, ec=ORANGE, lw=2.4))
-        for jj in range(rows.shape[1]):
-            ax.text(jj, i, f"{rows[i, jj]:.1f}", ha="center", va="center", fontsize=10,
-                    color="white" if rows[i, jj] > rows.max() * 0.6 else GREY)
-    buf_labels = ["0–4.8", "4.8–9.6", "9.6–14.4", "14.4–19.2", "19.2–24", "24+"]
-    ax.set_yticks(range(rows.shape[0]), [f"{l} s" for l in buf_labels])
-    ax.set_xticks(range(4), [f"{b} Mbps" for b in BITRATES])
-    ax.set_xlabel("action: next chunk's bitrate")
-    ax.set_ylabel("state: buffer bucket")
-    ax.set_title("Q(s, a) with throughput 1.0–1.6 Mbps, last bitrate 0.75 (box = greedy choice)",
-                 fontsize=11, color=GREY)
-    fig.colorbar(im, ax=ax, fraction=0.04, pad=0.02)
+    # the notebook's "What did it learn?" table as a heatmap
+    buffer_labels = ["< 4 s", "4–8 s", "8–12 s", "12–20 s", "> 20 s"]
+    tp_labels = ["< 300", "300–750", "750–1200", "1200–1850", "> 1850"]
+    grid = np.full((5, 5), np.nan)
+    for b in range(5):
+        for t in range(5):
+            row = Q[train_env.state_index((b, t, 1))]
+            if row.any():
+                grid[b, t] = np.argmax(row)
+    fig, ax = plt.subplots(figsize=(6.4, 4.2))
+    cmap = matplotlib.colors.ListedColormap(["#e6e1f4", "#b9a9e0", "#8a6fcc", "#5a3fb0"])
+    masked = np.ma.masked_invalid(grid)
+    ax.imshow(masked, cmap=cmap, vmin=-0.5, vmax=3.5, aspect="auto")
+    for b in range(5):
+        for t in range(5):
+            if np.isnan(grid[b, t]):
+                ax.text(t, b, "–", ha="center", va="center", fontsize=12, color=GREY)
+            else:
+                a = int(grid[b, t])
+                ax.text(t, b, f"{BITRATES_KBPS[a]}", ha="center", va="center", fontsize=12,
+                        color="white" if a >= 2 else GREY, fontweight="bold")
+    ax.set_xticks(range(5), tp_labels)
+    ax.set_yticks(range(5), buffer_labels)
+    ax.set_xlabel("throughput measured on the last download (kbps)")
+    ax.set_ylabel("buffer level")
+    ax.set_title("Greedy bitrate (kbps) after a 750 kbps chunk; – = never visited", fontsize=11, color=GREY)
+    for s in ax.spines.values():
+        s.set_visible(False)
     fig.tight_layout()
-    fig.savefig(OUT / "abr-qtable.svg")
+    fig.savefig(OUT / "abr-policy-grid.svg")
     plt.close(fig)
 
-    # discretization: 3, 6, 12 buffer buckets
+    # discretisation: 2, 5 and 15 buffer buckets, everything else identical
     fig, ax = plt.subplots(figsize=(6.4, 4.2))
-    for nb, color in [(3, GREEN), (6, PURPLE), (12, ORANGE)]:
-        e = ABREnv(buf_buckets=nb)
-        _, c = q_learning(e, train_traces, held_out, seed=1)
-        ax.plot(c[:, 0], c[:, 1], color=color, lw=2.0, label=f"{nb} buffer buckets ({e.n_states()} states)")
-        print(f"{nb} buckets: final held-out QoE {c[-1, 1]:.1f}")
-    ax.axhline(base["buffer-based"], color=GREY, lw=1.4, ls="--")
-    ax.text(5, base["buffer-based"] + 1, "buffer-based baseline", fontsize=10, color=GREY)
+    settings = [([10.0], GREEN, "2 buffer buckets"),
+                (None, PURPLE, "5 buffer buckets (the notebook)"),
+                (list(np.arange(2.0, 30.0, 2.0)), ORANGE, "15 buffer buckets")]
+    for edges, color, label in settings:
+        e = ABREnv(TRAIN_TRACE, noise=0.1, seed=SEED, buffer_edges=edges)
+        Qd, _, c = train_q_learning(e, episodes=EPISODES, gamma=GAMMA, seed=3, eval_every=25, buffer_edges=edges)
+        vis = (Qd != 0).any(axis=1).sum()
+        ax.plot(c[:, 0], c[:, 1], color=color, lw=2.0, label=f"{label}, {e.n_states} states")
+        print(f"{label}: {e.n_states} states, {vis} visited, final held-out QoE {c[-1, 1]:.1f}")
+    ax.axhline(base["buffer-based"]["total QoE"], color=GREY, lw=1.4, ls="--")
+    ax.text(10, base["buffer-based"]["total QoE"] + 3, "buffer-based baseline", fontsize=10, color=GREY)
     ax.set_xlabel("training episodes")
-    ax.set_ylabel("QoE per session on held-out traces")
-    ax.legend(loc="lower right", frameon=False, fontsize=11)
+    ax.set_ylabel("held-out QoE per session (greedy policy)")
+    ax.set_ylim(0, 200)
+    ax.legend(loc="lower right", frameon=False, fontsize=10)
     ax.grid(True, color="#eeeeee")
     fig.tight_layout()
     fig.savefig(OUT / "abr-discretization.svg")
     plt.close(fig)
 
-    # reward design: change the rebuffer penalty, retrain, compare behaviour
-    settings = [(1.0, BLUE), (4.3, PURPLE), (20.0, ORANGE)]
+    # reward design: change the rebuffer penalty, retrain, compare behaviour on the
+    # held-out sessions (the 4.3 and 10 runs are the notebook's own experiment)
+    settings = [(1.0, BLUE), (4.3, PURPLE), (10.0, ORANGE)]
     stats = []
     for pen, _ in settings:
-        e = ABREnv(rebuf_penalty=pen)
-        Qp, _ = q_learning(e, train_traces, held_out, seed=2)
-        greedy = lambda s, buf, thr, last, Qp=Qp: int(np.argmax(Qp[s]))
-        runs = [e.run(tr, greedy) for tr in held_out]
-        stats.append((np.mean([r[1] for r in runs]), np.mean([r[2] for r in runs]), np.mean([r[3] for r in runs])))
-        print(f"rebuffer penalty {pen}: avg bitrate {stats[-1][0]:.2f} Mbps, rebuffer {stats[-1][1]:.1f} s, switches {stats[-1][2]:.1f}")
+        e = ABREnv(TRAIN_TRACE, rebuf_penalty=pen, noise=0.1, seed=SEED)
+        Qp, _, _ = train_q_learning(e, episodes=EPISODES, gamma=GAMMA, seed=3)
+        res = evaluate(policy_from_q(Qp))        # scored at 4.3 for all three; behaviour is what we plot
+        stats.append((res["mean bitrate (kbps)"], res["rebuffer (s)"], res["switches"], res["total QoE"]))
+        print(f"rebuffer penalty {pen}: mean bitrate {stats[-1][0]:.0f} kbps, rebuffer {stats[-1][1]:.2f} s, "
+              f"switches {stats[-1][2]:.1f}, QoE scored at 4.3 = {stats[-1][3]:.1f}")
     stats = np.array(stats)
     fig, axes = plt.subplots(1, 3, figsize=(12.4, 3.6))
-    titles = ["average bitrate (Mbps)", "rebuffering per session (s)", "bitrate switches per session"]
+    titles = ["mean bitrate (kbps)", "rebuffering per session (s)", "bitrate switches per session"]
     for k, (ax, title) in enumerate(zip(axes, titles)):
         x = np.arange(3)
         ax.bar(x, stats[:, k], color=[c for _, c in settings], width=0.6)
         for i in range(3):
-            ax.text(x[i], stats[i, k] + stats[:, k].max() * 0.02, f"{stats[i, k]:.2f}" if k == 0 else f"{stats[i, k]:.1f}",
-                    ha="center", fontsize=11, color=GREY)
+            ax.text(x[i], stats[i, k] + stats[:, k].max() * 0.02,
+                    f"{stats[i, k]:.0f}" if k == 0 else f"{stats[i, k]:.1f}", ha="center", fontsize=11, color=GREY)
         ax.set_xticks(x, [f"penalty {p:g}" for p, _ in settings])
         ax.set_title(title, fontsize=13, color=GREY)
         ax.set_ylim(0, stats[:, k].max() * 1.2)
         ax.grid(True, axis="y", color="#eeeeee")
-    fig.suptitle("Same learner, same traces, three rebuffer penalties (held-out evaluation)",
+    fig.suptitle("Same learner, same trace, three rebuffer penalties (mean over 20 held-out sessions)",
                  fontsize=12, color=GREY, y=1.02)
     fig.tight_layout()
     fig.savefig(OUT / "abr-reward-penalty.svg", bbox_inches="tight")
