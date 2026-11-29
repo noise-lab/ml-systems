@@ -30,7 +30,7 @@ See the reinforcement learning chapter of the book, introduction.
 ::: {.columns}
 ::: {.column width="48%"}
 - **Supervised learning** maps an input to a label; the label is given, the model is scored once
-- **Reinforcement learning** maps a **state** to an **action**; the only feedback is a **reward**, often delayed
+- **Reinforcement learning (RL)** maps a **state** to an **action**; the only feedback is a **reward**, often delayed
 - The agent's actions **change the environment** it will see next: pick a high bitrate and the buffer drains
 - Systems problems with this shape: **bitrate selection, congestion control, scheduling, routing, configuration tuning**
 :::
@@ -94,7 +94,7 @@ digraph fit {
 
 | Problem | State | Action | Reward |
 |---|---|---|---|
-| Congestion control | RTT, throughput, loss | raise, hold or lower the rate | log throughput − δ·log delay |
+| Congestion control | round-trip time (RTT), throughput, loss | raise, hold or lower the rate | log throughput − δ·log delay |
 | Traffic engineering | traffic matrix, link utilisations | routing weights | −(max link utilisation) |
 | Adaptive bitrate | buffer, throughput, last bitrate | next chunk's bitrate | quality − rebuffering |
 
@@ -115,11 +115,11 @@ prediction when the thing you do changes the throughput. Chapter: introduction a
 
 | System | Problem | State | Action | Reward |
 |---|---|---|---|---|
-| **Pensieve** (Mao, Netravali, Alizadeh, SIGCOMM 2017) | adaptive bitrate | past throughputs and download times, buffer, next chunk sizes, last bitrate | next chunk's bitrate | bitrate − rebuffer − switches |
-| **Aurora** (Jay et al., ICML 2019) | congestion control | history of latency gradient, latency ratio, sending ratio | change to sending rate (continuous) | +throughput, −latency, −loss |
-| **Decima** (Mao et al., SIGCOMM 2019) | cluster scheduling | job DAGs, embedded by a GNN | next stage, executor count | −(jobs in system) |
+| **Pensieve** (Mao, Netravali, Alizadeh, SIGCOMM 2017) | adaptive bitrate | throughput and download-time history, buffer, chunk sizes, last bitrate | next chunk's bitrate | bitrate − rebuffer − switches |
+| **Aurora** (Jay et al., ICML 2019) | congestion control | latency gradient and ratio, sending ratio (recent history) | change to the sending rate (continuous) | +throughput, −latency, −loss |
+| **Decima** (Mao et al., SIGCOMM 2019) | cluster scheduling | job dependency graphs (DAGs), embedded by a graph neural network (GNN) | next stage, executor count | −(jobs in system) |
 | **Learning to Route** (Valadarsky et al., HotNets 2017) | traffic engineering | recent demand matrices | per-link weights | −(max link utilisation) |
-| **Park** (Mao et al., NeurIPS 2019) | benchmark suite | twelve environments, one interface: ABR, congestion control, load balancing, caching, … | | |
+| **Park** (Mao et al., NeurIPS 2019) | benchmark suite | twelve environments, one interface: adaptive bitrate (ABR), congestion control, caching, … | | |
 
 Every row is the same three design decisions: **what the agent sees, what it may do, what it is told it did well.**
 
@@ -154,7 +154,7 @@ digraph hard {
 - **Non-stationary**: cross traffic, paths, and the other agents all move after training
 - **Sim-to-real gap**: training happens in a simulator or on traces, and the simulator leaves things out
 - **Exploration is unsafe in production**: a random bitrate or sending rate is an experiment on a paying user
-- **Reward design**: QoE and "good scheduling" are not scalars; whatever scalar we write down is what gets optimised
+- **Reward design**: quality of experience (QoE) and "good scheduling" are not scalars; whatever scalar we write down is what gets optimised
 - **Partial observability**: a client sees its own buffer and throughput, not the bottleneck queue
 
 ::: {.notes}
@@ -180,7 +180,7 @@ to handle. See the chapter, "Markov Decision Processes".
 
 ::: {.columns}
 ::: {.column width="46%"}
-An MDP is a tuple $(\mathcal{S}, \mathcal{A}, T, R, \gamma)$:
+A Markov decision process (MDP) is a tuple $(\mathcal{S}, \mathcal{A}, T, R, \gamma)$:
 
 - $\mathcal{S}$: **states** the agent can be in
 - $\mathcal{A}$: **actions** it can take
@@ -188,7 +188,7 @@ An MDP is a tuple $(\mathcal{S}, \mathcal{A}, T, R, \gamma)$:
 - $R(s, a, s')$: the **reward** for that transition
 - $\gamma \in [0, 1)$: the **discount**; how much the future counts
 
-**Markov property**: the next state depends only on the current state and action. If it does not (a **POMDP**), put recent history into the state.
+**Markov property**: the next state depends only on the current state and action. If it does not (a partially observable MDP, **POMDP**), put recent history into the state.
 :::
 ::: {.column width="54%"}
 ```{dot}
@@ -342,7 +342,7 @@ strong heuristic that students write themselves.
 ![](images/bandit-best-arm.svg)
 
 ::: {.caption}
-The hands-on's four servers, 2,000 requests, 50 runs (`figures.py` reproduces the notebook). Pure greedy locks onto whatever looked fastest after one request each: at the end it is on the right server in 62% of runs. ε = 0.1 is on it 92% of the time; ε = 0.3 only 77%, because three requests in ten are random.
+Source: the Hands-On 19 bandit simulator (`figures.py` runs the notebook's code; servers 100/70/80/90 ms ± 35, 2,000 requests, run seeds 0–49). Pure greedy locks onto whatever looked fastest after one request each: at the end it is on the right server in 62% of runs. ε = 0.1 is on it 92% of the time; ε = 0.3 only 77%, because three requests in ten are random.
 :::
 :::
 :::
@@ -424,7 +424,7 @@ examples: a wireless access point choosing a channel, AuTO's data-centre flow sc
 ![](images/bandit-regret.svg)
 
 ::: {.caption}
-Cumulative regret, 2,000 requests, mean of 50 runs (`figures.py`, the notebook's Part 1 plot). Final regret: 8,486 ms (ε = 0), 4,565 ms (ε = 0.1), 9,506 ms (ε = 0.3).
+Source: the Hands-On 19 bandit simulator, the notebook's own Part 1 plot (`figures.py`; 2,000 requests, mean of run seeds 0–49). Final regret: 8,486 ms (ε = 0), 4,565 ms (ε = 0.1), 9,506 ms (ε = 0.3).
 :::
 :::
 :::
@@ -439,13 +439,13 @@ average is pulled up by those runs. The hands-on's table reports that fraction. 
 epsilon is the pragmatic fix; the next slide is the principled one.
 :::
 
-## Smarter Exploration: UCB and Thompson Sampling
+## Smarter Exploration: UCB and Thompson Sampling {.mid}
 
 **The flaw in ε-greedy:** it explores *uniformly at random*. It keeps pulling arms it already knows are bad, it never slows down unless you hand-tune a decay for ε, and the regret line on the last slide keeps its slope forever. What we want: **explore where we are uncertain, not everywhere.**
 
-![](images/ucb-thompson.svg)
+![](images/ucb-thompson.svg){width=64% fig-align="center" .nostretch}
 
-- **Upper Confidence Bound** (Auer, Cesa-Bianchi, Fischer, 2002): play $\arg\max_a \big[\hat{\mu}_a + c\sqrt{\ln t / N_a}\big]$. The bonus shrinks with the number of pulls, so **uncertain arms get tried, confident ones do not**
+- **Upper Confidence Bound (UCB)** (Auer, Cesa-Bianchi, Fischer, 2002): play $\arg\max_a \big[\hat{\mu}_a + c\sqrt{\ln t / N_a}\big]$. The bonus shrinks with the number of pulls, so **uncertain arms get tried, confident ones do not**
 - **Thompson sampling** (Thompson, 1933): keep a **posterior** per arm, sample one value from each, play the largest. Wide posteriors win sometimes; narrow ones only when their mean is best
 - Both explore **where it matters** instead of uniformly at random, need no ε schedule, and have provably sublinear regret
 
@@ -464,9 +464,9 @@ degrades service, so conservative or constrained variants are preferred.
 ::: {.columns}
 ::: {.column width="50%"}
 - **A/B testing** is a two-armed bandit run badly: fixed split, no adaptation. Bandit allocation sends more traffic to the arm that is winning
-- **Server or CDN selection**: arms are replicas or edge sites, reward is latency or throughput
-- **Configuration tuning**: arms are settings. **Configanator** (Naseer et al., NSDI 2022) is a **contextual bandit**: the client's network is the context, the arms are TLS, HTTP and congestion-control settings on the CDN server
-- **Protocol selection**: Mutant (Pappone et al., 2025) picks among Cubic, BBR and Vegas with LinUCB; a **constrained** variant caps how often it may switch
+- **Server or content delivery network (CDN) selection**: arms are replicas or edge sites, reward is latency or throughput
+- **Configuration tuning**: arms are settings. **Configanator** (Naseer et al., NSDI 2022) is a **contextual bandit**: the client's network is the context, the arms are transport layer security (TLS), hypertext transfer protocol (HTTP) and congestion-control settings on the CDN server
+- **Protocol selection**: Mutant (Pappone et al., 2025) picks among Cubic, BBR (bottleneck bandwidth and round-trip time) and Vegas with LinUCB; a **constrained** variant caps how often it may switch
 - **Flow scheduling**: **AuTO** (Chen, Lin, Xu, SIGCOMM 2018) learns data-centre flow priorities and rates; the chapter files its short-flow scheduler as a bandit over priority levels
 :::
 ::: {.column width="50%"}
@@ -477,11 +477,11 @@ digraph ctx {
   rankdir=TB; nodesep=0.35; ranksep=0.45; bgcolor="transparent";
   node [shape=box, style="filled,rounded", fontname="Helvetica", fontsize=16, color="#555555", penwidth=1.4, margin="0.16,0.09"];
   edge [color="#555555", penwidth=1.5, fontname="Helvetica", fontsize=13];
-  ctx [label="context xₜ\nclient's RTT, loss, device, ISP", fillcolor="#cfe3f5"];
+  ctx [label="context xₜ\nclient's RTT, loss, device, Internet provider", fillcolor="#cfe3f5"];
   pol [label="bandit: pick a configuration\nreward model per arm, given x", fillcolor="#f2d9a8"];
   a1 [label="HTTP/2 + Cubic\n+ TLS 1.3", fillcolor="#eeeeee"];
   a2 [label="HTTP/3 + BBR", fillcolor="#eeeeee"];
-  a3 [label="HTTP/1.1 + Cubic\n+ larger IW", fillcolor="#eeeeee"];
+  a3 [label="HTTP/1.1 + Cubic\n+ larger initial window", fillcolor="#eeeeee"];
   r [label="reward: page load time\nfor this client", fillcolor="#d9efd3"];
   ctx -> pol; pol -> a1; pol -> a2; pol -> a3; a1 -> r; a2 -> r; a3 -> r;
   r -> pol [label="update the reward model", style=dashed, constraint=false];
@@ -578,7 +578,7 @@ table of 400 numbers can be printed and read, which the hands-on does. Chapter:
 
 $$Q(s,a) \leftarrow (1-\alpha)\,Q(s,a) + \alpha\Big[r + \gamma \max_{a'} Q(s',a')\Big]$$
 
-- Equivalently $Q(s,a) \leftarrow Q(s,a) + \alpha\,\delta$ with **TD error** $\delta = r + \gamma \max_{a'} Q(s',a') - Q(s,a)$: the notebook's one line
+- Equivalently $Q(s,a) \leftarrow Q(s,a) + \alpha\,\delta$ with **temporal-difference (TD) error** $\delta = r + \gamma \max_{a'} Q(s',a') - Q(s,a)$: the notebook's one line
 - $\alpha$: **learning rate**; the **target** $r + \gamma \max_{a'} Q(s', a')$ is one sample of the Bellman right-hand side
 - **Model-free** (never learns $T$ or $R$) and **off-policy** (the max in the target means ε-greedy exploration does not bias it)
 - Converges to $Q^*$ if every pair is visited forever and $\alpha$ decays (Watkins and Dayan, 1992)
@@ -627,20 +627,20 @@ which is why epsilon-greedy and Q-learning go together. Chapter: "Tabular Q-Lear
 ![](images/abr-learning-curve.svg)
 
 ::: {.caption}
-The notebook's learner (1,000 episodes, γ = 0.9, α 0.3 → 0.01, ε 1 → 0.05), greedy policy scored on the 20 held-out sessions every 25 episodes: final QoE 177 vs 157 / 143 / 55.
+Source: Hands-On 19 ABR simulator (`figures.py`; trace seed 1, agent seed 3, held-out seeds 1000–1019); greedy policy scored every 25 episodes: final QoE 177 vs 157 / 143 / 55.
 :::
 :::
 ::: {.column width="50%"}
 ![](images/abr-policy-grid.svg)
 
 ::: {.caption}
-The notebook's "What did it learn?" table: greedy bitrate per (buffer, throughput) after a 750 kbps chunk.
+Source: the same Q-table, the notebook's "What did it learn?" cell: greedy bitrate per (buffer, throughput) after a 750 kbps chunk.
 :::
 :::
 :::
 
-- **400 cells, 1,000 sessions, 78 states visited**; it **beats the heuristics it was never told about**: fewer stalls (6.6 s vs 8.9) and switches (43 vs 61) per session. The grid is **a buffer rule with a rate correction**, more cautious than the 10/16/22 s heuristic
-- The chapter's other tabular agent learns the **lowest-latency route** through a small network from per-hop rewards, with **no shortest-path computation**
+- **400 cells, 1,000 sessions, 78 states visited**; it **beats the heuristics it was never told about**: fewer stalls (6.6 s vs 8.9) and switches (43 vs 61) per session. The grid is **a buffer rule with a rate correction**
+- The chapter's other tabular agent learns the **lowest-latency route** through a small network from per-hop rewards, **no shortest-path algorithm**
 
 ::: {.notes}
 This is Part 3 of the hands-on, run ahead of time with the notebook's own seeds, so these
@@ -676,9 +676,9 @@ digraph dqn {
 }
 ```
 
-- **Function approximation**: a network replaces the table, so continuous and large state spaces work (Mnih et al., *Nature* 2015)
+- **Deep Q-network (DQN)**: a network replaces the table, so continuous and large state spaces work (Mnih et al., *Nature* 2015)
 - **Experience replay** breaks the correlation between consecutive transitions; the **target network** stops the target moving with every update; **Double DQN** (van Hasselt et al., AAAI 2016) picks the next action with one network and scores it with the other, to curb overestimation
-- **Applications at deployed scale** all **shrink the decision** and hand the rest to a classical algorithm: **Orca** adjusts CUBIC's window (Abbasloo et al., SIGCOMM 2020), **CFR-RL** picks which flows to reroute, then solves an LP (Zhang et al., 2020), **NeuroCuts** picks tree splits for packet classification (Liang et al., SIGCOMM 2019)
+- **Applications at deployed scale** all **shrink the decision** and hand the rest to a classical algorithm: **Orca** adjusts CUBIC's window (Abbasloo et al., SIGCOMM 2020), **CFR-RL** picks which flows to reroute, then solves a linear program (LP) (Zhang et al., 2020), **NeuroCuts** picks tree splits for packet classification (Liang et al., SIGCOMM 2019)
 - The hands-on **stays tabular** on purpose: 100 states fit in a table, and the policy can be read off it
 
 ::: {.notes}
@@ -709,7 +709,7 @@ students can read the policy.
 ![](images/abr-discretization.svg)
 
 ::: {.caption}
-Same learner and trace, three buffer discretisations (`figures.py`). Two buckets (40 states) cannot tell a 6-second buffer from a 9-second one and end at 139; fifteen buckets (300 states) learn more slowly and end at 169; the notebook's five end at 177.
+Source: the Hands-On 19 ABR simulator with the buffer edges changed and nothing else (`figures.py`; trace seed 1, agent seed 3, held-out seeds 1000–1019). Two buckets (40 states) cannot tell a 6-second buffer from a 9-second one and end at 139; fifteen buckets (300 states) learn more slowly and end at 169; the notebook's five end at 177.
 :::
 :::
 :::
@@ -853,8 +853,8 @@ Chapter: "The REINFORCE Algorithm", "Variance Reduction with Baselines".
 - **The problem with REINFORCE**: it needs **whole episodes**, and its gradient is **noisy** because the return $G_t$ includes everything that happened after the action, lucky or not
 - **The fix, a critic**: a learned $V_\phi(s)$ that says **better or worse than expected after one step**, the **TD advantage** $A_t = r_t + \gamma V_\phi(s_{t+1}) - V_\phi(s_t)$
 - **Actor**: the policy $\pi_\theta(a \mid s)$, moved by the policy gradient with $A_t$ as the weight; the **critic** learns by temporal difference, like Q-learning
-- **A3C** (Mnih et al., ICML 2016): many agents in parallel environments push gradients asynchronously; Pensieve trains with it
-- **PPO** (Schulman et al., 2017) clips the probability ratio $\pi_\theta / \pi_{\theta_{\text{old}}}$ to $[1-\epsilon, 1+\epsilon]$, so one batch cannot move the policy far; Aurora uses it
+- **A3C**, asynchronous advantage actor-critic (Mnih et al., ICML 2016): many agents in parallel environments push gradients asynchronously; Pensieve trains with it
+- **Proximal policy optimisation (PPO)** (Schulman et al., 2017) clips the probability ratio $\pi_\theta / \pi_{\theta_{\text{old}}}$ to $[1-\epsilon, 1+\epsilon]$, so one batch cannot move the policy far; Aurora uses it
 :::
 ::: {.column width="54%"}
 ```{dot}
@@ -911,8 +911,8 @@ digraph pensieve {
 ```
 
 - **Mao, Netravali, Alizadeh, SIGCOMM 2017**: no network model, no fixed heuristic; the policy is learned from the reward
-- **Trained entirely in simulation** on throughput traces, evaluated in emulation and on real networks; reported **12 to 25% higher average QoE** than robustMPC
-- The chapter's A2C example: when the link rate drops, the policy **keeps a higher bitrate for a few more chunks and spends the buffer it built**
+- **Trained entirely in simulation** on throughput traces, evaluated in emulation and on real networks; reported **12 to 25% higher average QoE** than robustMPC (model predictive control)
+- The chapter's advantage actor-critic (A2C) example: when the link rate drops, the policy **keeps a higher bitrate for a few more chunks and spends the buffer it built**
 - **Not in Hands-On 19**, which stays tabular: the notebook is Pensieve with a **table in place of the network** (same state ingredients and reward, four bitrates)
 - Also **Aurora** (Jay et al., ICML 2019): **congestion control** with PPO, the action a change to the sending rate
 
@@ -934,7 +934,7 @@ the next section. Code: github.com/hongzimao/pensieve.
 ::: {.column width="50%"}
 - Many knobs are **continuous**: a sending rate, a routing weight in [0, 1], a power level. No max over actions is available
 - **Stochastic policy gradient** handles it with a Gaussian output; **Aurora** (Jay et al., ICML 2019) does this with PPO, the action being a change to the sending rate
-- **DDPG** (Lillicrap et al., ICLR 2016): a **deterministic actor** $\mu_\theta(s)$ and a critic $Q_\phi(s, a)$; the actor climbs the critic by the chain rule:
+- **Deep deterministic policy gradient (DDPG)** (Lillicrap et al., ICLR 2016): a **deterministic actor** $\mu_\theta(s)$ and a critic $Q_\phi(s, a)$; the actor climbs the critic by the chain rule:
 
 $$\nabla_\theta J \approx \mathbb{E}\big[\nabla_a Q_\phi(s,a)\big|_{a=\mu_\theta(s)} \cdot \nabla_\theta \mu_\theta(s)\big]$$
 
@@ -982,9 +982,9 @@ Gradient (DDPG)".
 ::: {.columns}
 ::: {.column width="52%"}
 - Networks are **distributed**: many senders, switches or sites decide at once. To each agent the others are a **non-stationary** environment, the joint action space is exponential, and **credit assignment** is unclear
-- **Centralised training, decentralised execution** (Lowe et al., NIPS 2017): a critic that sees everything while training, policies that see only local state when deployed; an SDN controller offline, switches at line rate
-- **Teal** (Xu et al., SIGCOMM 2023): one shared policy per WAN edge site, trained centrally, near-optimal traffic engineering with no central solver at run time
-- **Graph neural networks as the state encoder**: an MLP needs a fixed-size input, so a policy trained on 20 nodes cannot see 50; a GNN aggregates each node's neighbours layer by layer and **transfers across topologies**. **Decima** embeds job DAGs this way; Teal embeds the network
+- **Centralised training, decentralised execution** (Lowe et al., NIPS 2017): a critic that sees everything while training, policies that see only local state when deployed; a software-defined networking (SDN) controller offline, switches at line rate
+- **Teal** (Xu et al., SIGCOMM 2023): one shared policy per wide-area network (WAN) edge site, trained centrally, near-optimal traffic engineering with no central solver at run time
+- **Graph neural networks as the state encoder**: a multilayer perceptron (MLP) needs a fixed-size input, so a policy trained on 20 nodes cannot see 50; a GNN aggregates each node's neighbours layer by layer and **transfers across topologies**. **Decima** embeds job DAGs this way; Teal embeds the network
 :::
 ::: {.column width="48%"}
 ```{dot}
@@ -1092,7 +1092,7 @@ digraph gap {
   node [shape=box, style="filled,rounded", fontname="Helvetica", fontsize=15, color="#555555", penwidth=1.4, margin="0.14,0.08"];
   edge [color="#555555", penwidth=1.5, fontname="Helvetica", fontsize=13];
   sim [label="simulator\nthroughput from a trace\nbuffer = arithmetic\none flow, one player", fillcolor="#eeeeee"];
-  real [label="real network\nthroughput reacts to the agent\nCDN caches, TCP, Wi-Fi\nother flows, users who pause", fillcolor="#cfe3f5"];
+  real [label="real network\nthroughput reacts to the agent\nCDN caches, TCP (transmission control protocol), Wi-Fi\nother flows, users who pause", fillcolor="#cfe3f5"];
   pol [label="policy trained in the simulator", fillcolor="#f2d9a8"];
   ok [label="good QoE\nin simulation", fillcolor="#d9efd3"];
   bad [label="no better than\nbuffer-based, live\n(Puffer)", fillcolor="#f8d7c4"];
@@ -1122,29 +1122,30 @@ the scientific one. Chapter: "Simulation Environments" (the mitigation list) and
 paragraph.
 :::
 
-## Reward Design
+## Reward Design {.mid}
 
-![](images/abr-reward-penalty.svg)
+![](images/abr-reward-penalty.svg){width=72% fig-align="center" .nostretch}
 
-- **The reward is the specification.** Three learners, identical in every way except the rebuffer penalty, produce three different controllers
-- Penalty 1: the agent **buys 90 kbps with 41 seconds of stalls** per 13-minute session. Penalty 4.3: the Pensieve weight, 6.6 s. Penalty 10: it **protects the buffer**, 2.6 s of stalls for 200 kbps less
-- Compare total QoE only **under the same reward**: scored at 4.3 the three policies earn 40, 177 and 163; each policy wins under the reward it was trained for
-- **Reward hacking** (Amodei et al., 2016): the agent optimises the scalar you wrote, not the thing you meant; rewarding throughput alone yields a sender that fills every queue
-- Hands-On Part 3 ends with exactly this experiment: 4.3 → 10, retrain, watch the policy move
+::: {.caption}
+Source: generated from the Hands-On 19 simulator (`figures.py`, the notebook's code and seeds: trace seed 1, agent seed 3, held-out seeds 1000–1019): three Q-learning agents, identical except for the rebuffer penalty (1, 4.3, 10), evaluated on the 20 held-out sessions. Bars: mean bitrate, rebuffer seconds, total QoE scored at 4.3. The 4.3 and 10 agents are the notebook's own Part 3 experiment.
+:::
+
+- **The reward is the specification.** Only the penalty differs, and three controllers come out: penalty 1 **buys 90 kbps with 41 s of stalls** per session; penalty 10 **protects the buffer**, 2.6 s of stalls for 200 kbps less
+- Compare QoE only **under the same reward** (at 4.3: 40, 177, 163). **Reward hacking** (Amodei et al., 2016): the agent optimises the scalar you wrote, not the thing you meant
+- Hands-On 19, Part 3 ends with exactly this experiment: 4.3 → 10, retrain, watch the policy move
 
 ::: {.notes}
 The figure is the hands-on's penalty experiment run in advance; the 4.3 and 10 bars are the
 notebook's own numbers and the penalty-1 run is added for contrast. Three bars per panel,
 one per penalty weight, means over the 20 held-out sessions. Read left to right: bitrate
-drops a little, rebuffering collapses from 41 seconds to under 3, switches move too because
-the switch penalty is now relatively more or less important. The QoE point matters for the
-hands-on: a total QoE is only comparable between policies scored under the same reward,
-which is why the notebook asks students to score both policies at both penalties. The
-lesson is from the chapter's reward-design paragraphs: a reward is a proxy for an
-operator's goal, and the agent will find the cheapest way to score it. Ask what a penalty
-of zero would produce (always the highest bitrate, constant stalling) and what a penalty of
-a thousand would (the lowest bitrate, forever). Multi-objective rewards such as Aurora's
-are the norm because networking goals are never one number.
+drops a little, rebuffering collapses from 41 seconds to under 3, and the QoE panel shows
+why a total QoE is only comparable between policies scored under the same reward: at 4.3
+the lenient agent's stalls cost it almost everything. (Switches per session, not shown:
+36, 43, 33.) The lesson is from the chapter's reward-design paragraphs: a reward is a proxy
+for an operator's goal, and the agent will find the cheapest way to score it. Ask what a
+penalty of zero would produce (always the highest bitrate, constant stalling) and what a
+penalty of a thousand would (the lowest bitrate, forever). Multi-objective rewards such as
+Aurora's are the norm because networking goals are never one number.
 :::
 
 ## Safety and Guardrails
@@ -1186,10 +1187,10 @@ than falling back to one. Chapter: "Safe and Constrained Reinforcement Learning"
 
 ## Where RL for Systems Stands {.mid}
 
-- **Deployed, with caveats.** Facebook ran an RL ABR policy on a randomised slice of its web video for a week, 30 million sessions, and beat its hand-engineered ABR (Mao et al., ICML RL4RealLife workshop, 2019). Puffer's in-situ-trained controller beat BBA and MPC-style schemes live, and the site still publishes results daily (Yan et al., NSDI 2020)
+- **Deployed, with caveats.** Facebook ran an RL ABR policy on a randomised slice of its web video for a week, 30 million sessions, and beat its hand-engineered ABR (Mao et al., ICML RL4RealLife workshop, 2019). Puffer's in-situ-trained controller beat buffer-based ABR (BBA) and MPC-style schemes live, and the site still publishes results daily (Yan et al., NSDI 2020)
 - **Offline RL from production data.** Microsoft's bandwidth-estimation challenge for Teams calls moved from online RL in ns-3 (2021) to **offline RL on real call traces** (Khairy et al., ACM MMSys 2024): simulator-trained estimators did not transfer, and network rewards disagreed with user-rated quality
-- **Learned policy, classical runtime.** NVIDIA's RL congestion controller for data-centre NICs ships as **decision trees distilled from the network**, about 500× faster, for a microsecond budget (Fuhrer et al., IEEE CCGrid 2023). **Sage** learns congestion control offline from traces of forty years of heuristics (Yen, Abbasloo, Chao, SIGCOMM 2023)
-- **Foundation-model policies.** **NetLLM** adapts a 7B-parameter LLM with task heads for ABR, viewport prediction and cluster scheduling (Wu et al., SIGCOMM 2024); whether it survives the sim-to-real test is open
+- **Learned policy, classical runtime.** NVIDIA's RL congestion controller for data-centre network interface cards (NICs) ships as **decision trees distilled from the network**, about 500× faster, for a microsecond budget (Fuhrer et al., IEEE CCGrid 2023). **Sage** learns congestion control offline from traces of forty years of heuristics (Yen, Abbasloo, Chao, SIGCOMM 2023)
+- **Foundation-model policies.** **NetLLM** adapts a 7-billion-parameter large language model (LLM) with task heads for ABR, viewport prediction and cluster scheduling (Wu et al., SIGCOMM 2024); whether it survives the sim-to-real test is open
 - **The verdict so far**: a well-tuned heuristic (BBA, BBR, CUBIC) is still the bar. Learned components win when trained on the deployment's own data, deciding a small part of the problem, inside a classical safety net
 
 ::: {.notes}
@@ -1268,7 +1269,7 @@ paired a learned component with a classical algorithm and domain knowledge.
 
 ## Discussion Questions
 
-1. **Formulation**: pick a systems problem that is not ABR (DNS resolver selection, Wi-Fi channel assignment, a cache eviction policy). Write its state, action and reward. Is it a bandit, a contextual bandit, or a full MDP?
+1. **Formulation**: pick a systems problem that is not ABR (domain name system (DNS) resolver selection, Wi-Fi channel assignment, a cache eviction policy). Write its state, action and reward. Is it a bandit, a contextual bandit, or a full MDP?
 
 2. **Sim-to-real**: Puffer found that simulation winners did not win live. What would you add to the ABR simulator from the hands-on first, and how would you know it helped?
 

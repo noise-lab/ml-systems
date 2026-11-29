@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-11-29T14:22:19.797514</dc:date>
+    <dc:date>2026-11-29T15:17:41.463373</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -30,220 +30,220 @@ z
   </g>
   <g id="axes_1">
    <g id="patch_2">
-    <path d="M 83.45 252.88 
-L 446.76 252.88 
-L 446.76 27.96 
-L 83.45 27.96 
+    <path d="M 94.25 247.84 
+L 444.6 247.84 
+L 444.6 30.12 
+L 94.25 30.12 
 z
 " style="fill: #ffffff"/>
    </g>
-   <g clip-path="url(#pbf38f1737b)">
+   <g clip-path="url(#pc57809ee57)">
     <image xlink:href="data:image/png;base64,
-iVBORw0KGgoAAAANSUhEUgAAAfkAAAE5CAYAAACTXllQAAAExUlEQVR4nO3XsW3CYBRGURxl/z0YIQtELkFeAKSIyiW9swHIBfrh6pwJPr3m6k0/x8t2AB46/64uBE+cTn9u9Ga+Rg8AAF5D5AEgSuQBIErkASBK5AEgSuQBIErkASBK5AEgSuQBIErkASBK5AEgSuQBIErkASBK5AEgSuQBIErkASBK5AEgSuQBIErkASBK5AEgSuQBIErkASBK5AEgSuQBIErkASBK5AEgSuQBIErkASBK5AEgSuQBIErkASBK5AEgSuQBIErkASBK5AEgSuQBIErkASBK5AEgSuQBIErkASBK5AEgSuQBIErkASBK5AEgSuQBIErkASBK5AEgSuQBIErkASBK5AEgSuQBIErkASBK5AEgSuQBIErkASBK5AEgSuQBIErkASBK5AEgSuQBIErkASBK5AEgarpd79voEfDulnkdPQFgN588AESJPABEiTwARIk8AESJPABEiTwARIk8AESJPABEiTwARIk8AESJPABEiTwARIk8AESJPABEiTwARIk8AESJPABEiTwARIk8AESJPABEiTwARIk8AESJPABEiTwARIk8AESJPABEiTwARIk8AESJPABEiTwARIk8AESJPABEiTwARIk8AESJPABEiTwARIk8AESJPABEiTwARIk8AESJPABEiTwARIk8AESJPABEiTwARIk8AESJPABEiTwARIk8AESJPABEiTwARIk8AESJPABEiTwARIk8AESJPABEiTwARIk8AESJPABEiTwARIk8AERNt+t9Gz0CYK9lXh0NnvDJA0CUyANAlMgDQJTIA0CUyANAlMgDQJTIA0CUyANAlMgDQJTIA0CUyANAlMgDQJTIA0CUyANAlMgDQJTIA0CUyANAlMgDQJTIA0CUyANAlMgDQJTIA0CUyANAlMgDQJTIA0CUyANAlMgDQJTIA0CUyANAlMgDQJTIA0CUyANAlMgDQJTIA0CUyANAlMgDQJTIA0CUyANAlMgDQJTIA0CUyANAlMgDQJTIA0CUyANAlMgDQJTIA0CUyANAlMgDQJTIA0CUyANAlMgDQJTIA0CUyANAlMgDQJTIA0CUyANAlMgDQJTIA0CUyANAlMgDQJTIA0CUyANA1PfoAfAJlnkdPQFgN588AESJPABEiTwARIk8AESJPABEiTwARIk8AESJPABEiTwARIk8AESJPABEiTwARIk8AESJPABEiTwARIk8AESJPABEiTwARIk8AESJPABEiTwARIk8AESJPABEiTwARIk8AESJPABEiTwARIk8AESJPABEiTwARIk8AESJPABEiTwARIk8AESJPABEiTwARIk8AESJPABEiTwARIk8AESJPABEiTwARIk8AESJPABEiTwARIk8AESJPABEiTwARIk8AESJPABEiTwARIk8AESJPABEiTwARIk8AESJPABEiTwARIk8AESJPABEiTwARIk8AESJPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwGG0fy1fGUcrwT8QAAAAAElFTkSuQmCC" id="imagebadc93ae8d" transform="scale(1 -1) translate(0 -225.36)" x="83.45" y="-27.52" width="363.6" height="225.36"/>
+iVBORw0KGgoAAAANSUhEUgAAAecAAAEvCAYAAAB/tgmNAAAEm0lEQVR4nO3YsWnDUBhGUSlk/z0yQhYIKmW0gA3BlUr1CnaXCd7FPmeCj9dc/jd/f13PCZguP7tX4O2t6+/bv0HBx+gBAMB/4gwAMeIMADHiDAAx4gwAMeIMADHiDAAx4gwAMeIMADHiDAAx4gwAMeIMADHiDAAx4gwAMeIMADHiDAAx4gwAMeIMADHiDAAx4gwAMeIMADHiDAAx4gwAMeIMADHiDAAx4gwAMeIMADHiDAAx4gwAMeIMADHiDAAx4gwAMeIMADHiDAAx4gwAMeIMADHiDAAx4gwAMeIMADHiDAAx4gwAMeIMADHiDAAx4gwAMeIMADHiDAAx4gwAMeIMADHiDAAx4gwAMeIMADHiDAAx4gwAMeIMADHiDAAx4gwAMeIMADHiDAAx4gwAMeIMADHz/Xaco0dAwbbsoycAPLmcASBGnAEgRpwBIEacASBGnAEgRpwBIEacASBGnAEgRpwBIEacASBGnAEgRpwBIEacASBGnAEgRpwBIEacASBGnAEgRpwBIEacASBGnAEgRpwBIEacASBGnAEgRpwBIEacASBGnAEgRpwBIEacASBGnAEgRpwBIEacASBGnAEgRpwBIEacASBGnAEgRpwBIEacASBGnAEgRpwBIEacASBGnAEgRpwBIEacASBGnAEgRpwBIEacASBGnAEgRpwBIEacASBGnAEgRpwBIEacASBGnAEgRpwBIEacASBGnAEgRpwBIEacASBGnAEgZr7fjnP0CICHbdk9BLicAaDHtzYAxIgzAMSIMwDEiDMAxIgzAMSIMwDEiDMAxIgzAMSIMwDEiDMAxIgzAMSIMwDEiDMAxIgzAMSIMwDEiDMAxIgzAMSIMwDEiDMAxIgzAMSIMwDEiDMAxIgzAMSIMwDEiDMAxIgzAMSIMwDEiDMAxIgzAMSIMwDEiDMAxIgzAMSIMwDEiDMAxIgzAMSIMwDEiDMAxIgzAMSIMwDEiDMAxIgzAMSIMwDEiDMAxIgzAMSIMwDEiDMAxIgzAMSIMwDEiDMAxIgzAMSIMwDEiDMAxIgzAMSIMwDEiDMAxIgzAMSIMwDEiDMAxIgzAMR8jh4AFduyj54A8ORyBoAYcQaAGHEGgBhxBoAYcQaAGHEGgBhxBoAYcQaAGHEGgBhxBoAYcQaAGHEGgBhxBoAYcQaAGHEGgBhxBoAYcQaAGHEGgBhxBoAYcQaAGHEGgBhxBoAYcQaAGHEGgBhxBoAYcQaAGHEGgBhxBoAYcQaAGHEGgBhxBoAYcQaAGHEGgBhxBoAYcQaAGHEGgBhxBoAYcQaAGHEGgBhxBoAYcQaAGHEGgBhxBoAYcQaAGHEGgBhxBoAYcQaAGHEGgBhxBoAYcQaAGHEGgBhxBoAYcQaAGHEGgBhxBoAYcQaAGHEGgBhxBoAYcQaAGHEGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAplfzB4dYGTdpzpdRAAAAAElFTkSuQmCC" id="imagec7c7ba1d7a" transform="scale(1 -1) translate(0 -218.16)" x="94.25" y="-29.68" width="350.64" height="218.16"/>
    </g>
    <g id="matplotlib.axis_1">
     <g id="xtick_1">
      <g id="line2d_1">
       <defs>
-       <path id="m6d2fc822fa" d="M 0 0 
+       <path id="m309a88e8d7" d="M 0 0 
 L 0 3.5 
 " style="stroke: #000000; stroke-width: 0.8"/>
       </defs>
       <g>
-       <use xlink:href="#m6d2fc822fa" x="119.781" y="252.88" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m309a88e8d7" x="129.285" y="247.84" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_1">
-      <text style="font-size: 13px; font-family: 'Helvetica'; text-anchor: middle" x="119.781" y="269.205469" transform="rotate(-0 119.781 269.205469)">&lt; 300</text>
+      <text style="font-size: 15px; font-family: 'Helvetica'; text-anchor: middle" x="129.285" y="265.600156" transform="rotate(-0 129.285 265.600156)">&lt; 300</text>
      </g>
     </g>
     <g id="xtick_2">
      <g id="line2d_2">
       <g>
-       <use xlink:href="#m6d2fc822fa" x="192.443" y="252.88" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m309a88e8d7" x="199.355" y="247.84" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_2">
-      <text style="font-size: 13px; font-family: 'Helvetica'; text-anchor: middle" x="192.443" y="269.205469" transform="rotate(-0 192.443 269.205469)">300–750</text>
+      <text style="font-size: 15px; font-family: 'Helvetica'; text-anchor: middle" x="199.355" y="265.600156" transform="rotate(-0 199.355 265.600156)">300–750</text>
      </g>
     </g>
     <g id="xtick_3">
      <g id="line2d_3">
       <g>
-       <use xlink:href="#m6d2fc822fa" x="265.105" y="252.88" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m309a88e8d7" x="269.425" y="247.84" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_3">
-      <text style="font-size: 13px; font-family: 'Helvetica'; text-anchor: middle" x="265.105" y="269.205469" transform="rotate(-0 265.105 269.205469)">750–1200</text>
+      <text style="font-size: 15px; font-family: 'Helvetica'; text-anchor: middle" x="269.425" y="265.600156" transform="rotate(-0 269.425 265.600156)">750–1200</text>
      </g>
     </g>
     <g id="xtick_4">
      <g id="line2d_4">
       <g>
-       <use xlink:href="#m6d2fc822fa" x="337.767" y="252.88" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m309a88e8d7" x="339.495" y="247.84" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_4">
-      <text style="font-size: 13px; font-family: 'Helvetica'; text-anchor: middle" x="337.767" y="269.205469" transform="rotate(-0 337.767 269.205469)">1200–1850</text>
+      <text style="font-size: 15px; font-family: 'Helvetica'; text-anchor: middle" x="339.495" y="265.600156" transform="rotate(-0 339.495 265.600156)">1200–1850</text>
      </g>
     </g>
     <g id="xtick_5">
      <g id="line2d_5">
       <g>
-       <use xlink:href="#m6d2fc822fa" x="410.429" y="252.88" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m309a88e8d7" x="409.565" y="247.84" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_5">
-      <text style="font-size: 13px; font-family: 'Helvetica'; text-anchor: middle" x="410.429" y="269.205469" transform="rotate(-0 410.429 269.205469)">&gt; 1850</text>
+      <text style="font-size: 15px; font-family: 'Helvetica'; text-anchor: middle" x="409.565" y="265.600156" transform="rotate(-0 409.565 265.600156)">&gt; 1850</text>
      </g>
     </g>
     <g id="text_6">
-     <text style="font-size: 13px; font-family: 'Helvetica'; text-anchor: middle" x="265.105" y="285.392969" transform="rotate(-0 265.105 285.392969)">throughput measured on the last download (kbps)</text>
+     <text style="font-size: 15px; font-family: 'Helvetica'; text-anchor: middle" x="269.425" y="283.662656" transform="rotate(-0 269.425 283.662656)">throughput measured on the last download (kbps)</text>
     </g>
    </g>
    <g id="matplotlib.axis_2">
     <g id="ytick_1">
      <g id="line2d_6">
       <defs>
-       <path id="mfc6044eec7" d="M 0 0 
+       <path id="m08d5312df4" d="M 0 0 
 L -3.5 0 
 " style="stroke: #000000; stroke-width: 0.8"/>
       </defs>
       <g>
-       <use xlink:href="#mfc6044eec7" x="83.45" y="50.452" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m08d5312df4" x="94.25" y="51.892" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_7">
-      <text style="font-size: 13px; font-family: 'Helvetica'; text-anchor: end" x="76.45" y="55.114734" transform="rotate(-0 76.45 55.114734)">&lt; 4 s</text>
+      <text style="font-size: 15px; font-family: 'Helvetica'; text-anchor: end" x="87.25" y="57.272078" transform="rotate(-0 87.25 57.272078)">&lt; 4 s</text>
      </g>
     </g>
     <g id="ytick_2">
      <g id="line2d_7">
       <g>
-       <use xlink:href="#mfc6044eec7" x="83.45" y="95.436" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m08d5312df4" x="94.25" y="95.436" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_8">
-      <text style="font-size: 13px; font-family: 'Helvetica'; text-anchor: end" x="76.45" y="100.098734" transform="rotate(-0 76.45 100.098734)">4–8 s</text>
+      <text style="font-size: 15px; font-family: 'Helvetica'; text-anchor: end" x="87.25" y="100.816078" transform="rotate(-0 87.25 100.816078)">4–8 s</text>
      </g>
     </g>
     <g id="ytick_3">
      <g id="line2d_8">
       <g>
-       <use xlink:href="#mfc6044eec7" x="83.45" y="140.42" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m08d5312df4" x="94.25" y="138.98" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_9">
-      <text style="font-size: 13px; font-family: 'Helvetica'; text-anchor: end" x="76.45" y="145.082734" transform="rotate(-0 76.45 145.082734)">8–12 s</text>
+      <text style="font-size: 15px; font-family: 'Helvetica'; text-anchor: end" x="87.25" y="144.360078" transform="rotate(-0 87.25 144.360078)">8–12 s</text>
      </g>
     </g>
     <g id="ytick_4">
      <g id="line2d_9">
       <g>
-       <use xlink:href="#mfc6044eec7" x="83.45" y="185.404" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m08d5312df4" x="94.25" y="182.524" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_10">
-      <text style="font-size: 13px; font-family: 'Helvetica'; text-anchor: end" x="76.45" y="190.066734" transform="rotate(-0 76.45 190.066734)">12–20 s</text>
+      <text style="font-size: 15px; font-family: 'Helvetica'; text-anchor: end" x="87.25" y="187.904078" transform="rotate(-0 87.25 187.904078)">12–20 s</text>
      </g>
     </g>
     <g id="ytick_5">
      <g id="line2d_10">
       <g>
-       <use xlink:href="#mfc6044eec7" x="83.45" y="230.388" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m08d5312df4" x="94.25" y="226.068" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_11">
-      <text style="font-size: 13px; font-family: 'Helvetica'; text-anchor: end" x="76.45" y="235.050734" transform="rotate(-0 76.45 235.050734)">&gt; 20 s</text>
+      <text style="font-size: 15px; font-family: 'Helvetica'; text-anchor: end" x="87.25" y="231.448078" transform="rotate(-0 87.25 231.448078)">&gt; 20 s</text>
      </g>
     </g>
     <g id="text_12">
-     <text style="font-size: 13px; font-family: 'Helvetica'; text-anchor: middle" x="23.482656" y="140.42" transform="rotate(-90 23.482656 140.42)">buffer level</text>
+     <text style="font-size: 15px; font-family: 'Helvetica'; text-anchor: middle" x="26.749219" y="138.98" transform="rotate(-90 26.749219 138.98)">buffer level</text>
     </g>
    </g>
    <g id="text_13">
-    <text style="font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="119.781" y="53.505438" transform="rotate(-0 119.781 53.505438)">–</text>
+    <text style="font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="129.285" y="54.945438" transform="rotate(-0 129.285 54.945438)">–</text>
    </g>
    <g id="text_14">
-    <text style="font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="192.443" y="53.505438" transform="rotate(-0 192.443 53.505438)">–</text>
+    <text style="font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="199.355" y="54.945438" transform="rotate(-0 199.355 54.945438)">–</text>
    </g>
    <g id="text_15">
-    <text style="font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="265.105" y="53.505438" transform="rotate(-0 265.105 53.505438)">–</text>
+    <text style="font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="269.425" y="54.945438" transform="rotate(-0 269.425 54.945438)">–</text>
    </g>
    <g id="text_16">
-    <text style="font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="337.767" y="53.505438" transform="rotate(-0 337.767 53.505438)">–</text>
+    <text style="font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="339.495" y="54.945438" transform="rotate(-0 339.495 54.945438)">–</text>
    </g>
    <g id="text_17">
-    <text style="font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="410.429" y="53.505438" transform="rotate(-0 410.429 53.505438)">–</text>
+    <text style="font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="409.565" y="54.945438" transform="rotate(-0 409.565 54.945438)">–</text>
    </g>
    <g id="text_18">
-    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="119.781" y="98.489438" transform="rotate(-0 119.781 98.489438)">300</text>
+    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="129.285" y="98.489438" transform="rotate(-0 129.285 98.489438)">300</text>
    </g>
    <g id="text_19">
-    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="192.443" y="98.489438" transform="rotate(-0 192.443 98.489438)">300</text>
+    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="199.355" y="98.489438" transform="rotate(-0 199.355 98.489438)">300</text>
    </g>
    <g id="text_20">
-    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="265.105" y="98.489438" transform="rotate(-0 265.105 98.489438)">750</text>
+    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="269.425" y="98.489438" transform="rotate(-0 269.425 98.489438)">750</text>
    </g>
    <g id="text_21">
-    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="337.767" y="98.489438" transform="rotate(-0 337.767 98.489438)">750</text>
+    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="339.495" y="98.489438" transform="rotate(-0 339.495 98.489438)">750</text>
    </g>
    <g id="text_22">
-    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="410.429" y="98.489438" transform="rotate(-0 410.429 98.489438)">750</text>
+    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="409.565" y="98.489438" transform="rotate(-0 409.565 98.489438)">750</text>
    </g>
    <g id="text_23">
-    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="119.781" y="143.473438" transform="rotate(-0 119.781 143.473438)">300</text>
+    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="129.285" y="142.033438" transform="rotate(-0 129.285 142.033438)">300</text>
    </g>
    <g id="text_24">
-    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="192.443" y="143.473438" transform="rotate(-0 192.443 143.473438)">300</text>
+    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="199.355" y="142.033438" transform="rotate(-0 199.355 142.033438)">300</text>
    </g>
    <g id="text_25">
-    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="265.105" y="143.473438" transform="rotate(-0 265.105 143.473438)">300</text>
+    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="269.425" y="142.033438" transform="rotate(-0 269.425 142.033438)">300</text>
    </g>
    <g id="text_26">
-    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="337.767" y="143.473438" transform="rotate(-0 337.767 143.473438)">750</text>
+    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="339.495" y="142.033438" transform="rotate(-0 339.495 142.033438)">750</text>
    </g>
    <g id="text_27">
-    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="410.429" y="143.473438" transform="rotate(-0 410.429 143.473438)">750</text>
+    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="409.565" y="142.033438" transform="rotate(-0 409.565 142.033438)">750</text>
    </g>
    <g id="text_28">
-    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="119.781" y="188.457438" transform="rotate(-0 119.781 188.457438)">300</text>
+    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="129.285" y="185.577438" transform="rotate(-0 129.285 185.577438)">300</text>
    </g>
    <g id="text_29">
-    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="192.443" y="188.457438" transform="rotate(-0 192.443 188.457438)">300</text>
+    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="199.355" y="185.577438" transform="rotate(-0 199.355 185.577438)">300</text>
    </g>
    <g id="text_30">
-    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="265.105" y="188.457438" transform="rotate(-0 265.105 188.457438)">750</text>
+    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="269.425" y="185.577438" transform="rotate(-0 269.425 185.577438)">750</text>
    </g>
    <g id="text_31">
-    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="337.767" y="188.457438" transform="rotate(-0 337.767 188.457438)">750</text>
+    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="339.495" y="185.577438" transform="rotate(-0 339.495 185.577438)">750</text>
    </g>
    <g id="text_32">
-    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="410.429" y="188.457438" transform="rotate(-0 410.429 188.457438)">750</text>
+    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="409.565" y="185.577438" transform="rotate(-0 409.565 185.577438)">750</text>
    </g>
    <g id="text_33">
-    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="119.781" y="233.441438" transform="rotate(-0 119.781 233.441438)">750</text>
+    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="129.285" y="229.121438" transform="rotate(-0 129.285 229.121438)">750</text>
    </g>
    <g id="text_34">
-    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="192.443" y="233.441438" transform="rotate(-0 192.443 233.441438)">750</text>
+    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="199.355" y="229.121438" transform="rotate(-0 199.355 229.121438)">750</text>
    </g>
    <g id="text_35">
-    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #ffffff" x="265.105" y="233.441438" transform="rotate(-0 265.105 233.441438)">1200</text>
+    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #ffffff" x="269.425" y="229.121438" transform="rotate(-0 269.425 229.121438)">1200</text>
    </g>
    <g id="text_36">
-    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #ffffff" x="337.767" y="233.441438" transform="rotate(-0 337.767 233.441438)">1200</text>
+    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #ffffff" x="339.495" y="229.121438" transform="rotate(-0 339.495 229.121438)">1200</text>
    </g>
    <g id="text_37">
-    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #ffffff" x="410.429" y="233.441438" transform="rotate(-0 410.429 233.441438)">1850</text>
+    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica'; text-anchor: middle; fill: #ffffff" x="409.565" y="229.121438" transform="rotate(-0 409.565 229.121438)">1850</text>
    </g>
    <g id="text_38">
-    <text style="font-size: 11px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="265.105" y="21.96" transform="rotate(-0 265.105 21.96)">Greedy bitrate (kbps) after a 750 kbps chunk; – = never visited</text>
+    <text style="font-size: 11px; font-family: 'Helvetica'; text-anchor: middle; fill: #555555" x="269.425" y="24.12" transform="rotate(-0 269.425 24.12)">Greedy bitrate (kbps) after a 750 kbps chunk; – = never visited</text>
    </g>
   </g>
  </g>
  <defs>
-  <clipPath id="pbf38f1737b">
-   <rect x="83.45" y="27.96" width="363.31" height="224.92"/>
+  <clipPath id="pc57809ee57">
+   <rect x="94.25" y="30.12" width="350.35" height="217.72"/>
   </clipPath>
  </defs>
 </svg>

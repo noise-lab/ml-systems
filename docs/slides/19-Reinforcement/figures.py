@@ -24,8 +24,9 @@ slides quote them.
                              after a 750 kbps chunk
   abr-discretization.svg     the same learner with 2, 5 and 15 buffer buckets
   abr-reward-penalty.svg     what the learned policy does when the rebuffer
-                             penalty changes (1, 4.3, 10); the 4.3 and 10 bars are
-                             the notebook's own Part 3 experiment
+                             penalty changes (1, 4.3, 10): mean bitrate, rebuffer
+                             seconds, and QoE scored at 4.3 on the held-out sessions;
+                             the 4.3 and 10 bars are the notebook's own Part 3 experiment
 
 Hands-on constants (do not change here without changing the notebook): bitrates
 300/750/1200/1850 kbps, 4-second chunks, 200-chunk sessions, 30 s buffer cap,
@@ -46,7 +47,7 @@ import pandas as pd
 matplotlib.rcParams.update({
     "svg.fonttype": "none",
     "font.family": "Helvetica",
-    "font.size": 13,
+    "font.size": 15,
     "axes.spines.top": False,
     "axes.spines.right": False,
 })
@@ -474,23 +475,22 @@ def abr_figures():
         stats.append((res["mean bitrate (kbps)"], res["rebuffer (s)"], res["switches"], res["total QoE"]))
         print(f"rebuffer penalty {pen}: mean bitrate {stats[-1][0]:.0f} kbps, rebuffer {stats[-1][1]:.2f} s, "
               f"switches {stats[-1][2]:.1f}, QoE scored at 4.3 = {stats[-1][3]:.1f}")
-    stats = np.array(stats)
-    fig, axes = plt.subplots(1, 3, figsize=(12.4, 3.6))
-    titles = ["mean bitrate (kbps)", "rebuffering per session (s)", "bitrate switches per session"]
+    stats = np.array(stats)[:, [0, 1, 3]]          # bitrate, rebuffer, QoE scored at 4.3
+    fig, axes = plt.subplots(1, 3, figsize=(12.4, 4.0))
+    titles = ["mean bitrate (kbps)", "rebuffering per session (s)", "total QoE, scored at penalty 4.3"]
     for k, (ax, title) in enumerate(zip(axes, titles)):
         x = np.arange(3)
         ax.bar(x, stats[:, k], color=[c for _, c in settings], width=0.6)
         for i in range(3):
             ax.text(x[i], stats[i, k] + stats[:, k].max() * 0.02,
-                    f"{stats[i, k]:.0f}" if k == 0 else f"{stats[i, k]:.1f}", ha="center", fontsize=11, color=GREY)
-        ax.set_xticks(x, [f"penalty {p:g}" for p, _ in settings])
-        ax.set_title(title, fontsize=13, color=GREY)
-        ax.set_ylim(0, stats[:, k].max() * 1.2)
+                    f"{stats[i, k]:.0f}" if k != 1 else f"{stats[i, k]:.1f}", ha="center", fontsize=14, color=GREY)
+        ax.set_xticks(x, [f"rebuffer\npenalty {p:g}" for p, _ in settings])
+        ax.tick_params(labelsize=14)
+        ax.set_title(title, fontsize=16, color=GREY)
+        ax.set_ylim(0, stats[:, k].max() * 1.22)
         ax.grid(True, axis="y", color="#eeeeee")
-    fig.suptitle("Same learner, same trace, three rebuffer penalties (mean over 20 held-out sessions)",
-                 fontsize=12, color=GREY, y=1.02)
     fig.tight_layout()
-    fig.savefig(OUT / "abr-reward-penalty.svg", bbox_inches="tight")
+    fig.savefig(OUT / "abr-reward-penalty.svg")
     plt.close(fig)
 
 
