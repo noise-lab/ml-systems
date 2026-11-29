@@ -17,21 +17,23 @@ tables.
 |---|---|
 | Introduction (why networking fits RL: sequential decisions, delayed feedback, an environment that responds to the agent) | 2 Why RL for Systems (section), 3 Decisions, Not Predictions, 4 Why RL Fits Networking, 5 Where RL Has Been Tried, 6 What Makes Systems Hard |
 | Markov Decision Processes (the tuple, the Markov property, POMDPs) | 7 (section), 8 The MDP |
-| Policy, Value Function, and the Bellman Equation | 9 Policies and Value Functions; 37 appendix |
-| Mapping MDPs to Networking Problems (congestion control, TE, ABR; reward hacking) | 4 (the three examples' state, action, reward), 8 notes (the log-throughput reward), 10 ABR as an MDP, 31 Reward Design |
-| Multi-Armed Bandits; Exploration Strategies (ε-greedy, UCB, Thompson) | 11 Exploration vs. Exploitation, 12 (section), 13 Bandits: The One-State MDP, 14 Epsilon-Greedy and Regret, 15 UCB and Thompson Sampling |
-| Contextual and Constrained Bandits; Additional Networking Examples (Configanator, Mutant, AuTO, channel selection) | 16 Bandits in Systems (AuTO and channel selection in the notes of 13) |
-| Value-Based Methods: Tabular Q-Learning | 17 (section), 18 Q-Learning, 19 Q-Learning on ABR; 37 appendix |
-| Deep Q-Networks (replay, target network, Double DQN); Networking Examples (Orca, CFR-RL, NeuroCuts) | 20 From Tables to Networks: DQN, 21 Pitfalls; 37 appendix |
-| Policy Gradient Methods; REINFORCE; Variance Reduction with Baselines; Pensieve, DeepRM | 22 (section), 23 Learning the Policy Directly (DeepRM in neither; see below); 38 appendix |
-| Actor-Critic Methods; TD advantage; PPO; Networking Examples (Pensieve, MVFST-RL, Aurora) | 24 Actor-Critic, 25 Pensieve, 26 Aurora line, 29 MVFST-RL line; 38 appendix (PPO clip) |
-| Deep Deterministic Policy Gradient (architecture, actor gradient, stability techniques); AuTO, DRL-TE | 26 DDPG and Continuous Control; 38 appendix |
-| Advanced Topics: Multi-Agent RL (non-stationarity, credit assignment, CTDE, Teal) and GNNs as state encoders (Decima, Teal) | 27 Many Agents, Graph-Shaped State |
-| Advanced Topics: Safe and Constrained RL (constrained MDPs, CLARA; hybrids: Orca, Sage, Genet; conservative exploration, control barrier functions) | 32 Safety and Guardrails (Sage on 33) |
-| Simulation Environments (Park, Iroko, ns3-gym, trace replay, CausalSim); sim-to-real mitigations; Puffer; inference latency; reproducibility, Pantheon | 28 (section), 29 Train in Simulation, 30 The Sim-to-Real Gap |
-| Summary and open challenges (sample efficiency, interpretability, hybrids dominate) | 33 Where RL for Systems Stands, 35 Key Takeaways, 36 Discussion Questions |
+| Policy, Value Function, and the Bellman Equation | 9 Policies and Value Functions; 39 appendix |
+| Mapping MDPs to Networking Problems (congestion control, TE, ABR; reward hacking) | 4 (the three examples' state, action, reward), 8 notes (the log-throughput reward), 10 ABR as an MDP, 33 Reward Design |
+| Multi-Armed Bandits; Exploration Strategies (ε-greedy, UCB, Thompson) | 11 Exploration vs. Exploitation, 12 (section), 13 The Multi-Armed Bandit: An MDP with One State (Hands-On 19, Part 1), 14 Epsilon-Greedy and Regret, 15 Smarter Exploration: UCB and Thompson Sampling |
+| Contextual and Constrained Bandits; Additional Networking Examples (Configanator, Mutant, AuTO, channel selection) | 16 Bandits in Systems (Configanator, Mutant, AuTO; channel selection in the notes of 13) |
+| Value-Based Methods (opening: learn Q from experience) | 17 (section), 18 The Problem: Nobody Knows T |
+| Tabular Q-Learning (update, convergence, the routing example) | 19 Q-Learning, 20 Q-Learning on ABR (Hands-On 19, Part 3; the routing example as one bullet); 39 appendix |
+| Deep Q-Networks (replay, target network, Double DQN); Networking Examples (Orca, CFR-RL, NeuroCuts) | 21 From Tables to Networks: DQN, 22 Pitfalls; 39 appendix |
+| Policy Gradient Methods (opening: why value methods fail for continuous or combinatorial actions) | 23 (section), 24 The Problem Q-Learning Cannot Solve |
+| REINFORCE; Variance Reduction with Baselines; Pensieve, DeepRM | 25 Learning the Policy Directly (DeepRM in neither; see below); 40 appendix |
+| Actor-Critic Methods; TD advantage; PPO; Networking Examples (Pensieve, MVFST-RL, Aurora) | 26 Actor-Critic, 27 Pensieve (with Aurora as the second application), 28 Aurora line, 31 MVFST-RL line; 40 appendix (PPO clip) |
+| Deep Deterministic Policy Gradient (architecture, actor gradient, stability techniques); AuTO, DRL-TE | 28 DDPG and Continuous Control; 40 appendix |
+| Advanced Topics: Multi-Agent RL (non-stationarity, credit assignment, CTDE, Teal) and GNNs as state encoders (Decima, Teal) | 29 Many Agents, Graph-Shaped State |
+| Advanced Topics: Safe and Constrained RL (constrained MDPs, CLARA; hybrids: Orca, Sage, Genet; conservative exploration, control barrier functions) | 34 Safety and Guardrails (Sage on 35) |
+| Simulation Environments (Park, Iroko, ns3-gym, trace replay, CausalSim); sim-to-real mitigations; Puffer; inference latency; reproducibility, Pantheon | 30 (section), 31 Train in Simulation, 32 The Sim-to-Real Gap |
+| Summary and open challenges (sample efficiency, interpretability, hybrids dominate) | 35 Where RL for Systems Stands, 37 Key Takeaways, 38 Discussion Questions |
 
-Slide 34 previews the hands-on (its section divider was dropped to stay at 38 slides); 37 and 38 are the appendix (no divider).
+Slide 36 previews the hands-on (its section divider was dropped); 39 and 40 are the appendix (no divider).
 
 ## Review of Nov 29, 2026 (before the first teaching)
 
@@ -43,36 +45,36 @@ The deck was checked against the chapter, the hands-on notebook and its solution
 
 - Slide 10 (ABR as an MDP): state now lists the notebook's bucket edges and "5 × 5 × 4 = 100 states", the 30 s cap and the 200-chunk session; the old slide implied the deck's own 96-state design.
 - Slides 11, 13, 14: server latencies, noise, request count, run count and every regret and best-arm number replaced with the notebook's; servers renamed 0 to 3 as in the notebook (server 1 is best). Old captions said 3,018 / 2,665 / 6,231 ms and "nine times in ten".
-- Slide 18 (Q-Learning): added the TD-error form of the update that the notebook uses, beside the chapter's (1 − α) form.
-- Slide 19 (Q-Learning on ABR): "96 states", "five held-out sessions", "QoE 53 vs 48/33/18", "crosses after roughly a thousand episodes" replaced by 100 states, 20 held-out sessions, 177 vs 157/143/55, crossing around episode 275; the α/γ/ε settings quoted are the notebook's.
-- Slide 20 (DQN): the chapter files Orca, CFR-RL and NeuroCuts under DQN; the slide now describes what each one actually does (shrinks the decision and hands the rest to CUBIC, a linear program, a tree builder) without asserting the algorithm, and the notes flag that the published Orca agent is a continuous actor-critic. CFR-RL was missing and is now named.
-- Slide 21 (Pitfalls): "5,000 sessions for 384 cells" → 1,000 sessions for 400 cells, 22 states never seen; added the rare-event point that explains why the notebook decays α (one stall scores −40).
-- Slide 23 (policy gradient): the advantage A = Q − V is now stated on the slide, as in the chapter's baseline section.
-- Slide 24 (Actor-Critic): PPO described as clipping the probability ratio to [1 − ε, 1 + ε], the chapter's definition, not "clips each update".
-- Slide 25 (Pensieve): added the chapter's A2C observation (the learned policy keeps a higher bitrate through a rate drop and spends its buffer). The note's claim about the 4.3 weight ("the quality gap between lowest and highest bitrate over two chunks") was wrong; it is now "one chunk at top quality in Pensieve's ladder, more than two in the hands-on's".
-- Slide 26 (DDPG): the actor gradient (chapter's equation) and the soft target update are now on the slide. AuTO's DDPG use is described as flow scheduling rather than the chapter's "long-flow rate control" (the paper's DDPG agent sets the short-flow queue thresholds), and DRL-TE is given its venue (INFOCOM 2018).
-- Slide 30 (Sim-to-Real): Puffer's result stated precisely: the in-situ-trained predictor (Fugu) beat the simple scheme, its emulation-trained twin did badly, and Fugu is not an RL agent (the notes say so).
-- Slide 32 (Safety): the chapter says Sage "extends Orca with mechanisms for detecting and recovering from RL failures"; Sage's paper describes a controller learned offline from the traces of existing heuristics, so the slide no longer makes the failure-detection claim and Sage is described on slide 33 as the chapter's own evidence verified (GitHub repository and SIGCOMM 2023 abstract).
-- Slide 34 (hands-on preview): Part 1 to 3 details now match the notebook (write ε-greedy; two baselines given and the buffer-based one written; 1,000 episodes; ε and α decay; 20 held-out sessions; penalty 10).
+- Slide 19 (Q-Learning): added the TD-error form of the update that the notebook uses, beside the chapter's (1 − α) form.
+- Slide 20 (Q-Learning on ABR): "96 states", "five held-out sessions", "QoE 53 vs 48/33/18", "crosses after roughly a thousand episodes" replaced by 100 states, 20 held-out sessions, 177 vs 157/143/55, crossing around episode 275; the α/γ/ε settings quoted are the notebook's.
+- Slide 21 (DQN): the chapter files Orca, CFR-RL and NeuroCuts under DQN; the slide now describes what each one actually does (shrinks the decision and hands the rest to CUBIC, a linear program, a tree builder) without asserting the algorithm, and the notes flag that the published Orca agent is a continuous actor-critic. CFR-RL was missing and is now named.
+- Slide 22 (Pitfalls): "5,000 sessions for 384 cells" → 1,000 sessions for 400 cells, 22 states never seen; added the rare-event point that explains why the notebook decays α (one stall scores −40).
+- Slide 25 (policy gradient): the advantage A = Q − V is now stated on the slide, as in the chapter's baseline section.
+- Slide 26 (Actor-Critic): PPO described as clipping the probability ratio to [1 − ε, 1 + ε], the chapter's definition, not "clips each update".
+- Slide 27 (Pensieve): added the chapter's A2C observation (the learned policy keeps a higher bitrate through a rate drop and spends its buffer). The note's claim about the 4.3 weight ("the quality gap between lowest and highest bitrate over two chunks") was wrong; it is now "one chunk at top quality in Pensieve's ladder, more than two in the hands-on's".
+- Slide 28 (DDPG): the actor gradient (chapter's equation) and the soft target update are now on the slide. AuTO's DDPG use is described as flow scheduling rather than the chapter's "long-flow rate control" (the paper's DDPG agent sets the short-flow queue thresholds), and DRL-TE is given its venue (INFOCOM 2018).
+- Slide 32 (Sim-to-Real): Puffer's result stated precisely: the in-situ-trained predictor (Fugu) beat the simple scheme, its emulation-trained twin did badly, and Fugu is not an RL agent (the notes say so).
+- Slide 34 (Safety): the chapter says Sage "extends Orca with mechanisms for detecting and recovering from RL failures"; Sage's paper describes a controller learned offline from the traces of existing heuristics, so the slide no longer makes the failure-detection claim and Sage is described on slide 35 as the chapter's own evidence verified (GitHub repository and SIGCOMM 2023 abstract).
+- Slide 36 (hands-on preview): Part 1 to 3 details now match the notebook (write ε-greedy; two baselines given and the buffer-based one written; 1,000 episodes; ε and α decay; 20 held-out sessions; penalty 10).
 - Typos: "sessionss" (five places).
 - The appendix was split into value and policy slides and the appendix divider dropped; PPO's clipped surrogate and the DDPG actor gradient (both in the chapter) are now stated.
 
-**Slides added.** 4 "Why RL Fits Networking" (the chapter's opening argument with its three example MDPs and the feedback loop whose environment is changed by the action; added at the instructor's request), 27 "Many Agents, Graph-Shaped State" (the chapter's multi-agent and GNN sections, with a CTDE diagram in Teal's shape), 33 "Where RL for Systems Stands" (currency), 38 "Appendix: Policy Equations". Removed: the "Appendix: The Math" and "Hands-On 19 Preview" dividers. Count 36 → 38.
+**Slides added.** 4 "Why RL Fits Networking" (the chapter's opening argument with its three example MDPs and the feedback loop whose environment is changed by the action; added at the instructor's request), 29 "Many Agents, Graph-Shaped State" (the chapter's multi-agent and GNN sections, with a CTDE diagram in Teal's shape), 35 "Where RL for Systems Stands" (currency), 40 "Appendix: Policy Equations". Removed: the "Appendix: The Math" and "Hands-On 19 Preview" dividers. Count 36 → 38. A second instructor pass added 18 "The Problem: Nobody Knows T" (why value-based methods learn Q from samples: the Bellman sum needs a model nobody has) and 24 "The Problem Q-Learning Cannot Solve" (why policy methods exist: no max over a continuous or combinatorial action, exploration bolted on), made "Q-Learning" open with the answer to its problem slide, "Actor-Critic" open with REINFORCE's problem and the critic as the fix, labelled the hands-on parts on slides 13 and 20, added the chapter's routing example to slide 20, AuTO to slide 16, and Aurora plus "not in the hands-on" to slide 27. Count 38 → 40.
 
 **Teachability.** Every content row in `speaker-notes.md` now has what to say, the intuition, the one takeaway, and a likely student question with its answer.
 
 ## What the chapter covers that the deck deliberately leaves out
 
-- **DeepRM** (policy gradient for cluster scheduling) is in the chapter's policy-gradient examples; the deck uses Pensieve as the one worked system and Decima as the scheduling example (slides 5 and 27). Mention DeepRM if a student asks for a scheduling policy-gradient system without a GNN.
-- **IMPALA** and the details of **MVFST-RL** (importance-weighted distributed actors) are reduced to one line on slide 29 about inference latency.
+- **DeepRM** (policy gradient for cluster scheduling) is in the chapter's policy-gradient examples; the deck uses Pensieve as the one worked system and Decima as the scheduling example (slides 5 and 29). Mention DeepRM if a student asks for a scheduling policy-gradient system without a GNN.
+- **IMPALA** and the details of **MVFST-RL** (importance-weighted distributed actors) are reduced to one line on slide 31 about inference latency.
 - **A2C versus A3C**: the chapter's code example uses A2C (synchronous); the deck says only that A3C runs parallel agents asynchronously.
-- **Ornstein-Uhlenbeck noise** is named in the notes of slide 26, not on the slide.
-- **Independent learners and parameter sharing** as MARL baselines are compressed into the CTDE bullet on slide 27.
-- **GNN mechanics** (per-layer neighbour aggregation) are one phrase on slide 27; the course's own GNN treatment is elsewhere.
-- **CLARA**, **Dinh et al.'s control barrier functions** and **Genet** are one clause each on slide 32.
-- **The chapter's own code examples** (channel-selection bandit, Q-learning for routing, DQN for routing, A2C for ABR, PPO for congestion control, `reinforcement.ipynb`) are not reproduced; the hands-on's bandit and ABR environment take their place. The chapter's "three queue levels, three ports, nine state-action pairs" router example is a good spoken aside on slide 18. The DQN and PPO notebooks are reserves for a student who finishes early.
-- **CausalSim, Pantheon, ns3-gym, Iroko** are named on slide 29 and in its notes without detail.
-- **Interpretability** of learned policies (the chapter's closing open problem) appears only as the "a Q-table is a policy you can read" point on slide 19.
+- **Ornstein-Uhlenbeck noise** is named in the notes of slide 28, not on the slide.
+- **Independent learners and parameter sharing** as MARL baselines are compressed into the CTDE bullet on slide 29.
+- **GNN mechanics** (per-layer neighbour aggregation) are one phrase on slide 29; the course's own GNN treatment is elsewhere.
+- **CLARA**, **Dinh et al.'s control barrier functions** and **Genet** are one clause each on slide 34.
+- **The chapter's own code examples** (channel-selection bandit, Q-learning for routing, DQN for routing, A2C for ABR, PPO for congestion control, `reinforcement.ipynb`) are not reproduced; the hands-on's bandit and ABR environment take their place. The chapter's "three queue levels, three ports, nine state-action pairs" router example is a good spoken aside on slide 19. The DQN and PPO notebooks are reserves for a student who finishes early.
+- **CausalSim, Pantheon, ns3-gym, Iroko** are named on slide 31 and in its notes without detail.
+- **Interpretability** of learned policies (the chapter's closing open problem) appears only as the "a Q-table is a policy you can read" point on slide 20.
 
 ## Figures
 
@@ -83,18 +85,18 @@ All seven SVGs in `images/` are generated by `figures.py` (`/usr/local/bin/pytho
 | `bandit-best-arm.svg` | 11 | fraction of the 50 runs choosing the fastest server at each request, ε ∈ {0, 0.1, 0.3} |
 | `bandit-regret.svg` | 14 | the notebook's cumulative-regret plot; final values printed on the slide |
 | `ucb-thompson.svg` | 15 | left: estimates plus UCB bonus per server; right: one Gaussian posterior per server |
-| `abr-learning-curve.svg` | 19 | greedy policy's held-out QoE every 25 episodes against the three baselines, with the exploring episodes' QoE faint behind it |
-| `abr-policy-grid.svg` | 19 | the notebook's "What did it learn?" table: greedy bitrate per (buffer bucket, throughput bucket) after a 750 kbps chunk |
-| `abr-discretization.svg` | 21 | the same learner with 2, 5 and 15 buffer buckets (40, 100, 300 states) |
-| `abr-reward-penalty.svg` | 31 | mean bitrate, rebuffering and switches on the 20 held-out sessions for rebuffer penalties 1, 4.3 and 10 |
+| `abr-learning-curve.svg` | 20 | greedy policy's held-out QoE every 25 episodes against the three baselines, with the exploring episodes' QoE faint behind it |
+| `abr-policy-grid.svg` | 20 | the notebook's "What did it learn?" table: greedy bitrate per (buffer bucket, throughput bucket) after a 750 kbps chunk |
+| `abr-discretization.svg` | 22 | the same learner with 2, 5 and 15 buffer buckets (40, 100, 300 states) |
+| `abr-reward-penalty.svg` | 33 | mean bitrate, rebuffering and switches on the 20 held-out sessions for rebuffer penalties 1, 4.3 and 10 |
 
 If the hands-on's design changes (bitrate ladder, bucket edges, penalty weights, server latencies, episode count, seeds), port the change into `figures.py` and re-run it, then update the numbers on slides 10, 10, 12, 13, 18, 20, 30 and 34 and in `speaker-notes.md`.
 
-Graphviz diagrams inline in `slides.qmd`: the agent-environment loop (3), the loop changed by the action (4), the hazards strip (6), a three-state MDP (8), the Bellman backup (9), the ABR chunk loop (10), the four-server bandit (13), a contextual bandit in Configanator's shape (16), one Q-table update (18), the DQN training loop (20), the REINFORCE loop (23), actor-critic (23), Pensieve's pipeline (25), DDPG (26), CTDE with a GNN encoder in Teal's shape (28), the simulation-to-deployment pipeline (29), the sim-to-real gap (30), a guardrail pipeline (32), and the hands-on's four parts (34).
+Graphviz diagrams inline in `slides.qmd`: the agent-environment loop (3), the loop changed by the action (4), the hazards strip (6), a three-state MDP (8), the Bellman backup (9), the ABR chunk loop (10), the four-server bandit (13), a contextual bandit in Configanator's shape (16), Bellman without T (18), one Q-table update (19), the DQN training loop (21), no max to take (24), the REINFORCE loop (25), actor-critic (23), Pensieve's pipeline (27), DDPG (28), CTDE with a GNN encoder in Teal's shape (30), the simulation-to-deployment pipeline (31), the sim-to-real gap (32), a guardrail pipeline (34), and the hands-on's four parts (36).
 
-Content slides with a picture: 25 of 30 (the five without: the table on slide 5, the currency slide 33, Key Takeaways, Discussion Questions, and the two appendix slides count as one).
+Content slides with a picture: 27 of 32 (the five without: the table on slide 5, the currency slide 35, Key Takeaways, Discussion Questions, and the two appendix slides count as one).
 
-Slide sizing: `.mid` (0.82em, defined in the deck's inline style block) is used on the two-column slides whose text column would otherwise overflow beside a fixed-width figure (4, 10, 18, 19, 20, 21, 23, 24, 25, 26, 27, 30, 33); Quarto's `.smaller` (0.7em) is used only on the table slide (5) and the appendix.
+Slide sizing: `.mid` (0.82em, defined in the deck's inline style block) is used on the two-column slides whose text column would otherwise overflow beside a fixed-width figure (4, 10, 16, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, 29, 32, 35); Quarto's `.smaller` (0.7em) is used only on the table slide (5) and the appendix.
 
 ## Numbers stated on slides and where they come from
 
@@ -113,4 +115,4 @@ Slide sizing: `.mid` (0.82em, defined in the deck's inline style block) is used 
 - The currency slide (32) was verified on Nov 29, 2026; re-verify the Puffer site's status and look for a newer large-scale deployment before reusing it.
 - The Mutant citation (slide 16) is "Pappone et al., 2025" with no venue because the chapter's bibliography entry gives none; add the venue when the chapter does.
 - The chapter's attributions that this deck does not repeat (Orca as DQN, AuTO's DDPG for long flows, Sage as failure detection) should be checked in the chapter itself at the next book revision.
-- Decima and Teal are on slide 27 now; if the GNN lecture moves earlier, that slide can point back to it.
+- Decima and Teal are on slide 29 now; if the GNN lecture moves earlier, that slide can point back to it.

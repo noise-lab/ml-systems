@@ -376,7 +376,7 @@ configuration tuning), and because they isolate exploration. Chapter: "Multi-Arm
 - No state transitions: this round's choice does not change the next round's options
 - **Regret** after $T$ rounds: $\;\sum_{t=1}^{T} \big(\mu^* - \mu_{a_t}\big)$, the reward given up by not always playing the best arm
 - A good algorithm has regret that grows **sublinearly**: it keeps learning, so its mistakes thin out
-- Hands-On Part 1: four servers, unknown mean latency, reward = −latency
+- **Hands-On 19, Part 1**: four servers, unknown mean latency, reward = −latency
 :::
 ::: {.column width="50%"}
 ```{dot}
@@ -459,7 +459,7 @@ Both are "optimism in the face of uncertainty". In systems, the chapter notes, e
 degrades service, so conservative or constrained variants are preferred.
 :::
 
-## Bandits in Systems
+## Bandits in Systems {.mid}
 
 ::: {.columns}
 ::: {.column width="50%"}
@@ -467,6 +467,7 @@ degrades service, so conservative or constrained variants are preferred.
 - **Server or CDN selection**: arms are replicas or edge sites, reward is latency or throughput
 - **Configuration tuning**: arms are settings. **Configanator** (Naseer et al., NSDI 2022) is a **contextual bandit**: the client's network is the context, the arms are TLS, HTTP and congestion-control settings on the CDN server
 - **Protocol selection**: Mutant (Pappone et al., 2025) picks among Cubic, BBR and Vegas with LinUCB; a **constrained** variant caps how often it may switch
+- **Flow scheduling**: **AuTO** (Chen, Lin, Xu, SIGCOMM 2018) learns data-centre flow priorities and rates; the chapter files its short-flow scheduler as a bandit over priority levels
 :::
 ::: {.column width="50%"}
 ```{dot}
@@ -509,15 +510,71 @@ Examples".
 
 ::: {.notes}
 Back to the full MDP: actions change the state. Value-based methods estimate the Q-function
-and read the policy off it. Four slides: the update rule, the hands-on's learner, the deep
-version, and what goes wrong. Chapter: "Value-Based Methods".
+and read the policy off it. Five slides: the problem (nobody has T), the update rule, the
+hands-on's learner, the deep version, and what goes wrong. Chapter: "Value-Based Methods".
+:::
+
+## The Problem: Nobody Knows T {.mid}
+
+::: {.columns}
+::: {.column width="52%"}
+- The Bellman equation needs the **transition probabilities** $T(s,a,s')$ and the **reward model** $R$. In a real network **nobody has them**: what will the throughput be after I pick 1,850 kbps? what does the queue do if I raise the rate?
+- All the agent can do is **act and observe**: one sample $(s, a, r, s')$ per step
+- **Value-based answer**: learn $Q(s,a)$ from those samples. The **observed $s'$ stands in for the expectation over $s'$**, so each update is a **moving average toward a one-sample target**; that is the whole Q-learning rule
+- **Why Q first**: the actions are **discrete and few** (four bitrates), so the max over actions is a lookup, and **a table is something you can read**
+:::
+::: {.column width="48%"}
+```{dot}
+//| fig-width: 5.8
+//| fig-height: 4.4
+digraph noT {
+  rankdir=TB; nodesep=0.3; ranksep=0.45; bgcolor="transparent";
+  node [shape=box, style="filled,rounded", fontname="Helvetica", fontsize=15, color="#555555", penwidth=1.4, margin="0.16,0.09"];
+  edge [color="#555555", penwidth=1.5, fontname="Helvetica", fontsize=13];
+  bell [label="Bellman: Q*(s,a) = Σ T(s,a,s′) [ R + γ max Q*(s′,·) ]
+needs T and R for every (s, a, s′)", fillcolor="#f8d7c4"];
+  no [label="T, R unknown: the network is
+other users, paths, a CDN, radio", fillcolor="#f8d7c4", color="#c05621", penwidth=2.4];
+  act [label="act, then observe one sample
+(s, a, r, s′)", fillcolor="#cfe3f5"];
+  tgt [label="one-sample target
+r + γ max Q(s′,·)
+(the observed s′ replaces Σ T)", fillcolor="#f2d9a8"];
+  tab [label="table Q(s, a): move the cell
+a step α toward the target", fillcolor="#d9efd3"];
+  bell -> no [label="cannot evaluate", color="#c05621", fontcolor="#c05621"];
+  no -> act [label="so instead"];
+  act -> tgt -> tab;
+  tab -> act [label="next step", style=dashed, constraint=false];
+}
+```
+
+::: {.caption}
+The sum over next states needs a model nobody has; a sample of the next state is free every step. Value-based methods are built on that substitution.
+:::
+:::
+:::
+
+::: {.notes}
+The setup slide for the section: state the problem before the method. Point at the Bellman
+equation from the MDP section and ask what we would need to evaluate it: T and R for every
+state, action and next state. Nobody has them for a network: the throughput after the next
+chunk depends on other users, the CDN and the radio, and the queue after a rate increase
+depends on every other sender. What we do have, every step, is one sample: we were in s,
+did a, got r, landed in s'. The substitution that makes value-based methods work is to let
+that observed s' stand in for the expectation over s'. Averaged over many visits it is the
+same thing, which is why the update on the next slide is a moving average toward a
+one-sample target, and why it converges only when every pair is visited many times. Then
+why Q and not the policy directly: with four discrete actions the max is a lookup, and a
+table of 400 numbers can be printed and read, which the hands-on does. Chapter:
+"Value-Based Methods" (opening) and "Tabular Q-Learning".
 :::
 
 ## Q-Learning {.mid}
 
 ::: {.columns}
 ::: {.column width="52%"}
-Keep a **table** of $Q(s, a)$, all zeros to start. After taking $a$ in $s$, seeing reward $r$ and landing in $s'$:
+**The answer to the last slide**: keep a **table** of $Q(s, a)$, all zeros to start, and after each observed step (took $a$ in $s$, saw $r$, landed in $s'$) move one cell toward a one-sample target:
 
 $$Q(s,a) \leftarrow (1-\alpha)\,Q(s,a) + \alpha\Big[r + \gamma \max_{a'} Q(s',a')\Big]$$
 
@@ -563,27 +620,27 @@ max in the target means exploration (the random actions) does not corrupt the es
 which is why epsilon-greedy and Q-learning go together. Chapter: "Tabular Q-Learning".
 :::
 
-## Q-Learning on ABR {.mid}
+## Q-Learning on ABR (Hands-On 19, Part 3) {.mid}
 
 ::: {.columns}
 ::: {.column width="50%"}
 ![](images/abr-learning-curve.svg)
 
 ::: {.caption}
-The notebook's learner (`figures.py`; 1,000 episodes, γ = 0.9, α 0.3 → 0.01, ε 1 → 0.05), greedy policy scored on the 20 held-out sessions every 25 episodes. Final QoE 177 vs 157 (buffer-based), 143 (rate-based), 55 (fixed lowest).
+The notebook's learner (1,000 episodes, γ = 0.9, α 0.3 → 0.01, ε 1 → 0.05), greedy policy scored on the 20 held-out sessions every 25 episodes: final QoE 177 vs 157 / 143 / 55.
 :::
 :::
 ::: {.column width="50%"}
 ![](images/abr-policy-grid.svg)
 
 ::: {.caption}
-The notebook's "What did it learn?" table: the greedy bitrate for every (buffer, throughput) after a 750 kbps chunk.
+The notebook's "What did it learn?" table: greedy bitrate per (buffer, throughput) after a 750 kbps chunk.
 :::
 :::
 :::
 
-- **400 cells, 1,000 sessions, 78 states visited**; it **beats the heuristics it was never told about**: fewer stalls (6.6 s vs 8.9) and switches (43 vs 61) per session
-- The grid is **a buffer rule with a rate correction**, and more cautious than the 10/16/22 s heuristic
+- **400 cells, 1,000 sessions, 78 states visited**; it **beats the heuristics it was never told about**: fewer stalls (6.6 s vs 8.9) and switches (43 vs 61) per session. The grid is **a buffer rule with a rate correction**, more cautious than the 10/16/22 s heuristic
+- The chapter's other tabular agent learns the **lowest-latency route** through a small network from per-hop rewards, with **no shortest-path computation**
 
 ::: {.notes}
 This is Part 3 of the hands-on, run ahead of time with the notebook's own seeds, so these
@@ -621,7 +678,7 @@ digraph dqn {
 
 - **Function approximation**: a network replaces the table, so continuous and large state spaces work (Mnih et al., *Nature* 2015)
 - **Experience replay** breaks the correlation between consecutive transitions; the **target network** stops the target moving with every update; **Double DQN** (van Hasselt et al., AAAI 2016) picks the next action with one network and scores it with the other, to curb overestimation
-- The chapter's networking examples all **shrink the decision** and hand the rest to a classical algorithm: **Orca** adjusts CUBIC's window (Abbasloo et al., SIGCOMM 2020), **CFR-RL** picks which flows to reroute, then solves an LP (Zhang et al., 2020), **NeuroCuts** picks tree splits for packet classification (Liang et al., SIGCOMM 2019)
+- **Applications at deployed scale** all **shrink the decision** and hand the rest to a classical algorithm: **Orca** adjusts CUBIC's window (Abbasloo et al., SIGCOMM 2020), **CFR-RL** picks which flows to reroute, then solves an LP (Zhang et al., 2020), **NeuroCuts** picks tree splits for packet classification (Liang et al., SIGCOMM 2019)
 - The hands-on **stays tabular** on purpose: 100 states fit in a table, and the policy can be read off it
 
 ::: {.notes}
@@ -675,10 +732,69 @@ section on overestimation and the summary's remarks on sample efficiency.
 ::: {.notes}
 Value methods need a max over actions, which fails for continuous or huge action spaces,
 and they produce deterministic policies. Policy methods parameterise pi directly and
-follow the gradient of expected reward. Five slides: the idea, the actor-critic
-architecture, Pensieve as the worked system, the continuous-control variant, and what
-changes when there are many agents or the state is a graph.
-Chapter: "Policy Gradient Methods", "Actor-Critic Methods", "DDPG", "Advanced Topics".
+follow the gradient of expected reward. Six slides: the problem Q-learning cannot solve,
+the idea, the actor-critic architecture, Pensieve as the worked system, the
+continuous-control variant, and what changes when there are many agents or the state is a
+graph. Chapter: "Policy Gradient Methods", "Actor-Critic Methods", "DDPG", "Advanced Topics".
+:::
+
+## The Problem Q-Learning Cannot Solve {.mid}
+
+::: {.columns}
+::: {.column width="52%"}
+- Acting from $Q$ means taking $\max_a Q(s,a)$, which needs a **small, discrete action set**
+- A **sending rate in Mbps**, **routing weights in $[0,1]^n$**, or a **combinatorial schedule** has no max to take: there is no row of four numbers to scan
+- Exploration has to be **bolted on** (ε-greedy over a value table), and the greedy policy is deterministic, with no notion of "probably this"
+- **Policy-gradient answer**: learn the **policy itself** as a **distribution over actions**; **sample** from it, so exploration is built in; **move the distribution toward the actions that led to high return**
+- The price: no table to read, and a noisier learning signal, which the critic on a later slide repairs
+:::
+::: {.column width="48%"}
+```{dot}
+//| fig-width: 5.8
+//| fig-height: 4.4
+digraph nomax {
+  rankdir=TB; nodesep=0.3; ranksep=0.45; bgcolor="transparent";
+  node [shape=box, style="filled,rounded", fontname="Helvetica", fontsize=15, color="#555555", penwidth=1.4, margin="0.16,0.09"];
+  edge [color="#555555", penwidth=1.5, fontname="Helvetica", fontsize=13];
+  q [label="Q-table row for s
+0.3: 2.1 · 0.75: 3.4 · 1.2: 1.0 · 1.85: −2.2
+max → 0.75 Mbps", fillcolor="#d9efd3"];
+  cont [label="sending rate ∈ (0, 100] Mbps
+routing weights ∈ [0,1]ⁿ
+schedule: which of 10¹⁵ orders?", fillcolor="#f8d7c4", color="#c05621", penwidth=2.4];
+  nomax [label="no row to scan,
+no max to take", fillcolor="#f8d7c4"];
+  pol [label="policy π_θ(a | s): a distribution
+Gaussian over the rate · softmax over choices", fillcolor="#f2d9a8"];
+  samp [label="sample an action (exploration built in)
+raise its probability if the return was high", fillcolor="#cfe3f5"];
+  q -> cont [label="works for four bitrates;
+then the action is …", style=dashed];
+  cont -> nomax [color="#c05621"];
+  nomax -> pol [label="so instead"];
+  pol -> samp; samp -> pol [label="gradient step on θ", style=dashed, constraint=false];
+}
+```
+
+::: {.caption}
+Q-learning scans a row and takes the best entry. When the action is a real number or a schedule there is no row; the policy has to be the object learned.
+:::
+:::
+:::
+
+::: {.notes}
+The setup slide for the section. Start from the thing Q-learning does well: in the ABR table
+the agent looks along a row of four numbers and takes the best. Then change the action: a
+congestion controller sets a rate in megabits per second, a traffic engineer sets a weight
+per path, a scheduler orders a queue of jobs. There is no row of four numbers, and no max to
+take; discretising a rate into a thousand bins just makes a table nobody can fill. Two
+smaller problems ride along: exploration in Q-learning is bolted on with epsilon-greedy,
+and the greedy policy is a single deterministic choice. The policy-gradient answer changes
+what is learned: the policy itself, as a distribution (a Gaussian over the rate, a softmax
+over bitrates), sampled from so that exploration is intrinsic, and moved toward the
+actions that were followed by high return. Say the price out loud: there is no table to
+read, and the learning signal is noisy; the critic later in the section repairs that.
+Chapter: "Policy Gradient Methods" (opening paragraphs).
 :::
 
 ## Learning the Policy Directly {.mid}
@@ -734,9 +850,9 @@ Chapter: "The REINFORCE Algorithm", "Variance Reduction with Baselines".
 
 ::: {.columns}
 ::: {.column width="46%"}
-- **Actor**: the policy $\pi_\theta(a \mid s)$, updated by the policy gradient
-- **Critic**: a value estimate $V_\phi(s)$, trained by temporal difference, like Q-learning
-- The critic is the baseline, and more: the **TD advantage** $A_t = r_t + \gamma V_\phi(s_{t+1}) - V_\phi(s_t)$ judges an action **after one step**, not after the whole session
+- **The problem with REINFORCE**: it needs **whole episodes**, and its gradient is **noisy** because the return $G_t$ includes everything that happened after the action, lucky or not
+- **The fix, a critic**: a learned $V_\phi(s)$ that says **better or worse than expected after one step**, the **TD advantage** $A_t = r_t + \gamma V_\phi(s_{t+1}) - V_\phi(s_t)$
+- **Actor**: the policy $\pi_\theta(a \mid s)$, moved by the policy gradient with $A_t$ as the weight; the **critic** learns by temporal difference, like Q-learning
 - **A3C** (Mnih et al., ICML 2016): many agents in parallel environments push gradients asynchronously; Pensieve trains with it
 - **PPO** (Schulman et al., 2017) clips the probability ratio $\pi_\theta / \pi_{\theta_{\text{old}}}$ to $[1-\epsilon, 1+\epsilon]$, so one batch cannot move the policy far; Aurora uses it
 :::
@@ -779,7 +895,7 @@ that must not flip from timid to aggressive in one step. Chapter: "Actor-Critic 
 
 ```{dot}
 //| fig-width: 12.4
-//| fig-height: 3.0
+//| fig-height: 2.6
 digraph pensieve {
   rankdir=LR; nodesep=0.3; ranksep=0.5; bgcolor="transparent";
   node [shape=box, style="filled,rounded", fontname="Helvetica", fontsize=15, color="#555555", penwidth=1.4, margin="0.14,0.08"];
@@ -794,10 +910,11 @@ digraph pensieve {
 }
 ```
 
-- **Mao, Netravali, Alizadeh, SIGCOMM 2017**: no network model, no fixed heuristic; the policy is learned from the reward alone
-- **Trained entirely in simulation** on throughput traces, then evaluated in emulation and on real networks; reported **12 to 25% higher average QoE than the best prior scheme** (robustMPC)
-- The chapter's own A2C example shows the learned behaviour: when the link rate drops, the policy **keeps a higher bitrate for a few more chunks and spends the buffer it built**, instead of reacting to the last throughput sample
-- The hands-on is Pensieve with a **table in place of the network**: same state ingredients, same reward, four bitrates instead of six
+- **Mao, Netravali, Alizadeh, SIGCOMM 2017**: no network model, no fixed heuristic; the policy is learned from the reward
+- **Trained entirely in simulation** on throughput traces, evaluated in emulation and on real networks; reported **12 to 25% higher average QoE** than robustMPC
+- The chapter's A2C example: when the link rate drops, the policy **keeps a higher bitrate for a few more chunks and spends the buffer it built**
+- **Not in Hands-On 19**, which stays tabular: the notebook is Pensieve with a **table in place of the network** (same state ingredients and reward, four bitrates)
+- Also **Aurora** (Jay et al., ICML 2019): **congestion control** with PPO, the action a change to the sending rate
 
 ::: {.notes}
 The system of the lecture. Walk the pipeline: the state is a short history plus scalars, a
