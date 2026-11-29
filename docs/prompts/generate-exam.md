@@ -158,6 +158,7 @@ Create an exam that:
   ask for the shortest mark in it (a letter, a number, a circled element), not a
   sentence; labels print at 8 pt or more on a black-and-white copier; the student
   figure must not show what the question pretends is hidden.
+- The exams are untimed within the class period: `instructions.tex` states no time limit (no "You have N minutes" sentence).
 - `instructions.tex` must carry the permitted-materials statement verbatim:
   "This exam is closed-book and closed-notes except for {\bf one 8.5\,$\times$\,11-inch
   sheet of paper with handwritten notes (both sides permitted)}. No electronic devices,
@@ -224,6 +225,18 @@ while a check is still open.
      covered, that each assignment in the range has a question only a student
      who did it can answer, and that every question about a hands-on matches
      what the agenda says the hands-on actually did.
+   - **Question-type mix:** before the exam is final, tabulate the question
+     types against the most recent exam of the same kind (select-all,
+     yes/no with explanation, matching, labeled small boxes, free answer
+     boxes, drawings; counts per type and points per type), and show the
+     table to the instructor with the key table. The purpose is to see at
+     a glance whether the draft drifted toward free-answer questions
+     (more grading) or toward bubbles (less understanding tested); the
+     instructor decides whether to convert anything. Grids of one-word
+     boxes count as short answer but grade like bubbles. The Autumn 2026
+     ML final kept 12 free boxes like its midterm and traded three
+     select-alls for a matching item and six grid questions; the
+     instructor kept it.
    - **Cold solver:** answers the student PDF with no access to the key, then
      the orchestrator compares its answers with the key. Every disagreement
      is treated as a possibly ambiguous question until the key checker and
