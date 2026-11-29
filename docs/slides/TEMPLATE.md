@@ -33,6 +33,7 @@ NN-Name/
 ## Slide conventions
 
 - **Plain, academic titles and prose.** A title names the topic the way a textbook section would ("Markov Decision Processes: Definition", "Continuous Actions: Deep Deterministic Policy Gradient"), never a hook or a cute framing ("The Five Ingredients", "Nobody Knows T", "When the Action Is a Number", "X, Not Y"). Bullets state facts in complete plain sentences; no rhetorical questions as bullets, no words like ingredients, dream, verdict, tell, price, for free, bolted on, the honest answer, straw man. Before declaring a deck done, read every title aloud and ask whether a textbook would use it.
+- **American spelling** throughout slides, captions, figure labels, and notes (optimization, discretization, behavior, labeled, modeling, centered). Grep for "isation", "ised", "our" words and "centre" before the deck is declared done.
 - **Acronyms are spelled out on first use, on the slide where they first appear** ("Markov decision process (MDP)", then "MDP"), in tables and figure captions too; a definition only in the speaker notes does not count. Check every all-caps token's first appearance before the deck is declared done.
 - **Titles in Title Case.** Capitalize principal words; lowercase short articles /
   conjunctions / prepositions (*a, an, the, and, or, for, to, of, in, on, by*); always
