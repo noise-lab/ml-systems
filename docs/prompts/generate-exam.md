@@ -90,6 +90,7 @@ Create an exam that:
 
 ## LaTeX conventions (from `feamster.sty`)
 
+- Body type is 9 pt: `\documentclass[9pt]{extarticle}`, as in the Autumn 2026 midterm and the 2026 security final. Copy `exam.tex` from the most recent exam of the same kind; the small type is for fitting the question text, and the space it frees goes into answer boxes, not into more questions.
 - `\prob{N}` … `\eprob` wraps a question worth N points. Do **not** use `\prob{}` for
   the acknowledgment box in `instructions.tex` — it would add a phantom point. Use:
   ```latex
@@ -191,6 +192,53 @@ Record what the review changed in the exam's `README.md`. The Autumn 2026
 midterm's in-class debrief also asked for randomized option positions (already
 required above) and noted that one rubric item expected an alternative the
 question had not asked for: the key must only reward what the stem asks.
+
+## Drafting and checking with several agents (instructor's run)
+
+When the instructor drafts the real exam, the work is split across independent
+agents so that no one who wrote a question also checks it. The orchestrator
+(the session the instructor is talking to) runs the pipeline and folds the
+results back into the source; it never edits a question on its own judgment
+while a check is still open.
+
+1. **Drafter.** One agent reads the agenda range, the term page, the past exams
+   with their `rubric.yaml`, `grading-notes.md` and `analysis.md`, writes
+   `scope.md` (per meeting: in, out and why, which flag each question covers),
+   then the LaTeX, builds both PDFs, validates pages and points, randomizes and
+   writes out the key, and hands back the key table. It does not review itself.
+2. **Four checkers, in parallel, each given only the built PDFs (student and
+   solution versions), the agenda, and `scope.md`, never the drafter's
+   reasoning:**
+   - **Key checker:** for every item, is the keyed answer uniquely right, and
+     could a prepared student defend another option? Proposes widening the key
+     (accept X) rather than arguing later. Also checks the key for visible
+     patterns (column, row, position, yes/no runs).
+   - **Student reader:** reads the student PDF cold, as a student would, and
+     flags two readings, terms never used in class, double negatives, stems
+     that reveal what the question pretends is hidden, a form of answer the
+     stem does not state, boxes too small for the answer asked, and anything
+     that would take longer than the exam's time budget.
+   - **Scope and coverage checker:** maps every question to the agenda; flags
+     anything outside the range or inside an agenda statement of "will not be
+     asked" or "not covered"; checks that every exam flag in the range is
+     covered, that each assignment in the range has a question only a student
+     who did it can answer, and that every question about a hands-on matches
+     what the agenda says the hands-on actually did.
+   - **Cold solver:** answers the student PDF with no access to the key, then
+     the orchestrator compares its answers with the key. Every disagreement
+     is treated as a possibly ambiguous question until the key checker and
+     the student reader have looked at it.
+3. **Fold-in.** The orchestrator collects the four reports, decides each item
+   (fix the stem, widen the key, replace the question, or keep with a note),
+   sends the agreed changes back to the drafter to apply, rebuilds, re-runs
+   the validation, and repeats the key checker and the cold solver on any
+   question that changed.
+4. **Record.** `README.md` lists what each checker found and what changed.
+   Disagreements the instructor should rule on are listed at the top of the
+   report to the instructor, with the key table.
+
+This replaces the "two independent reviews" above with four when agents are
+available; the two-review minimum still holds when they are not.
 
 ## Validation
 
