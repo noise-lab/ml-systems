@@ -368,7 +368,7 @@ are worth a section because many systems problems are bandits (server selection,
 configuration tuning), and because they isolate exploration. Chapter: "Multi-Armed Bandits".
 :::
 
-## Bandits: The One-State MDP
+## The Multi-Armed Bandit: An MDP with One State
 
 ::: {.columns}
 ::: {.column width="50%"}
