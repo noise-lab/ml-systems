@@ -32,6 +32,7 @@ NN-Name/
 
 ## Slide conventions
 
+- **Acronyms are spelled out on first use, on the slide where they first appear** ("Markov decision process (MDP)", then "MDP"), in tables and figure captions too; a definition only in the speaker notes does not count. Check every all-caps token's first appearance before the deck is declared done.
 - **Titles in Title Case.** Capitalize principal words; lowercase short articles /
   conjunctions / prepositions (*a, an, the, and, or, for, to, of, in, on, by*); always
   capitalize the first and last word. (e.g., "Why This Course Exists", "Is This Course
