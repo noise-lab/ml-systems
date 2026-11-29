@@ -439,16 +439,18 @@ average is pulled up by those runs. The hands-on's table reports that fraction. 
 epsilon is the pragmatic fix; the next slide is the principled one.
 :::
 
-## UCB and Thompson Sampling
+## Smarter Exploration: UCB and Thompson Sampling
+
+**The flaw in ε-greedy:** it explores *uniformly at random*. It keeps pulling arms it already knows are bad, it never slows down unless you hand-tune a decay for ε, and the regret line on the last slide keeps its slope forever. What we want: **explore where we are uncertain, not everywhere.**
 
 ![](images/ucb-thompson.svg)
 
 - **Upper Confidence Bound** (Auer, Cesa-Bianchi, Fischer, 2002): play $\arg\max_a \big[\hat{\mu}_a + c\sqrt{\ln t / N_a}\big]$. The bonus shrinks with the number of pulls, so **uncertain arms get tried, confident ones do not**
 - **Thompson sampling** (Thompson, 1933): keep a **posterior** per arm, sample one value from each, play the largest. Wide posteriors win sometimes; narrow ones only when their mean is best
-- Both explore **where it matters** instead of uniformly at random, and both have provably sublinear regret
+- Both explore **where it matters** instead of uniformly at random, need no ε schedule, and have provably sublinear regret
 
 ::: {.notes}
-Intuition only; the hands-on uses epsilon-greedy. Left panel: the grey bars are the estimates
+Motivate from the previous slide: epsilon-greedy's regret kept its slope because it explores blindly. These two fix that by tying exploration to uncertainty. Intuition only; the hands-on uses epsilon-greedy. Left panel: the grey bars are the estimates
 and the purple whiskers are the bonus; server 3 has been tried five times, so its bonus is
 large enough to beat server 1's better estimate, and UCB picks it; after that pull its bonus
 shrinks. Right panel: four posteriors; Thompson draws one sample from each and plays the
