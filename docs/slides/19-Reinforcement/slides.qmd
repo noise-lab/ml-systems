@@ -35,15 +35,15 @@ digraph map {
   node [shape=box, style="filled,rounded", fontname="Helvetica", fontsize=24, color="#555555", penwidth=1.4, margin="0.12,0.06"];
   edge [color="#555555", penwidth=1.5];
   rl [label="Reinforcement learning: agent · environment · state · action · reward", fillcolor="#f8d7c4"];
-  bandit [label="Multi-armed bandit (Part 3)\none state · Hands-On 19, Part 1", fillcolor="#cfe3f5"];
-  mdp [label="Markov decision process (MDP), Parts 2, 4, 5\nstates · transitions · discount", fillcolor="#cfe3f5"];
-  explore [label="Exploration (Part 3)\nε-greedy\nupper confidence bounds\nThompson sampling", fillcolor="#eeeeee"];
+  bandit [label=<Multi-armed bandit: one state<BR/><FONT POINT-SIZE="19">Hands-On 19, Part 1</FONT>>, fillcolor="#cfe3f5"];
+  mdp [label="Markov decision process (MDP)\nstates · transitions · discount", fillcolor="#cfe3f5"];
+  explore [label="Exploration strategies\nε-greedy\nupper confidence bounds\nThompson sampling", fillcolor="#eeeeee"];
   ctx [label="Contextual\nbandit", fillcolor="#f2d9a8"];
-  value [label="Value-based (Part 4)\nlearn Q", fillcolor="#f2d9a8"];
-  policy [label="Policy-based (Part 5)\nlearn π", fillcolor="#f2d9a8"];
-  cont [label="Continuous\ncontrol (Part 5)", fillcolor="#f2d9a8"];
-  train [label="Training regime (Part 6)\nsimulation\ndeployment gap\nreward design · safety", fillcolor="#eeeeee"];
-  tabq [label="Tabular Q-learning\nHands-On 19, Part 3", fillcolor="#f9ecd2"];
+  value [label="Value-based\nlearn Q", fillcolor="#f2d9a8"];
+  policy [label="Policy-based\nlearn π", fillcolor="#f2d9a8"];
+  cont [label="Continuous\ncontrol", fillcolor="#f2d9a8"];
+  train [label="Training and deployment\nsimulation\ndeployment gap\nreward design · safety", fillcolor="#eeeeee"];
+  tabq [label=<Tabular Q-learning<BR/><FONT POINT-SIZE="19">Hands-On 19, Part 3</FONT>>, fillcolor="#f9ecd2"];
   dqn [label="Deep Q-networks\n(DQN), double DQN", fillcolor="#f9ecd2"];
   reinforce [label="REINFORCE", fillcolor="#f9ecd2"];
   ac [label="Advantage\nactor-critic (A2C),\nasynchronous (A3C)", fillcolor="#f9ecd2"];
@@ -60,8 +60,8 @@ digraph map {
   ctx -> configanator;
   value -> tabq; policy -> reinforce; cont -> ddpg;
   dqn -> orca; ac -> pensieve; ppo -> aurora; ddpg -> auto; ddpg -> drlte;
-  {rank=same; bandit -> mdp -> explore [style=invis];}
-  {rank=same; ctx -> value -> policy -> cont -> train [style=invis];}
+  {rank=same; bandit -> mdp -> explore -> train [style=invis];}
+  {rank=same; ctx -> value -> policy -> cont [style=invis];}
   {rank=same; tabq -> dqn; dqn -> reinforce [style=invis]; reinforce -> ac -> ppo; ppo -> ddpg [style=invis];}
   {rank=same; configanator -> orca -> pensieve -> aurora -> auto -> drlte [style=invis];}
 }
@@ -230,149 +230,16 @@ closing section, is that the systems that worked combined a learned component wi
 classical algorithm and a safety net; keep that in view while the algorithms get elegant.
 :::
 
-# Markov Decision Processes {.center}
+# Multi-Armed Bandits {.center}
 
-> The formal framework underlying every algorithm in this lecture.
-
-::: {.notes}
-Four slides: the definition on a toy example, the hands-on's ABR problem written out as a
-fully explicit MDP (the worked example students can copy the shape of), the two value
-functions and the Bellman equation, and the exploration problem that every solver has to
-handle. See the chapter, "Markov Decision Processes".
-:::
-
-## Markov Decision Processes: Definition
-
-::: {.columns}
-::: {.column width="46%"}
-A Markov decision process (MDP) is a tuple $(\mathcal{S}, \mathcal{A}, T, R, \gamma)$:
-
-- $\mathcal{S}$: **states** the agent can be in
-- $\mathcal{A}$: **actions** it can take
-- $T(s, a, s')$: **transition probability** of landing in $s'$ after $a$ in $s$
-- $R(s, a, s')$: the **reward** for that transition
-- $\gamma \in [0, 1)$: the **discount factor**, the weight on future rewards
-
-**Markov property**: the next state depends only on the current state and action. If it does not (a partially observable MDP, **POMDP**), put recent history into the state.
-:::
-::: {.column width="54%"}
-```{dot}
-//| fig-width: 6.6
-//| fig-height: 5.2
-digraph mdp {
-  rankdir=TB; nodesep=0.9; ranksep=0.7; bgcolor="transparent";
-  node [shape=circle, style="filled", fontname="Helvetica", fontsize=17, color="#555555", penwidth=1.4, fixedsize=true, width=1.25];
-  edge [color="#555555", penwidth=1.6, fontname="Helvetica", fontsize=15];
-  low [label="buffer\nlow", fillcolor="#f8d7c4"];
-  mid [label="buffer\nmid", fillcolor="#f2d9a8"];
-  high [label="buffer\nhigh", fillcolor="#d9efd3"];
-  low -> mid [label="small: 0.9, +0.3", color="#2f855a"];
-  low:w -> low:w [label="small: 0.1, −4", color="#2f855a"];
-  low:e -> low:e [label="big: 0.7, −8", color="#c05621"];
-  low -> mid [label="big: 0.3, +1.9", color="#c05621"];
-  mid -> high [label="small: 1.0, +0.3", color="#2f855a"];
-  mid -> mid [label="big: 0.6, +1.9", color="#c05621"];
-  mid -> low [label="big: 0.4, +1.9", color="#c05621", constraint=false];
-  high:w -> high:w [label="small: 1.0, +0.3", color="#2f855a"];
-  high:e -> high:e [label="big: 0.8, +1.9", color="#c05621"];
-  high -> mid [label="big: 0.2, +1.9", color="#c05621", constraint=false];
-}
-```
-
-::: {.caption}
-A three-state MDP for a video player (illustrative numbers). Each arrow is *action: probability, reward*. Green: fetch a small chunk. Orange: fetch a big chunk; −8 and −4 are stalls.
-:::
-:::
-:::
+> The simplest setting: repeated choice among arms with unknown reward distributions, and no state.
 
 ::: {.notes}
-Walk the toy. In "buffer low", the big chunk pays 1.9 when it arrives in time but stalls
-with probability 0.7, and a stall is −8; the small chunk is safe. In "buffer high" the big
-chunk is almost free, and the small chunk just wastes quality. The point of the picture: the
-best action depends on the state, and the value of an action includes where it leaves you.
-The chapter's networking versions of the tuple: states are measurements (RTT, queue lengths,
-utilizations), actions are knobs (window, weights, channel), T is stochastic because the
-network has other users, and a congestion-control reward might be log(throughput) minus
-delta times log(delay). Define POMDP and say what practical systems
-do about it: the last k measurements go into the state, as Pensieve does with eight
-throughput samples.
-:::
-
-## Worked Example: Adaptive Bitrate as an MDP (Hands-On 19) {.mid}
-
-| Component | In the Hands-On 19 player |
-|---|---|
-| **State** $s$ | (buffer bucket, throughput bucket, last bitrate): buffer edges 4 / 8 / 12 / 20 s (5 buckets), throughput cut at the four bitrates (5 buckets), last bitrate one of four: **5 × 5 × 4 = 100 states** |
-| **Actions** $\mathcal{A}$ | the next chunk's bitrate, one of **{300, 750, 1200, 1850} kbps** |
-| **Transition** $T$ | download time = chunk size / throughput; the buffer drains while downloading, gains 4 s when the chunk lands (stall if it hits 0; cap 30 s); the next throughput is **drawn from the trace**, so $T$ is **stochastic and never specified explicitly** |
-| **Reward** $R$ | $r = \text{bitrate (Mbps)} - 4.3 \times \text{rebuffer seconds} - 1 \times |\Delta\text{bitrate (Mbps)}|$, Pensieve's linear QoE |
-| **Discount** $\gamma$ | **0.9**: a horizon of about ten chunks, 40 s of video |
-
-**One transition.** In $s$ = (buffer 8–12 s, say 8.5 s; throughput 750–1200, say 1.0 Mbps; last 750) choose **1200 kbps**: 4 s of video at 1.2 Mbps over a 1.0 Mbps link takes **4.8 s**; the buffer drains to 3.7 s, then gains 4 s: **no stall**. $r = 1.2 - 4.3 \times 0 - 1 \times |1.2 - 0.75| = \mathbf{0.75}$. Land in $s'$ = (buffer 4–8 s, throughput 750–1200, last 1200).
-
-- $V(s)$: the expected total discounted QoE from $s$ onward **under the policy**. $Q(s, 1200)$: the same, **forcing 1200 kbps first** and following the policy afterwards
-
-::: {.notes}
-This slide is the contract with the hands-on and the template for an exam question: five
-components, each with its concrete value. Walk the table top to bottom, then the one
-transition, slowly: the chunk is 4 seconds of video at 1.2 Mbps, 4.8 megabits; over a
-1.0 Mbps link that takes 4.8 seconds; the buffer had 8.5 seconds, so it drains to 3.7 and
-the chunk adds 4; no stall, so the stall term is zero; the switch term is the jump from
-0.75 to 1.2 Mbps, 0.45; reward 0.75. Point at why T is never written down: the next
-throughput comes from the trace (in the notebook a synthetic one; in Pensieve a recorded
-one), and in a real player from the network. Say what the discount buys: 0.9 per chunk
-means a chunk ten steps away counts about a third, so the agent plans about 40 seconds
-ahead. The reward's weights are Pensieve's and arbitrary: in Pensieve's ladder the top
-bitrate is 4.3 Mbps, so one second of stall erases one chunk at top quality; on this ladder
-(top 1.85) it erases more than two. The last line sets up the next slide: V and Q are
-defined for exactly this state. Chapter: "Mapping MDPs to Networking Problems".
-:::
-
-## Policies and Value Functions {.mid}
-
-::: {.columns}
-::: {.column width="56%"}
-- A **policy** $\pi(a \mid s)$: what to do in each state (deterministic or a distribution)
-- **State value** $V^\pi(s) = \mathbb{E}\big[\sum_t \gamma^t r_t \mid s_0 = s, \pi\big]$: the expected return from $s$ (in the worked example, the expected total discounted QoE from that state)
-- **Action value** $Q^\pi(s, a)$: the same, having committed to $a$ first (1200 kbps now, then $\pi$); lets the agent **compare actions directly**
-- The **optimal** $Q^*$ satisfies the **Bellman equation**:
-
-$$Q^*(s,a) = \sum_{s'} T(s,a,s')\Big[R(s,a,s') + \gamma \max_{a'} Q^*(s',a')\Big]$$
-
-- Then $\pi^*(s) = \arg\max_a Q^*(s, a)$: **once $Q^*$ is known, the optimal policy follows directly**
-:::
-::: {.column width="44%"}
-```{dot}
-//| fig-width: 5.4
-//| fig-height: 4.4
-digraph backup {
-  rankdir=TB; nodesep=0.35; ranksep=0.45; bgcolor="transparent";
-  node [shape=box, style="filled,rounded", fontname="Helvetica", fontsize=16, color="#555555", penwidth=1.4, margin="0.14,0.08"];
-  edge [color="#555555", penwidth=1.5, fontname="Helvetica", fontsize=13];
-  sa [label="Q*(s, a)\nvalue of acting now", fillcolor="#f2d9a8"];
-  s1 [label="s′₁\nreward R, then\nmax over a′", fillcolor="#cfe3f5"];
-  s2 [label="s′₂\nreward R, then\nmax over a′", fillcolor="#cfe3f5"];
-  s3 [label="s′₃\nreward R, then\nmax over a′", fillcolor="#cfe3f5"];
-  sa -> s1 [label="T(s,a,s′₁)"]; sa -> s2 [label="T(s,a,s′₂)"]; sa -> s3 [label="T(s,a,s′₃)"];
-  q1 [label="γ · best Q*(s′₁, ·)", fillcolor="#d9efd3"]; q2 [label="γ · best Q*(s′₂, ·)", fillcolor="#d9efd3"]; q3 [label="γ · best Q*(s′₃, ·)", fillcolor="#d9efd3"];
-  s1 -> q1; s2 -> q2; s3 -> q3;
-}
-```
-
-::: {.caption}
-The Bellman backup: the value of (s, a) is the expected immediate reward plus the discounted value of the best next action (Bellman, 1957).
-:::
-:::
-:::
-
-::: {.notes}
-Read the equation in words: the value of taking a in s is what you get now plus gamma times
-the best you can do from wherever you land, averaged over where you might land. The
-recursion is why the problem is solvable at all: one equation per state-action pair, and
-the unknowns are the same Q on both sides. The three algorithm families in this deck differ
-in how they attack it: value-based methods estimate Q from experience (Q-learning, DQN),
-policy methods search over pi directly (REINFORCE), and actor-critic does both. The full
-expectation forms are in the appendix.
+The deck starts with bandits, before the chapter's MDP section, because they are the
+simplest setting: one state, no transitions, so the only difficulty is exploration. Many
+systems problems are bandits (server selection, A/B tests, configuration tuning), and the
+hands-on starts with one. Six slides: the exploration problem, the definition and regret,
+ε-greedy, directed exploration, applications. Chapter: "Multi-Armed Bandits".
 :::
 
 ## Exploration vs. Exploitation
@@ -401,18 +268,8 @@ smaller than the noise. Pure greedy plateaus at 0.62 because in 38 percent of th
 early sample made the best server look slow and greedy never revisited it. Epsilon 0.1
 climbs to about 0.92 and would go higher with a decaying epsilon; epsilon 0.3 identifies the
 best server in every run but wastes 30 percent of its requests on random servers forever, so
-it sits at 0.77. The tradeoff is the next section's subject in its purest form.
+it sits at 0.77. The tradeoff is this section's subject in its purest form.
 Chapter: "Exploration Strategies".
-:::
-
-# Multi-Armed Bandits {.center}
-
-> The one-state special case: repeated choice among arms with unknown reward distributions.
-
-::: {.notes}
-Bandits are RL without the transition function: actions do not change what comes next. They
-are worth a section because many systems problems are bandits (server selection, A/B tests,
-configuration tuning), and because they isolate exploration. Chapter: "Multi-Armed Bandits".
 :::
 
 ## Multi-Armed Bandits: Definition and Regret
@@ -420,7 +277,7 @@ configuration tuning), and because they isolate exploration. Chapter: "Multi-Arm
 ::: {.columns}
 ::: {.column width="50%"}
 - **K arms**, each with an unknown reward distribution; one choice per round, one reward observed
-- No state transitions: this round's choice does not change the next round's options
+- A decision problem with a **single state**: this round's choice does not change the next round's options (the next section adds state and transitions)
 - **Regret** after $T$ rounds: $\;\sum_{t=1}^{T} \big(\mu^* - \mu_{a_t}\big)$, the reward given up by not always playing the best arm
 - A good algorithm has regret that grows **sublinearly**: it keeps learning, so the rate of suboptimal choices decreases
 - **Hands-On 19, Part 1**: four servers, unknown mean latency, reward = −latency
@@ -549,6 +406,152 @@ the chapter: switching a configuration or a routing rule has a cost of its own, 
 constrained formulations limit how often the agent may switch or bound the chance of
 degraded service. Chapter: "Contextual and Constrained Bandits", "Additional Networking
 Examples".
+:::
+
+# Markov Decision Processes {.center}
+
+> Adding state and transitions to the bandit: the formal framework for the rest of the lecture.
+
+::: {.notes}
+Three slides: the definition on a toy example, the hands-on's ABR problem written out as a
+fully explicit MDP (the worked example students can copy the shape of), and the two value
+functions and the Bellman equation. The bridge from the previous section: the bandit had one
+state; now the choice made today changes what the agent sees tomorrow. See the chapter,
+"Markov Decision Processes".
+:::
+
+## Markov Decision Processes: Definition {.mid}
+
+::: {.columns}
+::: {.column width="46%"}
+The bandit had one state. A **Markov decision process (MDP)** adds states and transitions: the choice made now changes what the agent sees next. It is a tuple $(\mathcal{S}, \mathcal{A}, T, R, \gamma)$:
+
+- $\mathcal{S}$: **states** the agent can be in
+- $\mathcal{A}$: **actions** it can take
+- $T(s, a, s')$: **transition probability** of landing in $s'$ after $a$ in $s$
+- $R(s, a, s')$: the **reward** for that transition
+- $\gamma \in [0, 1)$: the **discount factor**, the weight on future rewards
+
+**Markov property**: the next state depends only on the current state and action. If it does not (a partially observable MDP, **POMDP**), put recent history into the state.
+:::
+::: {.column width="54%"}
+```{dot}
+//| fig-width: 6.6
+//| fig-height: 5.2
+digraph mdp {
+  rankdir=TB; nodesep=0.9; ranksep=0.7; bgcolor="transparent";
+  node [shape=circle, style="filled", fontname="Helvetica", fontsize=17, color="#555555", penwidth=1.4, fixedsize=true, width=1.25];
+  edge [color="#555555", penwidth=1.6, fontname="Helvetica", fontsize=15];
+  low [label="buffer\nlow", fillcolor="#f8d7c4"];
+  mid [label="buffer\nmid", fillcolor="#f2d9a8"];
+  high [label="buffer\nhigh", fillcolor="#d9efd3"];
+  low -> mid [label="small: 0.9, +0.3", color="#2f855a"];
+  low:w -> low:w [label="small: 0.1, −4", color="#2f855a"];
+  low:e -> low:e [label="big: 0.7, −8", color="#c05621"];
+  low -> mid [label="big: 0.3, +1.9", color="#c05621"];
+  mid -> high [label="small: 1.0, +0.3", color="#2f855a"];
+  mid -> mid [label="big: 0.6, +1.9", color="#c05621"];
+  mid -> low [label="big: 0.4, +1.9", color="#c05621", constraint=false];
+  high:w -> high:w [label="small: 1.0, +0.3", color="#2f855a"];
+  high:e -> high:e [label="big: 0.8, +1.9", color="#c05621"];
+  high -> mid [label="big: 0.2, +1.9", color="#c05621", constraint=false];
+}
+```
+
+::: {.caption}
+A three-state MDP for a video player (illustrative numbers). Each arrow is *action: probability, reward*. Green: fetch a small chunk. Orange: fetch a big chunk; −8 and −4 are stalls.
+:::
+:::
+:::
+
+::: {.notes}
+Walk the toy. In "buffer low", the big chunk pays 1.9 when it arrives in time but stalls
+with probability 0.7, and a stall is −8; the small chunk is safe. In "buffer high" the big
+chunk is almost free, and the small chunk just wastes quality. The point of the picture: the
+best action depends on the state, and the value of an action includes where it leaves you.
+The chapter's networking versions of the tuple: states are measurements (RTT, queue lengths,
+utilizations), actions are knobs (window, weights, channel), T is stochastic because the
+network has other users, and a congestion-control reward might be log(throughput) minus
+delta times log(delay). Define POMDP and say what practical systems
+do about it: the last k measurements go into the state, as Pensieve does with eight
+throughput samples.
+:::
+
+## Worked Example: Adaptive Bitrate as an MDP (Hands-On 19) {.mid}
+
+| Component | In the Hands-On 19 player |
+|---|---|
+| **State** $s$ | (buffer bucket, throughput bucket, last bitrate): buffer edges 4 / 8 / 12 / 20 s (5 buckets), throughput cut at the four bitrates (5 buckets), last bitrate one of four: **5 × 5 × 4 = 100 states** |
+| **Actions** $\mathcal{A}$ | the next chunk's bitrate, one of **{300, 750, 1200, 1850} kbps** |
+| **Transition** $T$ | download time = chunk size / throughput; the buffer drains while downloading, gains 4 s when the chunk lands (stall if it hits 0; cap 30 s); the next throughput is **drawn from the trace**, so $T$ is **stochastic and never specified explicitly** |
+| **Reward** $R$ | $r = \text{bitrate (Mbps)} - 4.3 \times \text{rebuffer seconds} - 1 \times |\Delta\text{bitrate (Mbps)}|$, Pensieve's linear QoE |
+| **Discount** $\gamma$ | **0.9**: a horizon of about ten chunks, 40 s of video |
+
+**One transition.** In $s$ = (buffer 8–12 s, say 8.5 s; throughput 750–1200, say 1.0 Mbps; last 750) choose **1200 kbps**: 4 s of video at 1.2 Mbps over a 1.0 Mbps link takes **4.8 s**; the buffer drains to 3.7 s, then gains 4 s: **no stall**. $r = 1.2 - 4.3 \times 0 - 1 \times |1.2 - 0.75| = \mathbf{0.75}$. Land in $s'$ = (buffer 4–8 s, throughput 750–1200, last 1200).
+
+- $V(s)$: the expected total discounted QoE from $s$ onward **under the policy**. $Q(s, 1200)$: the same, **forcing 1200 kbps first** and following the policy afterwards
+
+::: {.notes}
+This slide is the contract with the hands-on and the template for an exam question: five
+components, each with its concrete value. Walk the table top to bottom, then the one
+transition, slowly: the chunk is 4 seconds of video at 1.2 Mbps, 4.8 megabits; over a
+1.0 Mbps link that takes 4.8 seconds; the buffer had 8.5 seconds, so it drains to 3.7 and
+the chunk adds 4; no stall, so the stall term is zero; the switch term is the jump from
+0.75 to 1.2 Mbps, 0.45; reward 0.75. Point at why T is never written down: the next
+throughput comes from the trace (in the notebook a synthetic one; in Pensieve a recorded
+one), and in a real player from the network. Say what the discount buys: 0.9 per chunk
+means a chunk ten steps away counts about a third, so the agent plans about 40 seconds
+ahead. The reward's weights are Pensieve's and arbitrary: in Pensieve's ladder the top
+bitrate is 4.3 Mbps, so one second of stall erases one chunk at top quality; on this ladder
+(top 1.85) it erases more than two. The last line sets up the next slide: V and Q are
+defined for exactly this state. Chapter: "Mapping MDPs to Networking Problems".
+:::
+
+## Policies and Value Functions {.mid}
+
+::: {.columns}
+::: {.column width="56%"}
+- A **policy** $\pi(a \mid s)$: what to do in each state (deterministic or a distribution)
+- **State value** $V^\pi(s) = \mathbb{E}\big[\sum_t \gamma^t r_t \mid s_0 = s, \pi\big]$: the expected return from $s$ (in the worked example, the expected total discounted QoE from that state)
+- **Action value** $Q^\pi(s, a)$: the same, having committed to $a$ first (1200 kbps now, then $\pi$); lets the agent **compare actions directly**
+- The **optimal** $Q^*$ satisfies the **Bellman equation**:
+
+$$Q^*(s,a) = \sum_{s'} T(s,a,s')\Big[R(s,a,s') + \gamma \max_{a'} Q^*(s',a')\Big]$$
+
+- Then $\pi^*(s) = \arg\max_a Q^*(s, a)$: **once $Q^*$ is known, the optimal policy follows directly**
+:::
+::: {.column width="44%"}
+```{dot}
+//| fig-width: 5.4
+//| fig-height: 4.4
+digraph backup {
+  rankdir=TB; nodesep=0.35; ranksep=0.45; bgcolor="transparent";
+  node [shape=box, style="filled,rounded", fontname="Helvetica", fontsize=16, color="#555555", penwidth=1.4, margin="0.14,0.08"];
+  edge [color="#555555", penwidth=1.5, fontname="Helvetica", fontsize=13];
+  sa [label="Q*(s, a)\nvalue of acting now", fillcolor="#f2d9a8"];
+  s1 [label="s′₁\nreward R, then\nmax over a′", fillcolor="#cfe3f5"];
+  s2 [label="s′₂\nreward R, then\nmax over a′", fillcolor="#cfe3f5"];
+  s3 [label="s′₃\nreward R, then\nmax over a′", fillcolor="#cfe3f5"];
+  sa -> s1 [label="T(s,a,s′₁)"]; sa -> s2 [label="T(s,a,s′₂)"]; sa -> s3 [label="T(s,a,s′₃)"];
+  q1 [label="γ · best Q*(s′₁, ·)", fillcolor="#d9efd3"]; q2 [label="γ · best Q*(s′₂, ·)", fillcolor="#d9efd3"]; q3 [label="γ · best Q*(s′₃, ·)", fillcolor="#d9efd3"];
+  s1 -> q1; s2 -> q2; s3 -> q3;
+}
+```
+
+::: {.caption}
+The Bellman backup: the value of (s, a) is the expected immediate reward plus the discounted value of the best next action (Bellman, 1957).
+:::
+:::
+:::
+
+::: {.notes}
+Read the equation in words: the value of taking a in s is what you get now plus gamma times
+the best you can do from wherever you land, averaged over where you might land. The
+recursion is why the problem is solvable at all: one equation per state-action pair, and
+the unknowns are the same Q on both sides. The three algorithm families in this deck differ
+in how they attack it: value-based methods estimate Q from experience (Q-learning, DQN),
+policy methods search over pi directly (REINFORCE), and actor-critic does both. The full
+expectation forms are in the appendix.
 :::
 
 # Value-Based Methods {.center}
@@ -1309,15 +1312,15 @@ digraph map {
   node [shape=box, style="filled,rounded", fontname="Helvetica", fontsize=24, color="#555555", penwidth=1.4, margin="0.12,0.06"];
   edge [color="#555555", penwidth=1.5];
   rl [label="Reinforcement learning: agent · environment · state · action · reward", fillcolor="#f8d7c4"];
-  bandit [label="Multi-armed bandit (Part 3)\none state · Hands-On 19, Part 1", fillcolor="#cfe3f5"];
-  mdp [label="Markov decision process (MDP), Parts 2, 4, 5\nstates · transitions · discount", fillcolor="#cfe3f5"];
-  explore [label="Exploration (Part 3)\nε-greedy\nupper confidence bounds\nThompson sampling", fillcolor="#eeeeee"];
+  bandit [label=<Multi-armed bandit: one state<BR/><FONT POINT-SIZE="19">Hands-On 19, Part 1</FONT>>, fillcolor="#cfe3f5"];
+  mdp [label="Markov decision process (MDP)\nstates · transitions · discount", fillcolor="#cfe3f5"];
+  explore [label="Exploration strategies\nε-greedy\nupper confidence bounds\nThompson sampling", fillcolor="#eeeeee"];
   ctx [label="Contextual\nbandit", fillcolor="#f2d9a8"];
-  value [label="Value-based (Part 4)\nlearn Q", fillcolor="#f2d9a8"];
-  policy [label="Policy-based (Part 5)\nlearn π", fillcolor="#f2d9a8"];
-  cont [label="Continuous\ncontrol (Part 5)", fillcolor="#f2d9a8"];
-  train [label="Training regime (Part 6)\nsimulation\ndeployment gap\nreward design · safety", fillcolor="#eeeeee"];
-  tabq [label="Tabular Q-learning\nHands-On 19, Part 3", fillcolor="#f9ecd2"];
+  value [label="Value-based\nlearn Q", fillcolor="#f2d9a8"];
+  policy [label="Policy-based\nlearn π", fillcolor="#f2d9a8"];
+  cont [label="Continuous\ncontrol", fillcolor="#f2d9a8"];
+  train [label="Training and deployment\nsimulation\ndeployment gap\nreward design · safety", fillcolor="#eeeeee"];
+  tabq [label=<Tabular Q-learning<BR/><FONT POINT-SIZE="19">Hands-On 19, Part 3</FONT>>, fillcolor="#f9ecd2"];
   dqn [label="Deep Q-networks\n(DQN), double DQN", fillcolor="#f9ecd2"];
   reinforce [label="REINFORCE", fillcolor="#f9ecd2"];
   ac [label="Advantage\nactor-critic (A2C),\nasynchronous (A3C)", fillcolor="#f9ecd2"];
@@ -1334,8 +1337,8 @@ digraph map {
   ctx -> configanator;
   value -> tabq; policy -> reinforce; cont -> ddpg;
   dqn -> orca; ac -> pensieve; ppo -> aurora; ddpg -> auto; ddpg -> drlte;
-  {rank=same; bandit -> mdp -> explore [style=invis];}
-  {rank=same; ctx -> value -> policy -> cont -> train [style=invis];}
+  {rank=same; bandit -> mdp -> explore -> train [style=invis];}
+  {rank=same; ctx -> value -> policy -> cont [style=invis];}
   {rank=same; tabq -> dqn; dqn -> reinforce [style=invis]; reinforce -> ac -> ppo; ppo -> ddpg [style=invis];}
   {rank=same; configanator -> orca -> pensieve -> aurora -> auto -> drlte [style=invis];}
 }

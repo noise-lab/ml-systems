@@ -16,11 +16,11 @@ tables.
 | Chapter section | Slides |
 |---|---|
 | Introduction (why networking fits RL: sequential decisions, delayed feedback, an environment that responds to the agent) | 2 Why RL for Systems (section), 3 A Map of the Methods in This Lecture (overview diagram; reprised as 38 The Map, Revisited), 4 From Prediction to Decision, 5 Why Reinforcement Learning Fits Networking, 6 Reinforcement Learning in Networking: Examples, 7 Challenges of Reinforcement Learning in Networked Systems |
-| Markov Decision Processes (the tuple, the Markov property, POMDPs) | 8 (section), 9 Markov Decision Processes: Definition |
-| Policy, Value Function, and the Bellman Equation | 11 Policies and Value Functions (refers back to the worked example); 41 appendix |
-| Mapping MDPs to Networking Problems (congestion control, TE, ABR; reward hacking) | 5 (the three examples' state, action, reward), 9 notes (the log-throughput reward), 10 Worked Example: Adaptive Bitrate as an MDP (Hands-On 19), 34 Reward Design |
-| Multi-Armed Bandits; Exploration Strategies (ε-greedy, UCB, Thompson) | 12 Exploration vs. Exploitation, 13 (section), 14 Multi-Armed Bandits: Definition and Regret (Hands-On 19, Part 1), 15 Epsilon-Greedy and Regret, 16 Directed Exploration: Upper Confidence Bounds and Thompson Sampling |
-| Contextual and Constrained Bandits; Additional Networking Examples (Configanator, Mutant, AuTO, channel selection) | 17 Bandit Applications in Networking (Configanator, Mutant, AuTO; channel selection in the notes of 13) |
+| Markov Decision Processes (the tuple, the Markov property, POMDPs) | 14 (section), 15 Markov Decision Processes: Definition |
+| Policy, Value Function, and the Bellman Equation | 17 Policies and Value Functions (refers back to the worked example); 41 appendix |
+| Mapping MDPs to Networking Problems (congestion control, TE, ABR; reward hacking) | 5 (the three examples' state, action, reward), 15 notes (the log-throughput reward), 16 Worked Example: Adaptive Bitrate as an MDP (Hands-On 19), 34 Reward Design |
+| Multi-Armed Bandits; Exploration Strategies (ε-greedy, UCB, Thompson) | 9 Exploration vs. Exploitation, 8 (section), 10 Multi-Armed Bandits: Definition and Regret (Hands-On 19, Part 1), 11 Epsilon-Greedy and Regret, 12 Directed Exploration: Upper Confidence Bounds and Thompson Sampling |
+| Contextual and Constrained Bandits; Additional Networking Examples (Configanator, Mutant, AuTO, channel selection) | 13 Bandit Applications in Networking (Configanator, Mutant, AuTO; channel selection in the notes of 13) |
 | Value-Based Methods (opening: learn Q from experience) | 18 (section), 19 The Transition Model Is Unknown |
 | Tabular Q-Learning (update, convergence, the routing example) | 20 Q-Learning, 21 Q-Learning on Adaptive Bitrate (Hands-On 19, Part 3; the routing example as one bullet); 41 appendix |
 | Deep Q-Networks (replay, target network, Double DQN); Networking Examples (Orca, CFR-RL, NeuroCuts) | 22 Deep Q-Networks (DQN): Function Approximation, 23 Limitations of Tabular and Deep Q-Learning; 41 appendix |
@@ -43,7 +43,7 @@ The deck was checked against the chapter, the hands-on notebook and its solution
 
 **Corrections on slides.**
 
-- Slide 10 (Worked Example: Adaptive Bitrate as an MDP, formerly ABR as an MDP, later moved before Policies and Value Functions): state now lists the notebook's bucket edges and "5 × 5 × 4 = 100 states", the 30 s cap and the 200-chunk session; the old slide implied the deck's own 96-state design.
+- Slide 16 (Worked Example: Adaptive Bitrate as an MDP, formerly ABR as an MDP, later moved before Policies and Value Functions): state now lists the notebook's bucket edges and "5 × 5 × 4 = 100 states", the 30 s cap and the 200-chunk session; the old slide implied the deck's own 96-state design.
 - Slides 11, 13, 14: server latencies, noise, request count, run count and every regret and best-arm number replaced with the notebook's; servers renamed 0 to 3 as in the notebook (server 1 is best). Old captions said 3,018 / 2,665 / 6,231 ms and "nine times in ten".
 - Slide 20 (Q-Learning): added the TD-error form of the update that the notebook uses, beside the chapter's (1 − α) form.
 - Slide 21 (Q-Learning on Adaptive Bitrate): "96 states", "five held-out sessions", "QoE 53 vs 48/33/18", "crosses after roughly a thousand episodes" replaced by 100 states, 20 held-out sessions, 177 vs 157/143/55, crossing around episode 275; the α/γ/ε settings quoted are the notebook's.
@@ -59,7 +59,7 @@ The deck was checked against the chapter, the hands-on notebook and its solution
 - Typos: "sessionss" (five places).
 - The appendix was split into value and policy slides and the appendix divider dropped; PPO's clipped surrogate and the DDPG actor gradient (both in the chapter) are now stated.
 
-**Slides added.** 4 "Why RL Fits Networking" (the chapter's opening argument with its three example MDPs and the feedback loop whose environment is changed by the action; added at the instructor's request), 29 "Many Agents, Graph-Shaped State" (the chapter's multi-agent and GNN sections, with a CTDE diagram in Teal's shape), 35 "Where RL for Systems Stands" (currency), 40 "Appendix: Policy Equations". Removed: the "Appendix: The Math" and "Hands-On 19 Preview" dividers. Count 36 → 38. A second instructor pass added 18 "The Problem: Nobody Knows T" (why value-based methods learn Q from samples: the Bellman sum needs a model nobody has) and 24 "The Problem Q-Learning Cannot Solve" (why policy methods exist: no max over a continuous or combinatorial action, exploration bolted on), made "Q-Learning" open with the answer to its problem slide, "Actor-Critic" open with REINFORCE's problem and the critic as the fix, labeled the hands-on parts on slides 14 and 21, added the chapter's routing example to slide 21, AuTO to slide 17, and Aurora plus "not in the hands-on" to slide 28. Count 38 → 40.
+**Slides added.** 4 "Why RL Fits Networking" (the chapter's opening argument with its three example MDPs and the feedback loop whose environment is changed by the action; added at the instructor's request), 29 "Many Agents, Graph-Shaped State" (the chapter's multi-agent and GNN sections, with a CTDE diagram in Teal's shape), 35 "Where RL for Systems Stands" (currency), 40 "Appendix: Policy Equations". Removed: the "Appendix: The Math" and "Hands-On 19 Preview" dividers. Count 36 → 38. A second instructor pass added 18 "The Problem: Nobody Knows T" (why value-based methods learn Q from samples: the Bellman sum needs a model nobody has) and 24 "The Problem Q-Learning Cannot Solve" (why policy methods exist: no max over a continuous or combinatorial action, exploration bolted on), made "Q-Learning" open with the answer to its problem slide, "Actor-Critic" open with REINFORCE's problem and the critic as the fix, labeled the hands-on parts on slides 10 and 21, added the chapter's routing example to slide 21, AuTO to slide 13, and Aurora plus "not in the hands-on" to slide 28. Count 38 → 40.
 
 **Teachability.** Every content row in `speaker-notes.md` now has what to say, the intuition, the one takeaway, and a likely student question with its answer.
 
@@ -82,27 +82,27 @@ All seven SVGs in `images/` are generated by `figures.py` (`/usr/local/bin/pytho
 
 | File | Slide | What it is |
 |---|---|---|
-| `bandit-best-arm.svg` | 12 | fraction of the 50 runs choosing the fastest server at each request, ε ∈ {0, 0.1, 0.3} |
-| `bandit-regret.svg` | 15 | the notebook's cumulative-regret plot; final values printed on the slide |
-| `ucb-thompson.svg` | 16 | left: estimates plus UCB bonus per server; right: one Gaussian posterior per server |
+| `bandit-best-arm.svg` | 9 | fraction of the 50 runs choosing the fastest server at each request, ε ∈ {0, 0.1, 0.3} |
+| `bandit-regret.svg` | 11 | the notebook's cumulative-regret plot; final values printed on the slide |
+| `ucb-thompson.svg` | 12 | left: estimates plus UCB bonus per server; right: one Gaussian posterior per server |
 | `abr-learning-curve.svg` | 21 | greedy policy's held-out QoE every 25 episodes against the three baselines, with the exploring episodes' QoE faint behind it |
 | `abr-policy-grid.svg` | 21 | the notebook's "What did it learn?" table: greedy bitrate per (buffer bucket, throughput bucket) after a 750 kbps chunk |
 | `abr-discretization.svg` | 23 | the same learner with 2, 5 and 15 buffer buckets (40, 100, 300 states) |
 | `abr-reward-penalty.svg` | 34 | mean bitrate, rebuffering and QoE scored at 4.3 on the 20 held-out sessions for rebuffer penalties 1, 4.3 and 10 |
 
-If the hands-on's design changes (bitrate ladder, bucket edges, penalty weights, server latencies, episode count, seeds), port the change into `figures.py` and re-run it, then update the numbers on slides 11, 10, 12, 13, 18, 20, 30 and 34 and in `speaker-notes.md`.
+If the hands-on's design changes (bitrate ladder, bucket edges, penalty weights, server latencies, episode count, seeds), port the change into `figures.py` and re-run it, then update the numbers on slides 17, 10, 12, 13, 18, 20, 30 and 34 and in `speaker-notes.md`.
 
-Graphviz diagrams inline in `slides.qmd`: the method map (3, reprised unchanged on 38), the agent-environment loop (4), the loop changed by the action (5), the hazards strip (7), a three-state MDP (9), the Bellman backup (10), the ABR chunk loop (dropped when slide 10 became a table), the four-server bandit (14), a contextual bandit in Configanator's shape (17), Bellman without T (19), one Q-table update (20), the DQN training loop (22), no max to take (24), the REINFORCE loop (26), actor-critic (23), Pensieve's pipeline (28), DDPG (29), CTDE with a GNN encoder in Teal's shape (31), the simulation-to-deployment pipeline (32), the sim-to-real gap (33), a guardrail pipeline (35), and the hands-on's four parts (37).
+Graphviz diagrams inline in `slides.qmd`: the method map (3, reprised unchanged on 38), the agent-environment loop (4), the loop changed by the action (5), the hazards strip (7), a three-state MDP (15), the Bellman backup (16), the ABR chunk loop (dropped when slide 16 became a table), the four-server bandit (10), a contextual bandit in Configanator's shape (13), Bellman without T (19), one Q-table update (20), the DQN training loop (22), no max to take (24), the REINFORCE loop (26), actor-critic (23), Pensieve's pipeline (28), DDPG (29), CTDE with a GNN encoder in Teal's shape (31), the simulation-to-deployment pipeline (32), the sim-to-real gap (33), a guardrail pipeline (35), and the hands-on's four parts (37).
 
 Content slides with a picture: 29 of 34 (the five without: the table on slide 6, the currency slide 36, Key Takeaways, Discussion Questions, and the two appendix slides count as one).
 
-Slide sizing: `.mid` (0.82em, defined in the deck's inline style block) is used on the two-column slides whose text column would otherwise overflow beside a fixed-width figure (3, 5, 7, 10, 11, 16, 17, 19, 20, 21, 22, 23, 25, 26, 27, 28, 29, 30, 33, 34, 36, 38); the two lone full-width figures (15, 33) carry `.nostretch` with an explicit width, because Quarto's default `r-stretch` shrinks a lone image to whatever height the text leaves; Quarto's `.smaller` (0.7em) is used only on the table slide (5) and the appendix.
+Slide sizing: `.mid` (0.82em, defined in the deck's inline style block) is used on the two-column slides whose text column would otherwise overflow beside a fixed-width figure (3, 5, 7, 12, 13, 16, 17, 19, 20, 21, 22, 23, 25, 26, 27, 28, 29, 30, 33, 34, 36, 38); the two lone full-width figures (15, 33) carry `.nostretch` with an explicit width, because Quarto's default `r-stretch` shrinks a lone image to whatever height the text leaves; Quarto's `.smaller` (0.7em) is used only on the table slide (5) and the appendix.
 
 ## Figure provenance and acronyms (instructor pass, Nov 29, 2026)
 
 Every generated figure now carries a one-line "Source:" caption on its slide naming the Hands-On 19 simulator, `figures.py`, and the seeds (bandit run seeds 0–49; ABR training trace seed 1, agent seed 3, held-out seeds 1000–1019). The Reward Design figure is full width with its provenance stated under it, and its third panel is now total QoE scored at penalty 4.3 (switches moved to the notes); base font size in `figures.py` went from 13 to 15 and the penalty panels to 14–16 pt.
 
-Every acronym is spelled out on first on-slide use: RL (3), RTT, DAG, GNN, ABR (4–5), QoE (6), MDP and POMDP (9), UCB (15), CDN, TLS, HTTP, BBR (16), TD (19), DQN and LP (21), A3C and PPO (26), A2C and MPC (27), DDPG (29), SDN, WAN, MLP (29), TCP (32), BBA, NIC, LLM (35), DNS (38). Diagram labels "ISP" and "IW" became words. Left as names: Pensieve, Aurora, Decima, Park, Puffer, Orca, Sage, Genet, Teal, CLARA, QUIC, ns-3, Cubic, Vegas, LinUCB, A/B testing, and the system names CFR-RL, DRL-TE, MVFST-RL, NetLLM, AuTO.
+Every acronym is spelled out on first on-slide use: RL (3), RTT, DAG, GNN, ABR (4–5), QoE (6), MDP and POMDP (15), UCB (15), CDN, TLS, HTTP, BBR (16), TD (19), DQN and LP (21), A3C and PPO (26), A2C and MPC (27), DDPG (29), SDN, WAN, MLP (29), TCP (32), BBA, NIC, LLM (35), DNS (38). Diagram labels "ISP" and "IW" became words. Left as names: Pensieve, Aurora, Decima, Park, Puffer, Orca, Sage, Genet, Teal, CLARA, QUIC, ns-3, Cubic, Vegas, LinUCB, A/B testing, and the system names CFR-RL, DRL-TE, MVFST-RL, NetLLM, AuTO.
 
 ## Titles and problem-first openings (instructor pass, Nov 29, 2026)
 
@@ -117,6 +117,10 @@ Titles were made descriptive and academic (textbook-section style) and every bul
 ## Method map (instructor, Nov 29, 2026)
 
 Slide 3 "A Map of the Methods in This Lecture" is a Graphviz overview laid out in five strict rows (root; problem settings in blue; method families in orange; algorithms in light orange, chained left to right within a family; systems in lavender, one leaf per algorithm), with the two gray cross-cutting boxes in a right-hand column without edges so that no edges cross and every node has one parent. AuTO sits under DDPG only and Puffer is omitted (both noted in the speaker notes). An earlier 21-node version with cross-cutting edges was replaced at the instructor's request. Original description: root (reinforcement learning), the two problem settings (multi-armed bandit → contextual bandit; Markov decision process), the three method families under the MDP in lecture order (value-based: tabular Q-learning → DQN; policy-based: REINFORCE → actor-critic → PPO; continuous control: DDPG), two gray cross-cutting boxes (exploration strategies → bandit and value-based; training regime → every method, and → Puffer), and seven lavender system leaves (Configanator, AuTO on two edges, Orca/CFR-RL/NeuroCuts, Pensieve, Aurora, DRL-TE, Puffer). Hands-On 19 is marked on the bandit (Part 1) and tabular Q-learning (Part 3). Part numbers are the lecture's sections. The same diagram is reprised unchanged as slide 38 "The Map, Revisited" before the takeaways. Count 40 → 42. Because the map now precedes the method slides, MDP, DQN, A2C/A3C, PPO and DDPG are spelled out on it; the later slides keep their own expansions where each method is defined.
+
+## Section order (instructor, Nov 29, 2026)
+
+The deck departs from the chapter's order on purpose: the Multi-Armed Bandits section (8–13, opening with "Exploration vs. Exploitation") now precedes Markov Decision Processes (14–17). Bandits are the simplest setting, one state and no transitions, so the only difficulty is exploration, and Hands-On 19 starts with one; the MDP section then adds state and transitions ("the choice made now changes what the agent sees next"). The bandit definition slide no longer calls the bandit "the one-state MDP"; the MDP definition opens with the bridge sentence. The map's left-to-right order (bandit, then MDP) matches. The map carries no lecture-section labels, only the two Hands-On 19 tags.
 
 ## Numbers stated on slides and where they come from
 
@@ -133,6 +137,6 @@ Slide 3 "A Map of the Methods in This Lecture" is a Graphviz overview laid out i
 ## Refresh notes
 
 - The currency slide (32) was verified on Nov 29, 2026; re-verify the Puffer site's status and look for a newer large-scale deployment before reusing it.
-- The Mutant citation (slide 17) is "Pappone et al., 2025" with no venue because the chapter's bibliography entry gives none; add the venue when the chapter does.
+- The Mutant citation (slide 13) is "Pappone et al., 2025" with no venue because the chapter's bibliography entry gives none; add the venue when the chapter does.
 - The chapter's attributions that this deck does not repeat (Orca as DQN, AuTO's DDPG for long flows, Sage as failure detection) should be checked in the chapter itself at the next book revision.
 - Decima and Teal are on slide 30 now; if the GNN lecture moves earlier, that slide can point back to it.
