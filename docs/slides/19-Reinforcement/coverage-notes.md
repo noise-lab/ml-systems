@@ -140,3 +140,15 @@ The deck departs from the chapter's order on purpose: the Multi-Armed Bandits se
 - The Mutant citation (slide 13) is "Pappone et al., 2025" with no venue because the chapter's bibliography entry gives none; add the venue when the chapter does.
 - The chapter's attributions that this deck does not repeat (Orca as DQN, AuTO's DDPG for long flows, Sage as failure detection) should be checked in the chapter itself at the next book revision.
 - Decima and Teal are on slide 30 now; if the GNN lecture moves earlier, that slide can point back to it.
+
+## State of the deck after the instructor's review, Nov 30 2026
+
+The instructor's slide-by-slide comments on the evening before the lecture produced these changes, now the current state:
+
+- Order: bandits (the simplest setting) before Markov decision processes; the exploration slide opens the bandit section. The chapter's order (MDP first) is not followed, on purpose.
+- Slide 3 (and 38): the map has the MDP under the root and the bandit under the MDP as its one-state special case; three method families in plain words (value-based, actor-critic, policy-based), DDPG under actor-critic as the continuous-action variant; systems on the bottom row; exploration strategies and training-and-deployment as a gray column at the right. No section numbers, no hands-on part numbers, no symbols (π, Q) and no terms the deck has not defined.
+- Slide 15: the MDP example is a two-state, two-action player whose transition probabilities sum to one per state and action, each arrow labeled action, probability, reward.
+- Slide 20: the target and the learning rate are defined in words before the formulas; action selection (ε-greedy on the current row) is separated from the max in the target (over the next state's row, not the next action); the worked update is a 2-by-2 before/after table on the two-state player.
+- Actor-critic: the motivation names policy-gradient learning as the method with the complete-episode and variance problems, rather than the REINFORCE algorithm.
+- Titles are textbook-style, prose is plain, acronyms are spelled out on first use on the slide, spelling is American, every generated figure carries a provenance caption, and the hands-on is referred to without a number ("the hands-on"), since numbering changes between terms.
+- The RL question on the final is a short system description with short-answer boxes for state, actions and reward; the worked ABR example (slide 16) is its model answer.
