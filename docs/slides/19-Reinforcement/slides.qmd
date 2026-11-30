@@ -28,50 +28,54 @@ See the reinforcement learning chapter of the book, introduction.
 ## A Map of the Methods in This Lecture {.mid}
 
 ```{dot}
-//| fig-width: 11.5
-//| fig-height: 4.7
+//| fig-width: 12.4
+//| fig-height: 5.25
 digraph map {
-  rankdir=TB; nodesep=0.18; ranksep=0.28; bgcolor="transparent";
-  node [shape=box, style="filled,rounded", fontname="Helvetica", fontsize=22, color="#555555", penwidth=1.4, margin="0.14,0.07"];
-  edge [color="#555555", penwidth=1.5, fontname="Helvetica", fontsize=17];
-  rl [label="Reinforcement learning\nagent · environment · state · action · reward", fillcolor="#f8d7c4"];
-  explore [label="Exploration strategies (Part 3)\nε-greedy · upper confidence\nbounds · Thompson sampling", fillcolor="#eeeeee"];
-  bandit [label="Multi-armed bandit (Part 3)\none state, no transitions\nHands-On 19, Part 1", fillcolor="#cfe3f5"];
-  mdp [label="Markov decision process (MDP)\n(Parts 2, 4, 5)\nstates · transitions · discount", fillcolor="#cfe3f5"];
-  train [label="Training regime (Part 6)\nsimulation and trace replay\ngap to deployment · reward\ndesign · safety", fillcolor="#eeeeee"];
+  rankdir=TB; nodesep=0.12; ranksep=0.2; bgcolor="transparent"; ordering=out;
+  node [shape=box, style="filled,rounded", fontname="Helvetica", fontsize=24, color="#555555", penwidth=1.4, margin="0.12,0.05"];
+  edge [color="#555555", penwidth=1.5, fontname="Helvetica", fontsize=18];
+  explore [label="Exploration (Part 3)\nε-greedy · upper confidence\nbounds · Thompson sampling", fillcolor="#eeeeee"];
+  rl [label="Reinforcement learning\nagent · environment · state\naction · reward", fillcolor="#f8d7c4"];
+  train [label="Training regime (Part 6)\nsimulation · deployment gap\nreward design · safety", fillcolor="#eeeeee"];
+  bandit [label="Multi-armed bandit (Part 3)\none state · Hands-On 19, Part 1", fillcolor="#cfe3f5"];
+  mdp [label="Markov decision process (MDP)\nParts 2, 4, 5", fillcolor="#cfe3f5"];
+  puffer [label="Puffer", fillcolor="#e6e1f4"];
   ctx [label="Contextual bandit", fillcolor="#cfe3f5"];
   value [label="Value-based (Part 4)\nlearn Q", fillcolor="#f2d9a8"];
   policy [label="Policy-based (Part 5)\nlearn π", fillcolor="#f2d9a8"];
-  ddpg [label="Continuous control (Part 5)\ndeep deterministic policy\ngradient (DDPG)", fillcolor="#f2d9a8"];
-  tabq [label="Tabular Q-learning\nHands-On 19, Part 3", fillcolor="#f2d9a8"];
-  dqn [label="Deep Q-networks (DQN)\ndouble DQN", fillcolor="#f2d9a8"];
-  reinforce [label="REINFORCE", fillcolor="#f2d9a8"];
-  ac [label="Actor-critic: advantage (A2C),\nasynchronous advantage (A3C)", fillcolor="#f2d9a8"];
-  ppo [label="Proximal policy\noptimization (PPO)", fillcolor="#f2d9a8"];
+  ddpg [label="Deep deterministic policy\ngradient (DDPG), Part 5", fillcolor="#f2d9a8"];
   configanator [label="Configanator", fillcolor="#e6e1f4"];
   auto [label="AuTO", fillcolor="#e6e1f4"];
+  tabq [label="Tabular Q-learning\nHands-On 19, Part 3", fillcolor="#f2d9a8"];
+  reinforce [label="REINFORCE", fillcolor="#f2d9a8"];
+  drlte [label="DRL-TE", fillcolor="#e6e1f4"];
+  dqn [label="Deep Q-networks\n(DQN), double DQN", fillcolor="#f2d9a8"];
+  ac [label="Advantage actor-critic\n(A2C), asynchronous (A3C)", fillcolor="#f2d9a8"];
+  ppo [label="Proximal policy\noptimization (PPO)", fillcolor="#f2d9a8"];
   orca [label="Orca · CFR-RL · NeuroCuts", fillcolor="#e6e1f4"];
   pensieve [label="Pensieve", fillcolor="#e6e1f4"];
   aurora [label="Aurora", fillcolor="#e6e1f4"];
-  drlte [label="DRL-TE", fillcolor="#e6e1f4"];
-  puffer [label="Puffer", fillcolor="#e6e1f4"];
-  rl -> bandit; rl -> mdp;
   explore -> bandit [style=dashed]; explore -> value [style=dashed];
-  train -> mdp [style=dashed, label="every method"]; train -> puffer;
-  bandit -> ctx; ctx -> configanator; bandit -> auto [label="short flows"];
-  mdp -> value; mdp -> ddpg; mdp -> policy;
+  rl -> bandit; rl -> mdp;
+  train -> mdp [style=dashed]; train -> puffer;
+  bandit -> ctx; bandit -> auto [label="short flows"];
+  mdp -> value; mdp -> policy; mdp -> ddpg;
+  ctx -> configanator;
   value -> tabq -> dqn -> orca;
-  policy -> reinforce -> ac -> ppo -> aurora; ac -> pensieve;
-  ddpg -> drlte; ddpg -> auto [label="long flows"];
-  {rank=same; rl; train;}
+  policy -> reinforce -> ac; ac -> pensieve; ac -> ppo [constraint=false]; ppo -> aurora;
+  ddpg -> auto [label="long flows"]; ddpg -> drlte;
+  {rank=same; explore; rl; train;}
+  {rank=same; bandit; mdp; puffer;}
+  {rank=same; ac; ppo;}
 }
 ```
 
-- Blue: problem settings; orange: method families; lavender: networking systems; gray: applies across branches
-- Rule of thumb: few discrete actions, value-based; continuous or many, policy-based or DDPG; no transitions, a bandit
+Rule of thumb: few discrete actions, value-based; continuous or many, policy-based or DDPG; no transitions, a bandit.
 
 ::: {.notes}
-An orientation slide; spend one minute and return to it at the end. Read it top to bottom:
+An orientation slide; spend one minute and return to it at the end. Colors: blue boxes are
+problem settings, orange boxes method families, lavender leaves networking systems, and
+the two gray boxes apply across branches. Read it top to bottom:
 reinforcement learning splits into two problem settings, the bandit (one state, nothing to
 plan) and the Markov decision process (states that the agent's actions change). Under the
 MDP sit the three method families the lecture covers in order: value-based methods that
@@ -1299,42 +1303,45 @@ problem that is not ABR.
 ## The Map, Revisited {.mid}
 
 ```{dot}
-//| fig-width: 11.5
-//| fig-height: 4.7
+//| fig-width: 12.4
+//| fig-height: 5.25
 digraph map {
-  rankdir=TB; nodesep=0.18; ranksep=0.28; bgcolor="transparent";
-  node [shape=box, style="filled,rounded", fontname="Helvetica", fontsize=22, color="#555555", penwidth=1.4, margin="0.14,0.07"];
-  edge [color="#555555", penwidth=1.5, fontname="Helvetica", fontsize=17];
-  rl [label="Reinforcement learning\nagent · environment · state · action · reward", fillcolor="#f8d7c4"];
-  explore [label="Exploration strategies (Part 3)\nε-greedy · upper confidence\nbounds · Thompson sampling", fillcolor="#eeeeee"];
-  bandit [label="Multi-armed bandit (Part 3)\none state, no transitions\nHands-On 19, Part 1", fillcolor="#cfe3f5"];
-  mdp [label="Markov decision process (MDP)\n(Parts 2, 4, 5)\nstates · transitions · discount", fillcolor="#cfe3f5"];
-  train [label="Training regime (Part 6)\nsimulation and trace replay\ngap to deployment · reward\ndesign · safety", fillcolor="#eeeeee"];
+  rankdir=TB; nodesep=0.12; ranksep=0.2; bgcolor="transparent"; ordering=out;
+  node [shape=box, style="filled,rounded", fontname="Helvetica", fontsize=24, color="#555555", penwidth=1.4, margin="0.12,0.05"];
+  edge [color="#555555", penwidth=1.5, fontname="Helvetica", fontsize=18];
+  explore [label="Exploration (Part 3)\nε-greedy · upper confidence\nbounds · Thompson sampling", fillcolor="#eeeeee"];
+  rl [label="Reinforcement learning\nagent · environment · state\naction · reward", fillcolor="#f8d7c4"];
+  train [label="Training regime (Part 6)\nsimulation · deployment gap\nreward design · safety", fillcolor="#eeeeee"];
+  bandit [label="Multi-armed bandit (Part 3)\none state · Hands-On 19, Part 1", fillcolor="#cfe3f5"];
+  mdp [label="Markov decision process (MDP)\nParts 2, 4, 5", fillcolor="#cfe3f5"];
+  puffer [label="Puffer", fillcolor="#e6e1f4"];
   ctx [label="Contextual bandit", fillcolor="#cfe3f5"];
   value [label="Value-based (Part 4)\nlearn Q", fillcolor="#f2d9a8"];
   policy [label="Policy-based (Part 5)\nlearn π", fillcolor="#f2d9a8"];
-  ddpg [label="Continuous control (Part 5)\ndeep deterministic policy\ngradient (DDPG)", fillcolor="#f2d9a8"];
-  tabq [label="Tabular Q-learning\nHands-On 19, Part 3", fillcolor="#f2d9a8"];
-  dqn [label="Deep Q-networks (DQN)\ndouble DQN", fillcolor="#f2d9a8"];
-  reinforce [label="REINFORCE", fillcolor="#f2d9a8"];
-  ac [label="Actor-critic: advantage (A2C),\nasynchronous advantage (A3C)", fillcolor="#f2d9a8"];
-  ppo [label="Proximal policy\noptimization (PPO)", fillcolor="#f2d9a8"];
+  ddpg [label="Deep deterministic policy\ngradient (DDPG), Part 5", fillcolor="#f2d9a8"];
   configanator [label="Configanator", fillcolor="#e6e1f4"];
   auto [label="AuTO", fillcolor="#e6e1f4"];
+  tabq [label="Tabular Q-learning\nHands-On 19, Part 3", fillcolor="#f2d9a8"];
+  reinforce [label="REINFORCE", fillcolor="#f2d9a8"];
+  drlte [label="DRL-TE", fillcolor="#e6e1f4"];
+  dqn [label="Deep Q-networks\n(DQN), double DQN", fillcolor="#f2d9a8"];
+  ac [label="Advantage actor-critic\n(A2C), asynchronous (A3C)", fillcolor="#f2d9a8"];
+  ppo [label="Proximal policy\noptimization (PPO)", fillcolor="#f2d9a8"];
   orca [label="Orca · CFR-RL · NeuroCuts", fillcolor="#e6e1f4"];
   pensieve [label="Pensieve", fillcolor="#e6e1f4"];
   aurora [label="Aurora", fillcolor="#e6e1f4"];
-  drlte [label="DRL-TE", fillcolor="#e6e1f4"];
-  puffer [label="Puffer", fillcolor="#e6e1f4"];
-  rl -> bandit; rl -> mdp;
   explore -> bandit [style=dashed]; explore -> value [style=dashed];
-  train -> mdp [style=dashed, label="every method"]; train -> puffer;
-  bandit -> ctx; ctx -> configanator; bandit -> auto [label="short flows"];
-  mdp -> value; mdp -> ddpg; mdp -> policy;
+  rl -> bandit; rl -> mdp;
+  train -> mdp [style=dashed]; train -> puffer;
+  bandit -> ctx; bandit -> auto [label="short flows"];
+  mdp -> value; mdp -> policy; mdp -> ddpg;
+  ctx -> configanator;
   value -> tabq -> dqn -> orca;
-  policy -> reinforce -> ac -> ppo -> aurora; ac -> pensieve;
-  ddpg -> drlte; ddpg -> auto [label="long flows"];
-  {rank=same; rl; train;}
+  policy -> reinforce -> ac; ac -> pensieve; ac -> ppo [constraint=false]; ppo -> aurora;
+  ddpg -> auto [label="long flows"]; ddpg -> drlte;
+  {rank=same; explore; rl; train;}
+  {rank=same; bandit; mdp; puffer;}
+  {rank=same; ac; ppo;}
 }
 ```
 
