@@ -29,45 +29,42 @@ See the reinforcement learning chapter of the book, introduction.
 
 ```{dot}
 //| fig-width: 12.4
-//| fig-height: 5.25
+//| fig-height: 5.3
 digraph map {
-  rankdir=TB; nodesep=0.16; ranksep=0.55; bgcolor="transparent"; splines=polyline;
-  node [shape=box, style="filled,rounded", fontname="Helvetica", fontsize=24, color="#555555", penwidth=1.4, margin="0.12,0.06"];
+  rankdir=TB; nodesep=0.22; ranksep=0.8; ratio=fill; size="12.4,5.3!"; bgcolor="transparent"; splines=polyline;
+  node [shape=box, style="filled,rounded", fontname="Helvetica", fontsize=30, color="#555555", penwidth=1.4, margin="0.12,0.06"];
   edge [color="#555555", penwidth=1.5];
-  rl [label="Reinforcement learning: agent · environment · state · action · reward", fillcolor="#f8d7c4"];
-  bandit [label=<Multi-armed bandit: one state<BR/><FONT POINT-SIZE="19">Hands-On 19, Part 1</FONT>>, fillcolor="#cfe3f5"];
-  mdp [label="Markov decision process (MDP)\nstates · transitions · discount", fillcolor="#cfe3f5"];
-  explore [label="Exploration strategies\nε-greedy\nupper confidence bounds\nThompson sampling", fillcolor="#eeeeee"];
-  ctx [label="Contextual\nbandit", fillcolor="#f2d9a8"];
-  value [label="Value-based\nlearn Q", fillcolor="#f2d9a8"];
-  policy [label="Policy-based\nlearn π", fillcolor="#f2d9a8"];
-  cont [label="Continuous\ncontrol", fillcolor="#f2d9a8"];
-  train [label="Training and deployment\nsimulation\ndeployment gap\nreward design · safety", fillcolor="#eeeeee"];
-  tabq [label=<Tabular Q-learning<BR/><FONT POINT-SIZE="19">Hands-On 19, Part 3</FONT>>, fillcolor="#f9ecd2"];
-  dqn [label="Deep Q-networks\n(DQN), double DQN", fillcolor="#f9ecd2"];
+  rl [label="Reinforcement learning: act, observe, collect a reward", fillcolor="#f8d7c4"];
+  mdp [label="Markov decision process (MDP)\nstates · actions · transitions · rewards", fillcolor="#cfe3f5"];
+  bandit [label="Multi-armed bandit\nspecial case: one state, no transitions", fillcolor="#cfe3f5"];
+  value [label="Value-based methods\nlearn how good each action is", fillcolor="#f2d9a8"];
+  ac [label="Actor-critic methods\nlearn both: critic scores, actor chooses", fillcolor="#f2d9a8"];
+  policy [label="Policy-based methods\nlearn the action directly", fillcolor="#f2d9a8"];
+  tabq [label="Tabular Q-learning", fillcolor="#f9ecd2"];
+  dqn [label="Deep Q-networks (DQN)", fillcolor="#f9ecd2"];
+  a2c [label="A2C, A3C", fillcolor="#f9ecd2"];
+  ppo [label="Proximal policy\noptimization (PPO)", fillcolor="#f9ecd2"];
+  ddpg [label="DDPG\n(continuous actions)", fillcolor="#f9ecd2"];
   reinforce [label="REINFORCE", fillcolor="#f9ecd2"];
-  ac [label="Advantage\nactor-critic (A2C),\nasynchronous (A3C)", fillcolor="#f9ecd2"];
-  ppo [label="Proximal policy\noptimization\n(PPO)", fillcolor="#f9ecd2"];
-  ddpg [label="Deep deterministic\npolicy gradient\n(DDPG)", fillcolor="#f9ecd2"];
   configanator [label="Configanator", fillcolor="#e6e1f4"];
-  orca [label="Orca · CFR-RL\nNeuroCuts", fillcolor="#e6e1f4"];
+  orca [label="Orca · CFR-RL · NeuroCuts", fillcolor="#e6e1f4"];
   pensieve [label="Pensieve", fillcolor="#e6e1f4"];
   aurora [label="Aurora", fillcolor="#e6e1f4"];
-  auto [label="AuTO", fillcolor="#e6e1f4"];
-  drlte [label="DRL-TE", fillcolor="#e6e1f4"];
-  rl -> bandit; rl -> mdp;
-  bandit -> ctx; mdp -> value; mdp -> policy; mdp -> cont;
-  ctx -> configanator;
-  value -> tabq; policy -> reinforce; cont -> ddpg;
-  dqn -> orca; ac -> pensieve; ppo -> aurora; ddpg -> auto; ddpg -> drlte;
-  {rank=same; bandit -> mdp -> explore -> train [style=invis];}
-  {rank=same; ctx -> value -> policy -> cont [style=invis];}
-  {rank=same; tabq -> dqn; dqn -> reinforce [style=invis]; reinforce -> ac -> ppo; ppo -> ddpg [style=invis];}
-  {rank=same; configanator -> orca -> pensieve -> aurora -> auto -> drlte [style=invis];}
+  auto [label="AuTO · DRL-TE", fillcolor="#e6e1f4"];
+  explore [label="Exploration strategies\n(every method)\nε-greedy · upper confidence bounds\nThompson sampling", fillcolor="#eeeeee"];
+  train [label="Training and deployment\n(every method)\nsimulation · the gap to deployment\nreward design · safety", fillcolor="#eeeeee"];
+  rl -> mdp;
+  mdp -> bandit; mdp -> value; mdp -> ac; mdp -> policy;
+  bandit -> configanator; value -> tabq; ac -> a2c; policy -> reinforce;
+  dqn -> orca; a2c -> pensieve; ppo -> aurora; ddpg -> auto;
+  {rank=same; mdp -> explore [style=invis];}
+  {rank=same; bandit -> value -> ac -> policy -> train [style=invis];}
+  {rank=same; configanator -> tabq [style=invis]; tabq -> dqn; dqn -> a2c [style=invis]; a2c -> ppo -> ddpg; ddpg -> reinforce [style=invis];}
+  {rank=same; orca -> pensieve -> aurora -> auto [style=invis];}
 }
 ```
 
-Few discrete actions: value-based · continuous or many: policy-based or DDPG · no transitions: a bandit · gray: all branches
+Blue: the problem. Orange: how the agent learns. Lavender: systems built that way. Gray: concerns that apply to every branch. The lecture starts with the simplest case, the bandit, then adds state.
 
 ::: {.notes}
 An orientation slide; spend one minute and return to it at the end. Colors: blue boxes are
@@ -84,7 +81,7 @@ lavender leaf is a networking system from the chapter, placed under the method i
 AuTO sits under DDPG (its long-flow rate controller); the chapter also treats its short-flow
 scheduler as a bandit, which the map omits to keep one parent per node. Puffer is not on the
 map: it is a deployment study rather than a method, and appears on the training-regime slide.
-The two Hands-On 19 labels show where the notebook sits: the bandit in Part 1 and tabular
+The two the hands-on labels show where the notebook sits: the bandit in Part 1 and tabular
 Q-learning in Part 3. The rule of thumb at the bottom is the decision students should be
 able to make by the end: count the actions and ask whether the state changes.
 :::
@@ -95,7 +92,7 @@ able to make by the end: count the actions and ask whether the state changes.
 ::: {.column width="48%"}
 - **Supervised learning** maps an input to a label; the label is given, the model is scored once
 - **Reinforcement learning (RL)** maps a **state** to an **action**; the only feedback is a **reward**, often delayed
-- The agent's actions **change the environment** it will see next: pick a high bitrate and the buffer drains
+- The agent's actions **change the environment** it will see next: a bitrate above the available throughput drains the buffer, because the chunk takes longer to download than the 4 seconds of video it holds
 - Systems problems with this shape: **bitrate selection, congestion control, scheduling, routing, configuration tuning**
 :::
 ::: {.column width="52%"}
@@ -256,7 +253,7 @@ hands-on starts with one. Six slides: the exploration problem, the definition an
 ![](images/bandit-best-arm.svg)
 
 ::: {.caption}
-Source: the Hands-On 19 bandit simulator (`figures.py` runs the notebook's code; servers 100/70/80/90 ms ± 35, 2,000 requests, run seeds 0–49). The greedy agent commits to whichever server responded fastest in its first request: at the end it is on the best server in 62% of runs. ε = 0.1 is on it 92% of the time; ε = 0.3 only 77%, because three requests in ten are random.
+Source: the the hands-on bandit simulator (`figures.py` runs the notebook's code; servers 100/70/80/90 ms ± 35, 2,000 requests, run seeds 0–49). The greedy agent commits to whichever server responded fastest in its first request: at the end it is on the best server in 62% of runs. ε = 0.1 is on it 92% of the time; ε = 0.3 only 77%, because three requests in ten are random.
 :::
 :::
 :::
@@ -280,7 +277,7 @@ Chapter: "Exploration Strategies".
 - A decision problem with a **single state**: this round's choice does not change the next round's options (the next section adds state and transitions)
 - **Regret** after $T$ rounds: $\;\sum_{t=1}^{T} \big(\mu^* - \mu_{a_t}\big)$, the reward given up by not always playing the best arm
 - A good algorithm has regret that grows **sublinearly**: it keeps learning, so the rate of suboptimal choices decreases
-- **Hands-On 19, Part 1**: four servers, unknown mean latency, reward = −latency
+- **The hands-on**: four servers, unknown mean latency, reward = −latency
 :::
 ::: {.column width="50%"}
 ```{dot}
@@ -328,7 +325,7 @@ examples: a wireless access point choosing a channel, AuTO's data-center flow sc
 ![](images/bandit-regret.svg)
 
 ::: {.caption}
-Source: the Hands-On 19 bandit simulator, the notebook's own Part 1 plot (`figures.py`; 2,000 requests, mean of run seeds 0–49). Final regret: 8,486 ms (ε = 0), 4,565 ms (ε = 0.1), 9,506 ms (ε = 0.3).
+Source: the the hands-on bandit simulator, the notebook's own Part 1 plot (`figures.py`; 2,000 requests, mean of run seeds 0–49). Final regret: 8,486 ms (ε = 0), 4,565 ms (ε = 0.1), 9,506 ms (ε = 0.3).
 :::
 :::
 :::
@@ -439,36 +436,29 @@ The bandit had one state. A **Markov decision process (MDP)** adds states and tr
 //| fig-width: 6.6
 //| fig-height: 5.2
 digraph mdp {
-  rankdir=TB; nodesep=0.9; ranksep=0.7; bgcolor="transparent";
-  node [shape=circle, style="filled", fontname="Helvetica", fontsize=17, color="#555555", penwidth=1.4, fixedsize=true, width=1.25];
+  rankdir=LR; nodesep=1.2; ranksep=2.2; bgcolor="transparent";
+  node [shape=circle, style="filled", fontname="Helvetica", fontsize=18, color="#555555", penwidth=1.4, fixedsize=true, width=1.35];
   edge [color="#555555", penwidth=1.6, fontname="Helvetica", fontsize=15];
   low [label="buffer\nlow", fillcolor="#f8d7c4"];
-  mid [label="buffer\nmid", fillcolor="#f2d9a8"];
   high [label="buffer\nhigh", fillcolor="#d9efd3"];
-  low -> mid [label="small: 0.9, +0.3", color="#2f855a"];
-  low:w -> low:w [label="small: 0.1, −4", color="#2f855a"];
-  low:e -> low:e [label="big: 0.7, −8", color="#c05621"];
-  low -> mid [label="big: 0.3, +1.9", color="#c05621"];
-  mid -> high [label="small: 1.0, +0.3", color="#2f855a"];
-  mid -> mid [label="big: 0.6, +1.9", color="#c05621"];
-  mid -> low [label="big: 0.4, +1.9", color="#c05621", constraint=false];
-  high:w -> high:w [label="small: 1.0, +0.3", color="#2f855a"];
-  high:e -> high:e [label="big: 0.8, +1.9", color="#c05621"];
-  high -> mid [label="big: 0.2, +1.9", color="#c05621", constraint=false];
+  low -> high [label="low bitrate\np = 0.9, r = +0.3", color="#2f855a"];
+  low:n -> low:n [label="low bitrate\np = 0.1, r = −4", color="#2f855a"];
+  low -> high [label="high bitrate\np = 0.3, r = +1.2", color="#c05621"];
+  low:s -> low:s [label="high bitrate\np = 0.7, r = −3 (stall)", color="#c05621"];
+  high:n -> high:n [label="low bitrate\np = 1.0, r = +0.3", color="#2f855a"];
+  high:s -> high:s [label="high bitrate\np = 0.7, r = +1.2", color="#c05621"];
+  high -> low [label="high bitrate\np = 0.3, r = +1.2", color="#c05621", constraint=false];
 }
 ```
 
 ::: {.caption}
-A three-state MDP for a video player (illustrative numbers). Each arrow is *action: probability, reward*. Green: fetch a small chunk. Orange: fetch a big chunk; −8 and −4 are stalls.
+A two-state MDP for a video player with two actions (illustrative numbers). Each arrow is one transition: *action, probability, reward*. For each state and action the probabilities sum to one: from *low*, the low bitrate reaches *high* with 0.9 and stalls with 0.1; the high bitrate reaches *high* with 0.3 and stalls with 0.7. From *high*, the low bitrate stays with 1.0; the high bitrate stays with 0.7 and drops to *low* with 0.3.
 :::
 :::
 :::
 
 ::: {.notes}
-Walk the toy. In "buffer low", the big chunk pays 1.9 when it arrives in time but stalls
-with probability 0.7, and a stall is −8; the small chunk is safe. In "buffer high" the big
-chunk is almost free, and the small chunk just wastes quality. The point of the picture: the
-best action depends on the state, and the value of an action includes where it leaves you.
+Walk the toy. Two states, buffer low and buffer high; two actions, fetch the next chunk at the low or the high bitrate. Read one state at a time and check that each action's probabilities sum to one. In buffer low, the low bitrate almost always refills the buffer (0.9, reward 0.3) and rarely stalls (0.1, reward −4); the high bitrate pays 1.2 when it arrives in time (0.3) but stalls with probability 0.7 (reward −3). In buffer high, the low bitrate is safe but wastes quality; the high bitrate usually keeps the buffer (0.7) and sometimes drains it (0.3). The point of the picture: the best action depends on the state, and the value of an action includes where it leaves you.
 The chapter's networking versions of the tuple: states are measurements (RTT, queue lengths,
 utilizations), actions are knobs (window, weights, channel), T is stochastic because the
 network has other users, and a congestion-control reward might be log(throughput) minus
@@ -477,9 +467,9 @@ do about it: the last k measurements go into the state, as Pensieve does with ei
 throughput samples.
 :::
 
-## Worked Example: Adaptive Bitrate as an MDP (Hands-On 19) {.mid}
+## Worked Example: Adaptive Bitrate as an MDP (the Hands-On) {.mid}
 
-| Component | In the Hands-On 19 player |
+| Component | In the the hands-on player |
 |---|---|
 | **State** $s$ | (buffer bucket, throughput bucket, last bitrate): buffer edges 4 / 8 / 12 / 20 s (5 buckets), throughput cut at the four bitrates (5 buckets), last bitrate one of four: **5 × 5 × 4 = 100 states** |
 | **Actions** $\mathcal{A}$ | the next chunk's bitrate, one of **{300, 750, 1200, 1850} kbps** |
@@ -671,14 +661,14 @@ max in the target means exploration (the random actions) does not corrupt the es
 which is why epsilon-greedy and Q-learning go together. Chapter: "Tabular Q-Learning".
 :::
 
-## Q-Learning on Adaptive Bitrate (Hands-On 19, Part 3) {.mid}
+## Q-Learning on Adaptive Bitrate (the Hands-On) {.mid}
 
 ::: {.columns}
 ::: {.column width="50%"}
 ![](images/abr-learning-curve.svg)
 
 ::: {.caption}
-Source: Hands-On 19 ABR simulator (`figures.py`; trace seed 1, agent seed 3, held-out seeds 1000–1019); greedy policy scored every 25 episodes: final QoE 177 vs 157 / 143 / 55.
+Source: the hands-on ABR simulator (`figures.py`; trace seed 1, agent seed 3, held-out seeds 1000–1019); greedy policy scored every 25 episodes: final QoE 177 vs 157 / 143 / 55.
 :::
 :::
 ::: {.column width="50%"}
@@ -760,7 +750,7 @@ students can read the policy.
 ![](images/abr-discretization.svg)
 
 ::: {.caption}
-Source: the Hands-On 19 ABR simulator with only the buffer bucket edges changed (`figures.py`; trace seed 1, agent seed 3, held-out seeds 1000–1019). Two buckets (40 states) cannot distinguish a 6-second buffer from a 9-second one and end at 139; fifteen buckets (300 states) learn more slowly and end at 169; the notebook's five end at 177.
+Source: the the hands-on ABR simulator with only the buffer bucket edges changed (`figures.py`; trace seed 1, agent seed 3, held-out seeds 1000–1019). Two buckets (40 states) cannot distinguish a 6-second buffer from a 9-second one and end at 139; fifteen buckets (300 states) learn more slowly and end at 169; the notebook's five end at 177.
 :::
 :::
 :::
@@ -964,7 +954,7 @@ digraph pensieve {
 - **Mao, Netravali, Alizadeh, SIGCOMM 2017**: no network model, no fixed heuristic; the policy is learned from the reward
 - **Trained entirely in simulation** on throughput traces, evaluated in emulation and on real networks; reported **12 to 25% higher average QoE** than robustMPC (model predictive control)
 - The chapter's advantage actor-critic (A2C) example: when the link rate drops, the policy **keeps a higher bitrate for a few more chunks and draws down the buffer it accumulated**
-- Pensieve itself is **not part of Hands-On 19**; the notebook uses a **tabular agent** with the same state variables and reward and four bitrates
+- Pensieve itself is **not part of the hands-on**; the notebook uses a **tabular agent** with the same state variables and reward and four bitrates
 - A second application: **Aurora** (Jay et al., ICML 2019) learns **congestion control** with PPO; the action is a change to the sending rate
 
 ::: {.notes}
@@ -1178,12 +1168,12 @@ paragraph.
 ![](images/abr-reward-penalty.svg){width=72% fig-align="center" .nostretch}
 
 ::: {.caption}
-Source: generated from the Hands-On 19 simulator (`figures.py`, the notebook's code and seeds: trace seed 1, agent seed 3, held-out seeds 1000–1019): three Q-learning agents, identical except for the rebuffer penalty (1, 4.3, 10), evaluated on the 20 held-out sessions. Bars: mean bitrate, rebuffer seconds, total QoE scored at 4.3. The 4.3 and 10 agents are the notebook's own Part 3 experiment.
+Source: generated from the hands-on simulator (`figures.py`, the notebook's code and seeds: trace seed 1, agent seed 3, held-out seeds 1000–1019): three Q-learning agents, identical except for the rebuffer penalty (1, 4.3, 10), evaluated on the 20 held-out sessions. Bars: mean bitrate, rebuffer seconds, total QoE scored at 4.3. The 4.3 and 10 agents are the notebook's own Part 3 experiment.
 :::
 
 - **The reward defines the objective.** Only the penalty differs, and three different controllers result: penalty 1 **gains 90 kbps at the cost of 41 s of stalls** per session; penalty 10 **keeps stalls to 2.6 s** at a cost of 200 kbps
 - Compare QoE only **under the same reward** (at 4.3: 40, 177, 163). **Reward hacking** (Amodei et al., 2016): the agent optimizes the specified scalar rather than the operator's intent
-- Hands-On 19, Part 3 repeats this experiment: raise the penalty from 4.3 to 10, retrain, and compare the two policies
+- The hands-on repeats this experiment: raise the penalty from 4.3 to 10, retrain, and compare the two policies
 
 ::: {.notes}
 The figure is the hands-on's penalty experiment run in advance; the 4.3 and 10 bars are the
@@ -1258,7 +1248,7 @@ network is the training artifact rather than the deployed one. NetLLM represents
 direction; treat it as a research direction rather than a result.
 :::
 
-## Hands-On 19: Overview
+## The Hands-On: Overview
 
 ```{dot}
 //| fig-width: 12.4
@@ -1306,41 +1296,38 @@ problem that is not ABR.
 
 ```{dot}
 //| fig-width: 12.4
-//| fig-height: 5.25
+//| fig-height: 5.3
 digraph map {
-  rankdir=TB; nodesep=0.16; ranksep=0.55; bgcolor="transparent"; splines=polyline;
-  node [shape=box, style="filled,rounded", fontname="Helvetica", fontsize=24, color="#555555", penwidth=1.4, margin="0.12,0.06"];
+  rankdir=TB; nodesep=0.22; ranksep=0.8; ratio=fill; size="12.4,5.3!"; bgcolor="transparent"; splines=polyline;
+  node [shape=box, style="filled,rounded", fontname="Helvetica", fontsize=30, color="#555555", penwidth=1.4, margin="0.12,0.06"];
   edge [color="#555555", penwidth=1.5];
-  rl [label="Reinforcement learning: agent · environment · state · action · reward", fillcolor="#f8d7c4"];
-  bandit [label=<Multi-armed bandit: one state<BR/><FONT POINT-SIZE="19">Hands-On 19, Part 1</FONT>>, fillcolor="#cfe3f5"];
-  mdp [label="Markov decision process (MDP)\nstates · transitions · discount", fillcolor="#cfe3f5"];
-  explore [label="Exploration strategies\nε-greedy\nupper confidence bounds\nThompson sampling", fillcolor="#eeeeee"];
-  ctx [label="Contextual\nbandit", fillcolor="#f2d9a8"];
-  value [label="Value-based\nlearn Q", fillcolor="#f2d9a8"];
-  policy [label="Policy-based\nlearn π", fillcolor="#f2d9a8"];
-  cont [label="Continuous\ncontrol", fillcolor="#f2d9a8"];
-  train [label="Training and deployment\nsimulation\ndeployment gap\nreward design · safety", fillcolor="#eeeeee"];
-  tabq [label=<Tabular Q-learning<BR/><FONT POINT-SIZE="19">Hands-On 19, Part 3</FONT>>, fillcolor="#f9ecd2"];
-  dqn [label="Deep Q-networks\n(DQN), double DQN", fillcolor="#f9ecd2"];
+  rl [label="Reinforcement learning: act, observe, collect a reward", fillcolor="#f8d7c4"];
+  mdp [label="Markov decision process (MDP)\nstates · actions · transitions · rewards", fillcolor="#cfe3f5"];
+  bandit [label="Multi-armed bandit\nspecial case: one state, no transitions", fillcolor="#cfe3f5"];
+  value [label="Value-based methods\nlearn how good each action is", fillcolor="#f2d9a8"];
+  ac [label="Actor-critic methods\nlearn both: critic scores, actor chooses", fillcolor="#f2d9a8"];
+  policy [label="Policy-based methods\nlearn the action directly", fillcolor="#f2d9a8"];
+  tabq [label="Tabular Q-learning", fillcolor="#f9ecd2"];
+  dqn [label="Deep Q-networks (DQN)", fillcolor="#f9ecd2"];
+  a2c [label="A2C, A3C", fillcolor="#f9ecd2"];
+  ppo [label="Proximal policy\noptimization (PPO)", fillcolor="#f9ecd2"];
+  ddpg [label="DDPG\n(continuous actions)", fillcolor="#f9ecd2"];
   reinforce [label="REINFORCE", fillcolor="#f9ecd2"];
-  ac [label="Advantage\nactor-critic (A2C),\nasynchronous (A3C)", fillcolor="#f9ecd2"];
-  ppo [label="Proximal policy\noptimization\n(PPO)", fillcolor="#f9ecd2"];
-  ddpg [label="Deep deterministic\npolicy gradient\n(DDPG)", fillcolor="#f9ecd2"];
   configanator [label="Configanator", fillcolor="#e6e1f4"];
-  orca [label="Orca · CFR-RL\nNeuroCuts", fillcolor="#e6e1f4"];
+  orca [label="Orca · CFR-RL · NeuroCuts", fillcolor="#e6e1f4"];
   pensieve [label="Pensieve", fillcolor="#e6e1f4"];
   aurora [label="Aurora", fillcolor="#e6e1f4"];
-  auto [label="AuTO", fillcolor="#e6e1f4"];
-  drlte [label="DRL-TE", fillcolor="#e6e1f4"];
-  rl -> bandit; rl -> mdp;
-  bandit -> ctx; mdp -> value; mdp -> policy; mdp -> cont;
-  ctx -> configanator;
-  value -> tabq; policy -> reinforce; cont -> ddpg;
-  dqn -> orca; ac -> pensieve; ppo -> aurora; ddpg -> auto; ddpg -> drlte;
-  {rank=same; bandit -> mdp -> explore -> train [style=invis];}
-  {rank=same; ctx -> value -> policy -> cont [style=invis];}
-  {rank=same; tabq -> dqn; dqn -> reinforce [style=invis]; reinforce -> ac -> ppo; ppo -> ddpg [style=invis];}
-  {rank=same; configanator -> orca -> pensieve -> aurora -> auto -> drlte [style=invis];}
+  auto [label="AuTO · DRL-TE", fillcolor="#e6e1f4"];
+  explore [label="Exploration strategies\n(every method)\nε-greedy · upper confidence bounds\nThompson sampling", fillcolor="#eeeeee"];
+  train [label="Training and deployment\n(every method)\nsimulation · the gap to deployment\nreward design · safety", fillcolor="#eeeeee"];
+  rl -> mdp;
+  mdp -> bandit; mdp -> value; mdp -> ac; mdp -> policy;
+  bandit -> configanator; value -> tabq; ac -> a2c; policy -> reinforce;
+  dqn -> orca; a2c -> pensieve; ppo -> aurora; ddpg -> auto;
+  {rank=same; mdp -> explore [style=invis];}
+  {rank=same; bandit -> value -> ac -> policy -> train [style=invis];}
+  {rank=same; configanator -> tabq [style=invis]; tabq -> dqn; dqn -> a2c [style=invis]; a2c -> ppo -> ddpg; ddpg -> reinforce [style=invis];}
+  {rank=same; orca -> pensieve -> aurora -> auto [style=invis];}
 }
 ```
 
