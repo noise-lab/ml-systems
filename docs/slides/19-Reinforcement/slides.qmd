@@ -25,6 +25,67 @@ a bitrate choice that drains the buffer two chunks from now is the running examp
 See the reinforcement learning chapter of the book, introduction.
 :::
 
+## A Map of the Methods in This Lecture {.mid}
+
+```{dot}
+//| fig-width: 11.5
+//| fig-height: 4.7
+digraph map {
+  rankdir=TB; nodesep=0.18; ranksep=0.28; bgcolor="transparent";
+  node [shape=box, style="filled,rounded", fontname="Helvetica", fontsize=22, color="#555555", penwidth=1.4, margin="0.14,0.07"];
+  edge [color="#555555", penwidth=1.5, fontname="Helvetica", fontsize=17];
+  rl [label="Reinforcement learning\nagent · environment · state · action · reward", fillcolor="#f8d7c4"];
+  explore [label="Exploration strategies (Part 3)\nε-greedy · upper confidence\nbounds · Thompson sampling", fillcolor="#eeeeee"];
+  bandit [label="Multi-armed bandit (Part 3)\none state, no transitions\nHands-On 19, Part 1", fillcolor="#cfe3f5"];
+  mdp [label="Markov decision process (MDP)\n(Parts 2, 4, 5)\nstates · transitions · discount", fillcolor="#cfe3f5"];
+  train [label="Training regime (Part 6)\nsimulation and trace replay\ngap to deployment · reward\ndesign · safety", fillcolor="#eeeeee"];
+  ctx [label="Contextual bandit", fillcolor="#cfe3f5"];
+  value [label="Value-based (Part 4)\nlearn Q", fillcolor="#f2d9a8"];
+  policy [label="Policy-based (Part 5)\nlearn π", fillcolor="#f2d9a8"];
+  ddpg [label="Continuous control (Part 5)\ndeep deterministic policy\ngradient (DDPG)", fillcolor="#f2d9a8"];
+  tabq [label="Tabular Q-learning\nHands-On 19, Part 3", fillcolor="#f2d9a8"];
+  dqn [label="Deep Q-networks (DQN)\ndouble DQN", fillcolor="#f2d9a8"];
+  reinforce [label="REINFORCE", fillcolor="#f2d9a8"];
+  ac [label="Actor-critic: advantage (A2C),\nasynchronous advantage (A3C)", fillcolor="#f2d9a8"];
+  ppo [label="Proximal policy\noptimization (PPO)", fillcolor="#f2d9a8"];
+  configanator [label="Configanator", fillcolor="#e6e1f4"];
+  auto [label="AuTO", fillcolor="#e6e1f4"];
+  orca [label="Orca · CFR-RL · NeuroCuts", fillcolor="#e6e1f4"];
+  pensieve [label="Pensieve", fillcolor="#e6e1f4"];
+  aurora [label="Aurora", fillcolor="#e6e1f4"];
+  drlte [label="DRL-TE", fillcolor="#e6e1f4"];
+  puffer [label="Puffer", fillcolor="#e6e1f4"];
+  rl -> bandit; rl -> mdp;
+  explore -> bandit [style=dashed]; explore -> value [style=dashed];
+  train -> mdp [style=dashed, label="every method"]; train -> puffer;
+  bandit -> ctx; ctx -> configanator; bandit -> auto [label="short flows"];
+  mdp -> value; mdp -> ddpg; mdp -> policy;
+  value -> tabq -> dqn -> orca;
+  policy -> reinforce -> ac -> ppo -> aurora; ac -> pensieve;
+  ddpg -> drlte; ddpg -> auto [label="long flows"];
+  {rank=same; rl; train;}
+}
+```
+
+- Blue: problem settings; orange: method families; lavender: networking systems; gray: applies across branches
+- Rule of thumb: few discrete actions, value-based; continuous or many, policy-based or DDPG; no transitions, a bandit
+
+::: {.notes}
+An orientation slide; spend one minute and return to it at the end. Read it top to bottom:
+reinforcement learning splits into two problem settings, the bandit (one state, nothing to
+plan) and the Markov decision process (states that the agent's actions change). Under the
+MDP sit the three method families the lecture covers in order: value-based methods that
+learn Q and act greedily, policy-based methods that learn the policy itself, and the
+deterministic continuous-control variant. The two gray boxes cut across: exploration
+strategies matter for the bandit and for value-based methods, and the training regime
+(simulation, the gap to deployment, reward design, safety) applies to every method. Each
+lavender leaf is a networking system from the chapter, placed under the method it uses;
+AuTO appears twice because it uses a bandit for short flows and DDPG for long-flow rates.
+The two Hands-On 19 labels show where the notebook sits: the bandit in Part 1 and tabular
+Q-learning in Part 3. The rule of thumb at the bottom is the decision students should be
+able to make by the end: count the actions and ask whether the state changes.
+:::
+
 ## From Prediction to Decision
 
 ::: {.columns}
@@ -1233,6 +1294,60 @@ the slides; if a learner does not beat the baseline, the two knobs are the epsil
 alpha schedules and the episode count. The last question (other networking formulations)
 is a good pre-breakout prompt: ask each group to write state, action, reward for one
 problem that is not ABR.
+:::
+
+## The Map, Revisited {.mid}
+
+```{dot}
+//| fig-width: 11.5
+//| fig-height: 4.7
+digraph map {
+  rankdir=TB; nodesep=0.18; ranksep=0.28; bgcolor="transparent";
+  node [shape=box, style="filled,rounded", fontname="Helvetica", fontsize=22, color="#555555", penwidth=1.4, margin="0.14,0.07"];
+  edge [color="#555555", penwidth=1.5, fontname="Helvetica", fontsize=17];
+  rl [label="Reinforcement learning\nagent · environment · state · action · reward", fillcolor="#f8d7c4"];
+  explore [label="Exploration strategies (Part 3)\nε-greedy · upper confidence\nbounds · Thompson sampling", fillcolor="#eeeeee"];
+  bandit [label="Multi-armed bandit (Part 3)\none state, no transitions\nHands-On 19, Part 1", fillcolor="#cfe3f5"];
+  mdp [label="Markov decision process (MDP)\n(Parts 2, 4, 5)\nstates · transitions · discount", fillcolor="#cfe3f5"];
+  train [label="Training regime (Part 6)\nsimulation and trace replay\ngap to deployment · reward\ndesign · safety", fillcolor="#eeeeee"];
+  ctx [label="Contextual bandit", fillcolor="#cfe3f5"];
+  value [label="Value-based (Part 4)\nlearn Q", fillcolor="#f2d9a8"];
+  policy [label="Policy-based (Part 5)\nlearn π", fillcolor="#f2d9a8"];
+  ddpg [label="Continuous control (Part 5)\ndeep deterministic policy\ngradient (DDPG)", fillcolor="#f2d9a8"];
+  tabq [label="Tabular Q-learning\nHands-On 19, Part 3", fillcolor="#f2d9a8"];
+  dqn [label="Deep Q-networks (DQN)\ndouble DQN", fillcolor="#f2d9a8"];
+  reinforce [label="REINFORCE", fillcolor="#f2d9a8"];
+  ac [label="Actor-critic: advantage (A2C),\nasynchronous advantage (A3C)", fillcolor="#f2d9a8"];
+  ppo [label="Proximal policy\noptimization (PPO)", fillcolor="#f2d9a8"];
+  configanator [label="Configanator", fillcolor="#e6e1f4"];
+  auto [label="AuTO", fillcolor="#e6e1f4"];
+  orca [label="Orca · CFR-RL · NeuroCuts", fillcolor="#e6e1f4"];
+  pensieve [label="Pensieve", fillcolor="#e6e1f4"];
+  aurora [label="Aurora", fillcolor="#e6e1f4"];
+  drlte [label="DRL-TE", fillcolor="#e6e1f4"];
+  puffer [label="Puffer", fillcolor="#e6e1f4"];
+  rl -> bandit; rl -> mdp;
+  explore -> bandit [style=dashed]; explore -> value [style=dashed];
+  train -> mdp [style=dashed, label="every method"]; train -> puffer;
+  bandit -> ctx; ctx -> configanator; bandit -> auto [label="short flows"];
+  mdp -> value; mdp -> ddpg; mdp -> policy;
+  value -> tabq -> dqn -> orca;
+  policy -> reinforce -> ac -> ppo -> aurora; ac -> pensieve;
+  ddpg -> drlte; ddpg -> auto [label="long flows"];
+  {rank=same; rl; train;}
+}
+```
+
+Every system in this lecture sits on one leaf; the choice of leaf is the design decision.
+
+::: {.notes}
+The same diagram, unchanged, after the material. Ask the room to place each system from the
+lecture on its leaf and to say why that leaf: Configanator has a context but no state
+transitions; Pensieve has discrete bitrates and a long horizon; Aurora and DRL-TE set a
+continuous rate or weight; Puffer is about the training regime rather than the method. The
+point to end on is that choosing the leaf, which is choosing the state, action and reward
+and the method family they imply, is the design decision; the algorithms inside each leaf
+are well documented.
 :::
 
 ## Key Takeaways
