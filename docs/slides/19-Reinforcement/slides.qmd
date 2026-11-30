@@ -615,14 +615,15 @@ hands-on does; policy-gradient methods follow for the cases a table cannot handl
 
 ::: {.columns}
 ::: {.column width="52%"}
-Because $T$ and $R$ are unknown, Q-learning keeps a **table** of $Q(s, a)$, initialized to zero, and after each observed step (action $a$ in $s$, reward $r$, next state $s'$) moves one entry toward a single-sample target:
+$T$ and $R$ are unknown, so Q-learning learns $Q(s,a)$ from experience: a **table**, one estimate per state and action, starting at zero, improved one entry per step.
 
-$$Q(s,a) \leftarrow (1-\alpha)\,Q(s,a) + \alpha\Big[r + \gamma \max_{a'} Q(s',a')\Big]$$
+**Choosing the action** in state $s$: ε-greedy on row $s$: with probability $1-\varepsilon$ the largest entry in the row, otherwise a random action. Then observe $r$ and $s'$, and:
 
-- Equivalently $Q(s,a) \leftarrow Q(s,a) + \alpha\,\delta$ with **temporal-difference (TD) error** $\delta = r + \gamma \max_{a'} Q(s',a') - Q(s,a)$: the form used in the notebook
-- $\alpha$: **learning rate**; the **target** $r + \gamma \max_{a'} Q(s', a')$ is one sample of the Bellman right-hand side
-- **Model-free** (it never estimates $T$ or $R$) and **off-policy** (the max in the target means ε-greedy exploration does not bias the estimate)
-- Converges to $Q^*$ if every state-action pair is visited infinitely often and $\alpha$ decays (Watkins and Dayan, 1992)
+1. Form the **target**, a one-step estimate of what $Q(s,a)$ should be: the reward just received plus the discounted best entry in row $s'$ (the value the agent could get from $s'$; not the next action):
+   $$\text{target} = r + \gamma \max_{a'} Q(s',a')$$
+2. Move the entry toward the target by the **learning rate** $\alpha$, the fraction of the way to move ($\alpha = 0.1$: one tenth); the difference is the **temporal-difference (TD) error**:
+   $$Q(s,a) \leftarrow Q(s,a) + \alpha\,\big(\text{target} - Q(s,a)\big)$$
+
 :::
 ::: {.column width="48%"}
 ```{dot}
@@ -632,14 +633,14 @@ digraph qupdate {
   rankdir=TB; nodesep=0.3; ranksep=0.35; bgcolor="transparent";
   node [shape=box, style="filled,rounded", fontname="Helvetica", fontsize=17, color="#555555", penwidth=1.4, margin="0.14,0.08"];
   edge [color="#555555", penwidth=1.5, fontname="Helvetica", fontsize=13];
-  step [label="One observed step\nstate s = buffer low, action a = high bitrate\nreward r = +1.2, next state s′ = buffer high", fillcolor="#cfe3f5"];
+  step [label="One observed step. In s = buffer low the larger entry is the low bitrate (2.0),\nbut this step explored: a = high bitrate. Reward r = +1.2, next state s′ = buffer high", fillcolor="#cfe3f5"];
   before [shape=plaintext, style="", label=<
     <table border="0" cellborder="1" cellspacing="0" cellpadding="7">
       <tr><td bgcolor="#dddddd"><b>Q before</b></td><td bgcolor="#dddddd"><b>low bitrate</b></td><td bgcolor="#dddddd"><b>high bitrate</b></td></tr>
       <tr><td bgcolor="#eeeeee" align="left"><b>buffer low</b></td><td>2.0</td><td bgcolor="#f2d9a8"><b>1.0</b></td></tr>
       <tr><td bgcolor="#eeeeee" align="left"><b>buffer high</b></td><td>3.0</td><td bgcolor="#d9efd3"><b>4.5</b></td></tr>
     </table>>];
-  calc [label="target = r + γ · (best value in row s′) = 1.2 + 0.9 × 4.5 = 5.25\nnew Q(s, a) = (1 − α) · 1.0 + α · 5.25 = 1.43     (α = 0.1, γ = 0.9)", fillcolor="#f2d9a8"];
+  calc [label="1. target = r + γ × (best entry in row s′) = 1.2 + 0.9 × 4.5 = 5.25\n2. move the entry one tenth of the way (α = 0.1):\n    Q(s, a) = 1.0 + 0.1 × (5.25 − 1.0) = 1.43", fillcolor="#f2d9a8"];
   after [shape=plaintext, style="", label=<
     <table border="0" cellborder="1" cellspacing="0" cellpadding="7">
       <tr><td bgcolor="#dddddd"><b>Q after</b></td><td bgcolor="#dddddd"><b>low bitrate</b></td><td bgcolor="#dddddd"><b>high bitrate</b></td></tr>
@@ -651,14 +652,14 @@ digraph qupdate {
 ```
 
 ::: {.caption}
-The two-state player from the previous slide. Rows are states, columns are actions, each cell is the current estimate of the total future reward from taking that action in that state. One step updates one cell (orange): the cell for the state the agent was in and the action it took. The target uses the best cell in the next state's row (green).
+The two-state player from the previous slide, with γ = 0.9. Rows are states, columns are actions, each cell is the current estimate of the total future reward from taking that action in that state. One step updates one cell (orange): the state the agent was in and the action it took. The target uses the best cell in the next state's row (green).
 :::
 :::
 :::
 
 ::: {.notes}
-Work the numbers in the diagram aloud: rows are the two states, columns the two actions, each cell the agent's current estimate of the total discounted reward it will collect if it takes that action in that state and behaves well afterwards. The agent was in buffer low, chose the high bitrate, got 1.2 with no stall, and landed in buffer high. The best cell in the buffer-high row is 4.5, so the target is 1.2 plus 0.9 times 4.5, or 5.25. The old cell was 1.0; with alpha 0.1 it moves a tenth of the way toward 5.25, to 1.43. Nothing else in the table changes. The two forms of the update are the same algebra; the notebook writes the
-second, with the bracket called the temporal-difference error. Two things to stress. First,
+Work the numbers in the diagram aloud, and separate the two places a max appears. First, how the action was chosen: in buffer low the table says 2.0 for the low bitrate and 1.0 for the high, so a greedy agent would take the low bitrate; this step is an exploratory one (the epsilon in epsilon-greedy), so it took the high bitrate. It got 1.2 with no stall and landed in buffer high. Second, the max in the target: it is over the buffer-high row and it is not the next action; it is the best value the agent could get from buffer high, used to score the action just taken. The best cell in the buffer-high row is 4.5, so the target is 1.2 plus 0.9 times 4.5, or 5.25. The old cell was 1.0; with alpha 0.1 it moves a tenth of the way toward 5.25, to 1.43. Nothing else in the table changes. The two forms of the update are the same algebra; the notebook writes the
+second, with the bracket called the temporal-difference error. Off-policy: the target scores the best continuation from the next state, so the random exploratory actions do not bias the estimate; that is why epsilon-greedy and Q-learning go together. Convergence: Watkins and Dayan (1992) prove Q-learning converges to the optimal Q if every state-action pair is visited infinitely often and the learning rate decays. Two things to stress. First,
 "model-free": the agent never learns T or R, only Q. Second, the off-policy property: the
 max in the target means exploration (the random actions) does not corrupt the estimate,
 which is why epsilon-greedy and Q-learning go together. Chapter: "Tabular Q-Learning".
