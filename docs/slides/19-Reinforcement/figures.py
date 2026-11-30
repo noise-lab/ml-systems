@@ -53,7 +53,7 @@ matplotlib.rcParams.update({
 })
 
 OUT = Path(__file__).parent / "images"
-GREY = "#555555"
+GRAY = "#555555"
 BLUE = "#2b6cb0"
 ORANGE = "#c05621"
 GREEN = "#2f855a"
@@ -136,7 +136,7 @@ def bandit_figures():
         reg = curves[eps][0]
         ax.plot(reg, color=color, lw=2.2, label=label)
         ax.annotate(f"{reg[-1]:,.0f} ms", (STEPS - 1, reg[-1]), xytext=(6, 0),
-                    textcoords="offset points", va="center", fontsize=11, color=GREY)
+                    textcoords="offset points", va="center", fontsize=11, color=GRAY)
     ax.set_xlabel("request number")
     ax.set_ylabel("cumulative regret (ms of extra latency)")
     ax.set_xlim(0, STEPS * 1.14)
@@ -172,17 +172,17 @@ def ucb_thompson_figure(t=60):
     bonus = c * np.sqrt(np.log(t) / n)
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.4, 4.0))
     x = np.arange(4)
-    ax1.bar(x, est, color=[LIGHT] * 4, width=0.55, edgecolor=GREY)
+    ax1.bar(x, est, color=[LIGHT] * 4, width=0.55, edgecolor=GRAY)
     ax1.errorbar(x, est, yerr=[np.zeros(4), bonus], fmt="none", ecolor=PURPLE, elinewidth=2.4, capsize=8)
     for i in range(4):
-        ax1.text(x[i], est[i] + bonus[i] + 3, f"n = {n[i]}", ha="center", fontsize=11, color=GREY)
+        ax1.text(x[i], est[i] + bonus[i] + 3, f"n = {n[i]}", ha="center", fontsize=11, color=GRAY)
     pick = int(np.argmax(est + bonus))
     ax1.scatter([pick], [est[pick] + bonus[pick] + 12], marker="v", s=120, color=PURPLE, zorder=3)
     ax1.text(pick + 0.42, est[pick] + bonus[pick] + 12, "UCB picks this", ha="left", va="center", fontsize=11, color=PURPLE)
     ax1.set_xticks(x, SERVER_NAMES)
     ax1.set_ylabel("estimated reward (−latency, ms)")
     ax1.set_ylim(-150, 0)
-    ax1.set_title("UCB: estimate + bonus for uncertainty", fontsize=13, color=GREY)
+    ax1.set_title("UCB: estimate + bonus for uncertainty", fontsize=13, color=GRAY)
     ax1.grid(True, axis="y", color="#eeeeee")
 
     grid = np.linspace(-160, -20, 400)
@@ -195,7 +195,7 @@ def ucb_thompson_figure(t=60):
     ax2.set_xlabel("reward (−latency, ms)")
     ax2.set_ylabel("posterior density")
     ax2.set_yticks([])
-    ax2.set_title("Thompson: sample one value per server, play the max", fontsize=13, color=GREY)
+    ax2.set_title("Thompson: sample one value per server, play the max", fontsize=13, color=GRAY)
     ax2.legend(frameon=False, fontsize=11, loc="upper left")
     fig.tight_layout()
     fig.savefig(OUT / "ucb-thompson.svg")
@@ -245,7 +245,7 @@ class ABREnv:
         self.smooth_penalty = float(smooth_penalty)
         self.noise = float(noise)
         self.rng = np.random.default_rng(seed)
-        if buffer_edges is not None:                      # discretisation experiment only
+        if buffer_edges is not None:                      # discretization experiment only
             self.BUFFER_EDGES = np.asarray(buffer_edges, dtype=float)
         self.n_actions = len(BITRATES_KBPS)
         self.n_buffer_buckets = len(self.BUFFER_EDGES) + 1
@@ -397,7 +397,7 @@ def abr_figures():
     ax.plot(np.arange(1, EPISODES + 1), pd.Series(learning_curve).rolling(50).mean(), color=LIGHT, lw=1.4,
             label="training episodes (while exploring), 50-episode mean")
     ax.plot(curve[:, 0], curve[:, 1], color=PURPLE, lw=2.2, label="greedy policy on 20 held-out sessions")
-    for (name, val), color in zip(base.items(), [GREY, BLUE, GREEN]):
+    for (name, val), color in zip(base.items(), [GRAY, BLUE, GREEN]):
         ax.axhline(val["total QoE"], color=color, lw=1.6, ls="--")
         ax.text(EPISODES * 1.01, val["total QoE"], name, va="center", fontsize=11, color=color)
     ax.set_xlabel("training episodes (one episode = one 200-chunk session)")
@@ -426,23 +426,23 @@ def abr_figures():
     for b in range(5):
         for t in range(5):
             if np.isnan(grid[b, t]):
-                ax.text(t, b, "–", ha="center", va="center", fontsize=12, color=GREY)
+                ax.text(t, b, "–", ha="center", va="center", fontsize=12, color=GRAY)
             else:
                 a = int(grid[b, t])
                 ax.text(t, b, f"{BITRATES_KBPS[a]}", ha="center", va="center", fontsize=12,
-                        color="white" if a >= 2 else GREY, fontweight="bold")
+                        color="white" if a >= 2 else GRAY, fontweight="bold")
     ax.set_xticks(range(5), tp_labels)
     ax.set_yticks(range(5), buffer_labels)
     ax.set_xlabel("throughput measured on the last download (kbps)")
     ax.set_ylabel("buffer level")
-    ax.set_title("Greedy bitrate (kbps) after a 750 kbps chunk; – = never visited", fontsize=11, color=GREY)
+    ax.set_title("Greedy bitrate (kbps) after a 750 kbps chunk; – = never visited", fontsize=11, color=GRAY)
     for s in ax.spines.values():
         s.set_visible(False)
     fig.tight_layout()
     fig.savefig(OUT / "abr-policy-grid.svg")
     plt.close(fig)
 
-    # discretisation: 2, 5 and 15 buffer buckets, everything else identical
+    # discretization: 2, 5 and 15 buffer buckets, everything else identical
     fig, ax = plt.subplots(figsize=(6.4, 4.2))
     settings = [([10.0], GREEN, "2 buffer buckets"),
                 (None, PURPLE, "5 buffer buckets (the notebook)"),
@@ -453,8 +453,8 @@ def abr_figures():
         vis = (Qd != 0).any(axis=1).sum()
         ax.plot(c[:, 0], c[:, 1], color=color, lw=2.0, label=f"{label}, {e.n_states} states")
         print(f"{label}: {e.n_states} states, {vis} visited, final held-out QoE {c[-1, 1]:.1f}")
-    ax.axhline(base["buffer-based"]["total QoE"], color=GREY, lw=1.4, ls="--")
-    ax.text(10, base["buffer-based"]["total QoE"] + 3, "buffer-based baseline", fontsize=10, color=GREY)
+    ax.axhline(base["buffer-based"]["total QoE"], color=GRAY, lw=1.4, ls="--")
+    ax.text(10, base["buffer-based"]["total QoE"] + 3, "buffer-based baseline", fontsize=10, color=GRAY)
     ax.set_xlabel("training episodes")
     ax.set_ylabel("held-out QoE per session (greedy policy)")
     ax.set_ylim(0, 200)
@@ -464,14 +464,14 @@ def abr_figures():
     fig.savefig(OUT / "abr-discretization.svg")
     plt.close(fig)
 
-    # reward design: change the rebuffer penalty, retrain, compare behaviour on the
+    # reward design: change the rebuffer penalty, retrain, compare behavior on the
     # held-out sessions (the 4.3 and 10 runs are the notebook's own experiment)
     settings = [(1.0, BLUE), (4.3, PURPLE), (10.0, ORANGE)]
     stats = []
     for pen, _ in settings:
         e = ABREnv(TRAIN_TRACE, rebuf_penalty=pen, noise=0.1, seed=SEED)
         Qp, _, _ = train_q_learning(e, episodes=EPISODES, gamma=GAMMA, seed=3)
-        res = evaluate(policy_from_q(Qp))        # scored at 4.3 for all three; behaviour is what we plot
+        res = evaluate(policy_from_q(Qp))        # scored at 4.3 for all three; behavior is what we plot
         stats.append((res["mean bitrate (kbps)"], res["rebuffer (s)"], res["switches"], res["total QoE"]))
         print(f"rebuffer penalty {pen}: mean bitrate {stats[-1][0]:.0f} kbps, rebuffer {stats[-1][1]:.2f} s, "
               f"switches {stats[-1][2]:.1f}, QoE scored at 4.3 = {stats[-1][3]:.1f}")
@@ -483,10 +483,10 @@ def abr_figures():
         ax.bar(x, stats[:, k], color=[c for _, c in settings], width=0.6)
         for i in range(3):
             ax.text(x[i], stats[i, k] + stats[:, k].max() * 0.02,
-                    f"{stats[i, k]:.0f}" if k != 1 else f"{stats[i, k]:.1f}", ha="center", fontsize=14, color=GREY)
+                    f"{stats[i, k]:.0f}" if k != 1 else f"{stats[i, k]:.1f}", ha="center", fontsize=14, color=GRAY)
         ax.set_xticks(x, [f"rebuffer\npenalty {p:g}" for p, _ in settings])
         ax.tick_params(labelsize=14)
-        ax.set_title(title, fontsize=16, color=GREY)
+        ax.set_title(title, fontsize=16, color=GRAY)
         ax.set_ylim(0, stats[:, k].max() * 1.22)
         ax.grid(True, axis="y", color="#eeeeee")
     fig.tight_layout()
