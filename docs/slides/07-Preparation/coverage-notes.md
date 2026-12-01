@@ -7,9 +7,10 @@ Instructor-facing companion to `slides.qmd`. Not shown to students.
 - **2026 (initial build):** Added a `.vignette` box on the Kapoor & Narayanan
   reproducibility-crisis paper (*Leakage and the Reproducibility Crisis in
   ML-based Science*, Patterns vol. 4 no. 9, September 2023; running leakage table
-  updated May 2024 at reproducible.cs.princeton.edu). The paper catalogued 41 papers
-  across 30 fields where data-leakage errors were found, collectively affecting 329+
-  papers. Their follow-up book *AI Snake Oil* (Princeton University Press, September
+  updated May 2024 at reproducible.cs.princeton.edu). The published paper surveys 22 papers
+  across 17 fields where data-leakage errors were found, collectively affecting 294
+  papers (the 2022 arXiv preprint says 329; the running table, as of May 2024, lists 41
+  papers from 30 fields affecting 648 papers). Their follow-up book *AI Snake Oil* (Princeton University Press, September
   2024) was named one of Nature's 10 best books of 2024. This hook is verifiable via
   arxiv.org/abs/2207.07048 and the Princeton project website.
 - **2026 (initial build):** The Finnish pronoun / Google Translate bias example
@@ -49,7 +50,8 @@ Refresh the dated content below per `../TEMPLATE.md → "Annual current-events r
 
 - **Kapoor & Narayanan vignette (2023/2024):** The running leakage table at
   `reproducible.cs.princeton.edu` is updated periodically — check for the latest
-  figure (currently 41 papers / 329+ affected papers as of May 2024). If the count
+  figure (41 papers / 30 fields / 648 affected papers as of May 2024; the slide quotes the
+  published paper's 22 papers / 17 fields / 294 affected papers). If the count
   has grown substantially, update the vignette. Also check whether a journal
   replication or retraction study in network security / intrusion detection has
   since appeared — that would be a stronger domain-specific hook.

@@ -346,7 +346,7 @@ contribution of the paper and needs the causal structure on the following slides
 
 ::: {.columns}
 ::: {.column width="55%"}
-**WISE** (Tariq, Mukarram et al., SIGCOMM 2008) predicts response-time distributions
+**WISE** (Tariq et al., SIGCOMM 2008) predicts response-time distributions
 for hypothetical CDN deployments using:
 
 1. **A learned response-time function** rt = f(X) from operational traces
@@ -426,8 +426,8 @@ capacity decisions.
 s18-i09.png is a CDF plot showing three curves: ground truth July 16 (baseline),
 ground truth July 17 (after drain), and WISE predicted for July 17. The predicted
 curve almost perfectly overlaps the real July 17 curve — a 9% KS statistic is strong.
-Reinforce the book's point: a regression-based approach (WISE used polynomial
-regression on a learned feature set) sufficed here; you did not need deep learning.
+Reinforce the book's point: a regression-based approach (WISE used kernel
+regression with a radial basis kernel) sufficed here; you did not need deep learning.
 :::
 
 # Longer-Timescale: Network Provisioning {.center}

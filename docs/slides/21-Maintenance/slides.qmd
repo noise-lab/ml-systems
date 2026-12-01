@@ -10,7 +10,7 @@ date: last-modified
 > A model is not finished when it ships. It is finished when it is retired. Everything in between is **maintenance**.
 
 ::: {.notes}
-This is the course closer. Every previous lecture ended at "evaluate on the held-out set." Today is about what happens after: the world moves, the model does not, and someone has to notice, explain, and fix it, without blowing the operator's compute budget. Three papers from this group anchor the lecture: LEAF (drift in a cellular network), CATO (the systems cost of serving a model on live traffic), and AC-DC (adapting a classifier pool to changing load and memory), with a short detour into ServeFlow for serving-time design.
+This is the course closer. Every previous lecture ended at "evaluate on the held-out set." Today is about what happens after: the world moves, the model does not, and someone has to notice, explain, and fix it, without blowing the operator's compute budget. Three papers from this group anchor the lecture: LEAF (drift in a cellular network), CATO (the systems cost of serving a model on live traffic), and AC-DC (adapting a classifier pool to changing load and memory), with a short detour into FlowWise for serving-time design.
 :::
 
 ## Roadmap {.smaller}
@@ -22,7 +22,7 @@ This is the course closer. Every previous lecture ended at "evaluate on the held
 3. **The systems cost of staying accurate**, CATO (Wan et al.): representation as a cost knob; a profiler plus an optimizer; Pareto fronts of accuracy vs. latency
 :::
 ::: {.column width="50%"}
-4. **Adapting at serving time**: AC-DC (Jiang et al.), a pool of classifiers and a scheduler that follows load and memory; ServeFlow, cheap model first
+4. **Adapting at serving time**: AC-DC (Jiang et al.; published as JITI), a pool of classifiers and a scheduler that follows load and memory; FlowWise, cheap model first
 5. **A maintenance playbook**: what to monitor, when to retrain, how to pick an operating point under a budget
 6. Summary; the math is in the appendix
 :::
@@ -561,7 +561,7 @@ This is the deck's dated real-world hook; it is drawn from the paper rather than
 
 # The Systems Cost of Staying Accurate {.center}
 
-**CATO: End-to-End Optimization of ML-Based Traffic Analysis Pipelines**. Wan, Liu, Bronzino, Feamster, Durumeric. arXiv 2402.06099. Code: github.com/stanford-esrg/cato.
+**CATO: End-to-End Optimization of ML-Based Traffic Analysis Pipelines**. Wan, Liu, Bronzino, Feamster, Durumeric. NSDI 2025 (arXiv 2402.06099). Code: github.com/stanford-esrg/cato.
 
 ## Accuracy Is Not the Only Objective
 
@@ -642,7 +642,7 @@ CATO Figure 3. Why a Pareto front rather than "maximize accuracy subject to a la
 - On app-class: zero-loss throughput up **1.6–3.7x** vs. end-of-connection, after exploring only 50 of 2⁶⁷ × 50 configurations
 
 ::: {.notes}
-Table 2 plus the headline numbers from Section 5.2. Application classification is live campus traffic labeled by TLS SNI (Netflix, Twitch, Zoom, Teams, Facebook, Twitter, other); IoT is the UNSW Sivanathan dataset with 28 device types; startup delay is the YouTube dataset from Bronzino et al. Why is latency dominated by packet depth? Because end-to-end latency includes the time waiting for packets to arrive, and inter-arrival times dwarf compute. This is the same insight ServeFlow builds on.
+Table 2 plus the headline numbers from Section 5.2. Application classification is live campus traffic labeled by TLS SNI (Netflix, Twitch, Zoom, Teams, Facebook, Twitter, other); IoT is the UNSW Sivanathan dataset with 28 device types; startup delay is the YouTube dataset from Bronzino et al. Why is latency dominated by packet depth? Because end-to-end latency includes the time waiting for packets to arrive, and inter-arrival times dwarf compute. This is the same insight FlowWise builds on.
 :::
 
 ## Pareto Fronts in Practice: Latency {.smaller}
@@ -787,11 +787,11 @@ CATO Figure 10 and appendix Table 5. Skip live unless someone asks about hyperpa
 CATO Figure 6. Be fair to Traffic Refinery: it is the paper that established cost-aware feature engineering for network ML, and its cheap packet-counter class at 10 packets happens to be an excellent point. The difference is systematic coverage of the space. Traffic Refinery also profiles state and storage cost, which CATO does not; execution time is the shared metric here.
 :::
 
-# Adapting at Serving Time: AC-DC and ServeFlow {.center}
+# Adapting at Serving Time: AC-DC and FlowWise {.center}
 
-**AC-DC: Adaptive Ensemble Classification for Network Traffic Identification**. Jiang, Liu, Naama, Bronzino, Schmitt, Feamster. arXiv 2302.11718.
+**AC-DC: Adaptive Ensemble Classification for Network Traffic Identification**. Jiang, Liu, Naama, Bronzino, Schmitt, Feamster. arXiv 2302.11718. Published in revised form as **JITI: Dynamic Model Serving for Just-in-Time Traffic Inference**, Proc. ACM on Networking 3 (CoNEXT4), 2025.
 
-**ServeFlow: A Fast-Slow Model Architecture for Network Traffic Analysis**. Liu, Shaowang, Wan, Chae, Marques, Krishnan, Feamster. arXiv 2402.03694.
+**FlowWise: Stateful Fast-Slow Model Serving for Streaming Traffic Intelligence** (earlier versions were titled ServeFlow). Liu, Shaowang, Wan, Chae, Marques, Krishnan, Feamster. SoCC 2026 (arXiv 2402.03694).
 
 ## AC-DC: The Environment Drifts Too {.smaller}
 
@@ -947,7 +947,7 @@ AC-DC Figures 6 and 7. These are the "is the controller doing what we said" plot
 | | LGBM | 0.723 | 0.769 | 0.773 |
 | | CNN | 0.710 | 0.752 | 0.764 |
 
-: More packets raise weighted F1 (ServeFlow, Table 1)
+: More packets raise weighted F1 (FlowWise, Table 1)
 :::
 ::: {.column width="50%"}
 | Application | Model | 1 Pkt | 5 Pkts | 10 Pkts |
@@ -963,7 +963,7 @@ AC-DC Figures 6 and 7. These are the "is the controller doing what we said" plot
 | | LGBM | 0.162 | 0.218 | 0.298 |
 | | CNN | 0.385 | 3.290 | 6.543 |
 
-: Median feature-compute and inference time, ms (ServeFlow, Table 2)
+: Median feature-compute and inference time, ms (FlowWise, Table 2)
 :::
 :::
 
@@ -971,17 +971,17 @@ AC-DC Figures 6 and 7. These are the "is the controller doing what we said" plot
 - Inference time across models differs by **1.8x to 141.3x** for the same task
 
 ::: {.notes}
-ServeFlow Tables 1 and 2. The same insight as CATO (waiting dominates), now turned into a serving architecture rather than a feature search. Features here are nPrint bit representations of raw headers (recall the nPrint lecture). A single-packet LightGBM already gets F1 0.921 on service recognition, so for most flows the extra nine packets buy 0.05 of F1 at a huge latency cost. The opportunity: spend the wait only on the flows that need it.
+FlowWise Tables 1 and 2. The same insight as CATO (waiting dominates), now turned into a serving architecture rather than a feature search. Features here are nPrint bit representations of raw headers (recall the nPrint lecture). A single-packet LightGBM already gets F1 0.921 on service recognition, so for most flows the extra nine packets buy 0.05 of F1 at a huge latency cost. The opportunity: spend the wait only on the flows that need it.
 :::
 
-## ServeFlow: Cheap Model First, Expensive Model Only When Needed {.smaller}
+## FlowWise: Cheap Model First, Expensive Model Only When Needed {.smaller}
 
 ::: {.columns}
 ::: {.column width="58%"}
-![First packet to the fastest model; uncertain flows escalate to a fast model, then to the slow model on 2–N packets; arrow width is the share of flows (ServeFlow, Fig. 4)](images/sf-arch.png){height="260px"}
+![First packet to the fastest model; uncertain flows escalate to a fast model, then to the slow model on 2–N packets; arrow width is the share of flows (FlowWise, Fig. 4)](images/sf-arch.png){height="260px"}
 :::
 ::: {.column width="42%"}
-![F1 vs. normalized latency as more flows escalate; the star is the chosen operating point (ServeFlow, Fig. 2)](images/sf-teaser.png){height="240px"}
+![F1 vs. normalized latency as more flows escalate; the star is the chosen operating point; the curve labeled ServeFlow is FlowWise under its earlier name (FlowWise, Fig. 1)](images/sf-teaser.png){height="240px"}
 :::
 :::
 
@@ -989,7 +989,7 @@ ServeFlow Tables 1 and 2. The same insight as CATO (waiting dominates), now turn
 - Reported: **76.3%** of flows answered in under 16 ms, **40.5x** lower median end-to-end latency at similar accuracy, over **48.5k new flows/s** on a 16-core server
 
 ::: {.notes}
-ServeFlow Figures 4 and 2, plus the abstract's headline numbers. The assignment rule is uncertainty in the fast model's prediction; an oracle that knew which predictions were wrong is the upper bound. Queues decouple the stages so partial-flow state is handled explicitly, which general-purpose serving systems like TF Serving or Clipper do not do. Connect the four papers: LEAF gives a curve of accuracy versus retrains; CATO a curve of accuracy versus serving cost per feature representation; AC-DC a scheduler that holds an accuracy floor as load and memory change; ServeFlow a curve of accuracy versus latency per flow. Maintenance is choosing and re-choosing points on those curves as the network changes.
+FlowWise Figures 4 and 1, plus the abstract's headline numbers. The assignment rule is uncertainty in the fast model's prediction; an oracle that knew which predictions were wrong is the upper bound. Queues decouple the stages so partial-flow state is handled explicitly, which general-purpose serving systems like TF Serving or Clipper do not do. Connect the four papers: LEAF gives a curve of accuracy versus retrains; CATO a curve of accuracy versus serving cost per feature representation; AC-DC a scheduler that holds an accuracy floor as load and memory change; FlowWise a curve of accuracy versus latency per flow. Maintenance is choosing and re-choosing points on those curves as the network changes.
 :::
 
 # Putting It Together {.center}
@@ -1013,7 +1013,7 @@ ServeFlow Figures 4 and 2, plus the abstract's headline numbers. The assignment 
 ::: {.column width="50%"}
 **How to choose an operating point**
 
-- Keep the **Pareto front**, not one model: accuracy vs. retrains (LEAF), accuracy vs. cost (CATO), accuracy vs. latency (ServeFlow)
+- Keep the **Pareto front**, not one model: accuracy vs. retrains (LEAF), accuracy vs. cost (CATO), accuracy vs. latency (FlowWise)
 - Keep a **pool** and a switching rule for load and memory (AC-DC); measure every member in advance
 - Re-measure cost after retraining: a new feature set changes the pipeline
 - Bound the search: cap packet depth; cap retrains per month
@@ -1040,7 +1040,7 @@ Make this concrete with the course project: for whatever model the students buil
 
 - **Accuracy has a serving cost.** CATO searches features and packet depth jointly with multi-objective BO and a real profiler: up to 3600x lower latency and 3.7x higher throughput at equal or better accuracy
 - **The environment drifts too.** AC-DC keeps a pool of classifiers with different feature costs and a scheduler that switches classifier and batch size as traffic rate and memory change: F1 117% above flow statistics, throughput up to 177x above packet-capture models, 118.8x less memory
-- **ServeFlow**: cheap model first, expensive model only for uncertain flows; 76.3% of flows answered in under 16 ms
+- **FlowWise**: cheap model first, expensive model only for uncertain flows; 76.3% of flows answered in under 16 ms
 - **Maintenance is choosing points on curves**, and re-choosing them as the network changes
 
 ::: {.notes}

@@ -38,7 +38,7 @@ point (video dominance and operator pressure) remains.
 ![Page load time flattens above ~8–16 Mbps (circa 2013)](images/s06-i02.png)
 :::
 ::: {.column width="45%"}
-**Key insight (Krishnan & Sitaraman 2013):**
+**Key insight (Sundaresan et al. 2013):**
 
 - Performance–bandwidth relationship saturates quickly
 - Bottlenecks shift from **access bandwidth** to

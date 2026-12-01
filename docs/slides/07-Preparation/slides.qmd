@@ -597,9 +597,9 @@ across every field that uses it.
 ::: {.column width="45%"}
 **What they found**
 
-- **41 papers across 30 fields** with leakage errors, affecting **329+** papers that
-  built on them
-- Fields include clinical prediction, NLP, computer vision, and **network security**
+- **22 papers across 17 fields** that had found leakage errors, collectively affecting
+  **294** papers
+- Fields include medicine, neuroimaging, software engineering, and **computer security**
 - In nearly every case the corrected result was much worse than the published one
 - Their conclusion: leakage is not a rare bug but a pervasive, systematic way ML results
   come out better than they are
@@ -627,7 +627,7 @@ popular version in *AI Snake Oil*, Princeton University Press, 2024.
 ::: {.notes}
 Setup is the first line: "you may think this is a beginner's mistake." The point of
 the slide is that the two leakage slides before it describe errors that got through
-peer review in 30 fields, so students should expect to make them and should build
+peer review in 17 fields, so students should expect to make them and should build
 the checks in.
 
 Left column is the finding; right column is the reason it belongs here: their

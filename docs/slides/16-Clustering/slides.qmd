@@ -332,7 +332,7 @@ Generated from a real DBSCAN fit (src/16_figures.py). Walk it from a seed: take 
 ::: {.column width="50%"}
 **Disadvantages**
 
-- **Non-deterministic** — results depend on the order points are visited
+- **Order-dependent border points** — a border point reachable from two clusters joins whichever is found first; core points and noise do not depend on visit order
 - **Varying density** — a single ε cannot capture both dense and sparse clusters well; addressed by **HDBSCAN**
 - **High dimensions** — curse of dimensionality makes Euclidean distance unreliable
 - **Parameter sensitivity** — ε and minPts require experimentation

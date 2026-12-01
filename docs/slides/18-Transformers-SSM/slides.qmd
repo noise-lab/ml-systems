@@ -607,7 +607,7 @@ digraph evalfw {
   node [shape=box, style="filled,rounded", fontname="Helvetica", fontsize=17, color="#555555", penwidth=1.4, margin="0.16,0.08"];
   edge [color="#555555", penwidth=1.5, fontname="Helvetica", fontsize=15];
   gen [label="synthetic PCAP", fillcolor="#cfe3f5"]; real [label="real PCAP\n(held out)", fillcolor="#cfe3f5"];
-  s [label="1. Statistical similarity\nJSD of packet-size distributions", fillcolor="#f2d9a8"];
+  s [label="1. Statistical similarity\nJSD, TVD, HD over traffic\nattributes and header bits", fillcolor="#f2d9a8"];
   m [label="2. Downstream ML utility\ntrain classifier on synthetic,\ntest on real", fillcolor="#f2d9a8"];
   sem [label="3. Semantic similarity (new)\nprotocol rules obeyed?\napp-level behaviour reproduced?", fillcolor="#f8d7c4"];
   o1 [label="distribution match", fillcolor="#d9efd3"]; o2 [label="accuracy on real data", fillcolor="#d9efd3"]; o3 [label="valid TCP, realistic sessions", fillcolor="#d9efd3"];
@@ -615,9 +615,9 @@ digraph evalfw {
 }
 ```
 
-Prior work stopped at **statistical similarity**. A model can match every marginal byte
-distribution and still emit TCP that no stack would accept, so NetSSM adds **ML utility**
-and **semantic similarity**: the hardest dimension to fake and the most practically meaningful.
+Prior work stopped at **statistical similarity** and **ML utility**. A model can match every marginal byte
+distribution and still emit TCP that no stack would accept, so NetSSM adds
+**semantic similarity**: the hardest dimension to fake and the most practically meaningful.
 
 ::: {.notes}
 Ask students: why isn't statistical similarity enough? (A model could perfectly reproduce
@@ -631,7 +631,7 @@ the most practically meaningful.
 
 ![](figures/results-jsd-accuracy.svg)
 
-- **Statistical**: JSD 0.02, 8× better than NetShare (0.16) and 2× better than NetDiffusion (0.04)
+- **Statistical**: header-level JSD 0.02, 2× better than NetDiffusion (0.04); on traffic attributes, 0.09 (0.05 fine-tuned) vs. 0.18 for NetShare
 - **ML utility**: a random forest trained **entirely on synthetic data** reaches **0.97** accuracy on real traffic; prior generators, even packet-level ones, gave 0.13–0.16
 
 ::: {.caption}
@@ -662,17 +662,17 @@ competitors. The implication: an organization with no access to real traffic cou
 a production-grade classifier using only NetSSM output.
 :::
 
-## Results: Packet Size Distributions
+## Results: Segment Size Distributions
 
-![KDE of average packet sizes: NetSSM vs. real traffic](figures/avg_size_kde.png)
+![KDE of average downloaded segment size per CDN sender: NetSSM vs. real traffic](figures/avg_size_kde.png)
 
-NetSSM accurately captures the full packet-size distribution — including the bi-modal
-structure typical of mixed ACK + data packets.
+NetSSM accurately captures the distribution of downloaded video segment sizes — including the
+smaller second mode of large segments.
 
 ::: {.notes}
 KDE plots provide visual confirmation of statistical fidelity. Point out what the
-distribution shape tells us about the traffic: the left peak is ACKs and small control
-packets; the right peak is MTU-sized data packets. A model that only gets the mean right
+distribution shape tells us about the traffic: the main peak is senders whose segments
+average tens of kilobytes; the small peak near 250 KB is senders of large segments. A model that only gets the mean right
 would produce a single-mode distribution and fail this test.
 :::
 
@@ -697,7 +697,7 @@ digraph tcp {
 
 - Correct three-way handshake, valid sequence and acknowledgment progression
 - Advanced options (timestamps, window scaling, SACK); real-world anomalies such as partial teardowns and conflicting flags reproduced faithfully
-- **Generated traces pass standard TCP protocol validators**
+- **A custom TCP compliance checker puts single-flow traces within 10% of ground truth on every metric; multi-flow traces deviate more**
 
 ::: {.notes}
 Contrast with NetDiffusion: NetDiffusion needed ControlNet + dependency trees as external
@@ -714,7 +714,7 @@ protocol semantics without requiring extensive post-processing."
 ![](figures/multiflow-session-timeline.svg)
 
 ::: {.caption}
-Illustrative shape of a video-streaming session: CDN endpoint setup, then segment-download bursts, with control flows interleaved throughout. NetSSM reproduces the interleaving, timing, and sequencing across flows.
+Illustrative shape of a video-streaming session: CDN endpoint setup, then segment-download bursts, with control flows interleaved throughout. NetSSM reproduces the interleaving and sequencing across flows; it does not generate timestamps.
 :::
 
 **Why it matters**: real traffic (web browsing, IoT, streaming) is always multi-flow.
@@ -752,9 +752,9 @@ sequences. This is the gap that motivates NetSSM's main claim.
 
 ::: {.notes}
 The 78× longer generation is the headline number from the abstract. Emphasize what
-78× means in practice: NetDiffusion generates ~1,300 tokens (~12 packets); NetSSM
-generates ~100,000 tokens (~943 packets). An entire TCP session, not just the
-handshake.
+78× means in practice: TrafficGPT generates at most 12,032 tokens (113–128 packets) and
+NetDiffusion 1,024 packets; NetSSM generates traces 78× longer than TrafficGPT and roughly
+10× longer than NetDiffusion. An entire TCP session, not just the handshake.
 :::
 
 ## Architecture Summary and Tradeoffs
@@ -840,7 +840,7 @@ audit, redaction of rare/unique patterns.)
 ::: {.column width="50%"}
 **Current limitations**
 
-- **Protocol coverage**: tested primarily on TCP; UDP and QUIC are future work
+- **Protocol coverage**: evaluated mostly on TCP (the parser also handles UDP and DNS); QUIC and RTP are future work
 - **Encrypted payloads**: byte-level modeling may not generalize to TLS-encrypted
   sessions without adaptation
 - **Training cost**: single-flow batch size limits throughput
@@ -849,7 +849,7 @@ audit, redaction of rare/unique patterns.)
 ::: {.column width="50%"}
 **Open research directions**
 
-- Extending SSMs to UDP, QUIC, and application-layer protocols
+- Extending SSMs to QUIC, RTP, and other application-layer protocols
 - Hybrid architectures: SSM for long-range state + diffusion for local fidelity
 - Foundation models for networking (NetFound)
 - Standardizing semantic similarity benchmarks
@@ -873,7 +873,7 @@ Hybrid SSM+diffusion is one active direction. Foundation models (NetFound) are a
 1. **First reliable multi-flow session generator** — addresses the critical gap for
    real-world traffic scenarios (streaming, IoT, web)
 2. **Superior performance** — 0.97 downstream accuracy vs. 0.16 for prior art;
-   JSD of 0.02 vs. 0.04–0.16
+   header-level JSD of 0.02 vs. 0.04 for NetDiffusion
 3. **Semantic similarity evaluation** — new framework: statistical + ML utility +
    protocol adherence
 

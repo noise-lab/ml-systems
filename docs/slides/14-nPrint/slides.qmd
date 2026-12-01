@@ -242,7 +242,7 @@ the work that padding or a protocol flag would do in a hand-built pipeline.
 
 ```bash
 # Generate nPrint bitmap: IPv4 + TCP headers + 30 payload bytes
-nprint -P 30 -4 -t input.pcap > output.csv
+nprint -P input.pcap -4 -t -p 30 > output.csv
 ```
 
 1. **Convert pcap to nPrint CSV** — one row per packet, ~1,000+ columns

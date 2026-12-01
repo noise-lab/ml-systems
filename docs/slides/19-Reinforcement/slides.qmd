@@ -78,8 +78,7 @@ deterministic continuous-control variant. The two gray boxes in the right-hand c
 strategies matter for the bandit and for value-based methods, and the training regime
 (simulation, the gap to deployment, reward design, safety) applies to every method. Each
 lavender leaf is a networking system from the chapter, placed under the method it uses;
-AuTO sits under DDPG (its long-flow rate controller); the chapter also treats its short-flow
-scheduler as a bandit, which the map omits to keep one parent per node. Puffer is not on the
+AuTO sits under DDPG (its long-flow rate controller). Puffer is not on the
 map: it is a deployment study rather than a method, and appears on the training-regime slide.
 The two the hands-on labels show where the notebook sits: the bandit in Part 1 and tabular
 Q-learning in Part 3. The rule of thumb at the bottom is the decision students should be
@@ -309,7 +308,7 @@ and the chosen arm's mean, summed. It is a quantity the experimenter can compute
 the simulator knows the true means; the agent cannot. Linear regret means the agent keeps
 making the same mistake at a constant rate (pure greedy stuck on the wrong server, or a
 fixed epsilon exploring forever); sublinear regret means mistakes become rarer. Chapter
-examples: a wireless access point choosing a channel, AuTO's data-center flow scheduling.
+examples: a wireless access point choosing a channel.
 :::
 
 ## Epsilon-Greedy and Regret
@@ -368,7 +367,7 @@ degrades service, so conservative or constrained variants are preferred.
 - **Server or content delivery network (CDN) selection**: arms are replicas or edge sites, reward is latency or throughput
 - **Configuration tuning**: arms are settings. **Configanator** (Naseer et al., NSDI 2022) is a **contextual bandit**: the client's network is the context, the arms are transport layer security (TLS), hypertext transfer protocol (HTTP) and congestion-control settings on the CDN server
 - **Protocol selection**: Mutant (Pappone et al., 2025) picks among Cubic, BBR (bottleneck bandwidth and round-trip time) and Vegas with LinUCB; a **constrained** variant caps how often it may switch
-- **Flow scheduling**: **AuTO** (Chen, Lin, Xu, SIGCOMM 2018) learns data-center flow priorities and rates; the chapter treats its short-flow scheduler as a bandit over priority levels
+- **Flow scheduling**: **AuTO** (Chen, Lingys, Chen, Liu, SIGCOMM 2018) learns data-center flow priorities and rates, but with deep RL agents rather than a bandit
 :::
 ::: {.column width="50%"}
 ```{dot}
@@ -983,7 +982,7 @@ the next section. Code: github.com/hongzimao/pensieve.
 $$\nabla_\theta J \approx \mathbb{E}\big[\nabla_a Q_\phi(s,a)\big|_{a=\mu_\theta(s)} \cdot \nabla_\theta \mu_\theta(s)\big]$$
 
 - Stability as in DQN, with **soft target updates** $\theta^- \leftarrow \tau\theta + (1-\tau)\theta^-$; exploration by **added noise**
-- Applications: **AuTO** (Chen, Lin, Xu, SIGCOMM 2018), **DRL-TE** (Xu et al., INFOCOM 2018)
+- Applications: **AuTO** (Chen, Lingys, Chen, Liu, SIGCOMM 2018), **DRL-TE** (Xu et al., INFOCOM 2018)
 :::
 ::: {.column width="50%"}
 ```{dot}
@@ -1028,7 +1027,7 @@ Gradient (DDPG)".
 ::: {.column width="52%"}
 - Networks are **distributed**: many senders, switches or sites decide concurrently. From each agent's perspective the others make the environment **non-stationary**, the joint action space grows exponentially, and **credit assignment** is difficult
 - **Centralized training, decentralized execution** (Lowe et al., NIPS 2017): a centralized critic uses all agents' observations during training, and at deployment each policy uses only local state; a software-defined networking (SDN) controller offline, switches at line rate
-- **Teal** (Xu et al., SIGCOMM 2023): one shared policy per wide-area network (WAN) edge site, trained centrally, near-optimal traffic engineering with no central solver at run time
+- **Teal** (Xu et al., SIGCOMM 2023): one agent per traffic demand in a wide-area network (WAN), all sharing one policy, trained centrally; a centralized controller runs them for near-optimal traffic engineering much faster than a linear-program solver
 - **Graph neural networks as the state encoder**: a multilayer perceptron (MLP) needs a fixed-size input, so a policy trained on 20 nodes cannot be applied to 50; a GNN aggregates each node's neighbors layer by layer and **transfers across topologies** (Decima: job DAGs; Teal: the network)
 :::
 ::: {.column width="48%"}
@@ -1039,11 +1038,11 @@ digraph ctde {
   rankdir=TB; nodesep=0.3; ranksep=0.45; bgcolor="transparent";
   node [shape=box, style="filled,rounded", fontname="Helvetica", fontsize=15, color="#555555", penwidth=1.4, margin="0.14,0.08"];
   edge [color="#555555", penwidth=1.5, fontname="Helvetica", fontsize=12];
-  critic [label="central critic (training only)\nsees every site's state and action", fillcolor="#d9efd3"];
+  critic [label="central critic (training only)\nsees every agent's state and action", fillcolor="#d9efd3"];
   g [label="GNN state encoder\nnode ← aggregate(neighbors), repeated\nsame weights for any topology", fillcolor="#eeeeee"];
-  a1 [label="site A policy\nlocal state → split ratios", fillcolor="#f2d9a8"];
-  a2 [label="site B policy\n(shared weights)", fillcolor="#f2d9a8"];
-  a3 [label="site C policy\n(shared weights)", fillcolor="#f2d9a8"];
+  a1 [label="demand A policy\nlocal state → split ratios", fillcolor="#f2d9a8"];
+  a2 [label="demand B policy\n(shared weights)", fillcolor="#f2d9a8"];
+  a3 [label="demand C policy\n(shared weights)", fillcolor="#f2d9a8"];
   net [label="WAN: shared links,\nmax utilization is the reward", fillcolor="#cfe3f5"];
   g -> a1; g -> a2; g -> a3;
   a1 -> net; a2 -> net; a3 -> net;
@@ -1054,7 +1053,7 @@ digraph ctde {
 ```
 
 ::: {.caption}
-Centralized training with decentralized execution, following Teal: a graph encoder feeds per-site policies with shared weights; the critic that coordinates them exists only in training.
+Centralized training with decentralized execution, following Teal: a graph encoder feeds per-demand policies with shared weights; the critic that coordinates them exists only in training.
 :::
 :::
 :::

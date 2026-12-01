@@ -560,8 +560,9 @@ to show the numerator and denominator.
 
 **Scenario:** 99% of traffic flows are benign; 1% are attacks.
 
-Even a classifier with a **false positive rate of 0.5%** will flag ~50 benign flows for
-every attack it catches correctly.
+Even a classifier with a **false positive rate of 0.5%** raises ~50 false alarms per
+10,000 flows, against only 100 real attacks: one alarm in three is false even if it
+catches every attack.
 
 ::: {.columns}
 ::: {.column width="60%"}
@@ -758,9 +759,9 @@ a clear walkthrough.
 
 ::: {.vignette}
 **Kapoor & Narayanan, "Leakage and the Reproducibility Crisis in ML-based Science,"
-*Patterns* (Cell Press), September 2023** — a systematic audit of 294 published ML
-studies across 17 scientific fields found that data leakage is pervasive and causes
-reproducibility failures. In one striking case, correcting leakage in civil-war
+*Patterns* (Cell Press), September 2023** — a survey of 22 papers across 17 scientific fields that had found leakage errors,
+collectively affecting 294 published papers, shows that data leakage is pervasive and
+causes reproducibility failures. In one striking case, correcting leakage in civil-war
 prediction ML models showed they performed **no better than older baseline methods**.
 The authors introduce a taxonomy of leakage types and propose "model info sheets"
 as a remedy. Ongoing: a 2026 arXiv paper (2603.25826) shows the same gap between

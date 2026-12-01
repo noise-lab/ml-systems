@@ -73,12 +73,15 @@ Instructor-facing companion to `slides.qmd`. Not shown to students.
   appears (look for operator or cloud-provider post-mortems, SIGCOMM/NSDI/CoNEXT industry
   talks, or the CESNET group's follow-ups). Keep the teaching point (sudden exogenous
   shock, delayed labels, overestimation cost).
-- **ServeFlow venue**: cited as arXiv 2402.03694; check whether it has a conference
-  version and update the section-divider citation.
-- **CATO venue**: cited as arXiv 2402.06099; check for the published version (likely
-  NSDI/SIGCOMM-family) and update.
-- **AC-DC venue**: cited as arXiv 2302.11718; check for a published version and confirm
-  with the instructor that this is the paper meant by "JITI" (see Scope note above).
+- **ServeFlow venue**: resolved Nov 2026. Published as FlowWise (SoCC 2026, arXiv 2402.03694 v3);
+  the deck now uses that name. Tables 1 and 2 and the headline numbers are unchanged; the
+  teaser is Fig. 1 in the published version and its legend still reads "ServeFlow".
+- **CATO venue**: resolved Nov 2026. NSDI 2025; the section-divider citation now says so.
+- **AC-DC venue**: published in revised form as JITI (Proc. ACM on Networking 3, CoNEXT4,
+  Article 45, December 2025); the section divider now says so. The AC-DC slides still carry
+  the arXiv v1 figures and numbers; the published paper reports different headline numbers
+  (18% over flow statistics, at most 12.3% F1 drop, about 127x faster decisions), so those
+  slides need a rebuild from the JITI paper.
 - **LEAF author list** on the section divider is abbreviated ("et al."); the full list is
   in Sources above.
 - The "Most Flows Are Easy" ServeFlow tables and the headline numbers (76.3%, 40.5x,

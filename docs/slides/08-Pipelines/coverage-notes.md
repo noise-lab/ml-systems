@@ -6,8 +6,9 @@ Instructor-facing companion to `slides.qmd`. Not shown to students.
 
 - **2026**: Added a `::: {.vignette}` hook citing Kapoor & Narayanan, "Leakage and
   the Reproducibility Crisis in ML-based Science," *Patterns* (Cell Press), September
-  2023. This is a verified, peer-reviewed, widely-cited study that audited 294 ML
-  papers across 17 fields and found data leakage causing reproducibility failures.
+  2023. This is a verified, peer-reviewed, widely-cited study that surveyed 22 papers
+  across 17 fields where leakage errors were found, collectively affecting 294 papers.
+  (The July 2022 arXiv preprint says 329 papers; the published count is 294.)
   The civil-war-prediction result (correcting leakage erased the apparent ML advantage)
   is memorable and cross-domain. Also referenced arXiv:2603.25826 (March 2026),
   "Understanding AI Methods for Intrusion Detection and Cryptographic Leakage," which
@@ -65,8 +66,9 @@ Instructor-facing companion to `slides.qmd`. Not shown to students.
 Items placed in this build that will age and should be re-verified each year:
 
 - **Kapoor & Narayanan (2023)** — this paper is stable (published), but watch for
-  follow-up work or critiques. The "294 studies / 17 fields" count may grow as the
-  community adds to their dataset. Check https://reproducible.cs.princeton.edu/ for
+  follow-up work or critiques. The published count is 22 papers / 17 fields / 294 affected papers; the
+  authors' running table (41 papers, 30 fields, 648 affected papers as of May 2024) grows as
+  the community adds to it. Quote the published figures on the slide. Check https://reproducible.cs.princeton.edu/ for
   updates.
 - **arXiv:2603.25826 (March 2026)** — a preprint; check whether it has been published
   or superseded by the next annual refresh. If it has not been peer-reviewed by the

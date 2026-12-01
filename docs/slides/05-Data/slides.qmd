@@ -550,7 +550,7 @@ infrastructure.
 
 ::: {.notes}
 This table is the key take-away from Chapter 3. The book (Bronzino et
-al. 2022, Traffic Refinery) frames this as a joint optimization problem:
+al. 2021, Traffic Refinery) frames this as a joint optimization problem:
 maximize model performance subject to a collection cost budget. The next
 few slides show what features you can extract from each level.
 :::
@@ -571,7 +571,7 @@ few slides show what features you can extract from each level.
 :::
 
 ::: {.notes}
-Bronzino et al. (2022), Traffic Refinery, PoPETs. The Venn diagram is
+Bronzino et al. (2021), Traffic Refinery, POMACS. The Venn diagram is
 the one-picture summary of the previous table: the left ellipse is the
 accuracy axis, the right ellipse is the cost axis, and the shaded lens is
 what you actually deploy. Walk it: the dotted line from the Traffic
@@ -596,7 +596,7 @@ with link speeds, realistic (in-situ) profiling.
 :::
 
 ::: {.notes}
-Figure from Bronzino et al. (2022), Traffic Refinery; the coverage notes
+Figure from Bronzino et al. (2021), Traffic Refinery; the coverage notes
 flagged this as the diagram the deck was missing because the archived
 copy was WMF. Walk it top to bottom: the DNS arrow on the right feeds
 the signatures that populate the map; the rest of the traffic hits the

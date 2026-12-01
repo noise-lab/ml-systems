@@ -396,7 +396,7 @@ inherits.
 ::: {.notes}
 NetDiffusion (Jiang, Liu, et al., SIGMETRICS 2024) is the concrete application of diffusion
 models to network traffic. See the "NetDiffusion" section of Chapter 7 and the paper
-at https://dl.acm.org/doi/10.1145/3673660.3655071. The four-step pipeline maps
+at https://dl.acm.org/doi/10.1145/3639037. The four-step pipeline maps
 cleanly onto the diffusion model concepts just introduced.
 :::
 
@@ -481,7 +481,7 @@ data, the image format makes neighboring-packet relationships visible to the mod
 
 - Fields that **never change** in a flow (version, addresses, ports) are solid stripes; fields that
   **count** (seq, ack, IP id) shimmer; **flags** flip on handshake and FIN rows; absent headers are grey
-- These stripes are what the Canny edge detector in Step 3 will find
+- These stripes are what the M-LSD line detector in Step 3 will find
 
 ::: {.notes}
 Generated from code (figures.py) so every bit is real: the script builds IPv4 and
@@ -557,7 +557,7 @@ with **six fingers** is making the same mistake as a TCP flow with no SYN or a b
 **ControlNet solution:**
 
 1. Take one **example** image of the target traffic type
-2. Apply **Canny edge detection** — boundaries between protocol field regions
+2. Apply **M-LSD straight-line detection** — boundaries between protocol field regions
 3. During denoising, use these edges as structural constraints, so a TCP flow gets only
    TCP + IP columns and the UDP/ICMP columns stay empty
 :::
@@ -672,7 +672,7 @@ application-level patterns, not just macro-service-level patterns.
 **NetDiffusion vs. NetShare:**
 
 - **Common fields** (fields both methods generate): **> 30% higher** similarity
-  to real traffic (JSD, EMD)
+  to real traffic (JSD, TVD, HD)
 - **All fields** (full pcap header fields): **> 70% higher** similarity
 - The all-fields gap is larger because NetShare emits only NetFlow-style
   summary attributes; it cannot produce most header field distributions at all
@@ -683,7 +683,7 @@ application-level patterns, not just macro-service-level patterns.
 :::
 
 ::: {.notes}
-JSD = Jensen-Shannon Divergence; EMD = Earth Mover's Distance. Both are lower-is-better
+JSD = Jensen-Shannon Divergence; TVD = Total Variation Distance; HD = Hellinger Distance. All are lower-is-better
 metrics for measuring how different two distributions are. NetDiffusion's advantage
 on "all fields" is partly definitional: NetShare does not generate those fields at all,
 so its similarity score is very low. The "common fields" comparison is fairer.
@@ -696,7 +696,7 @@ so its similarity score is very low. The "common fields" comparison is fairer.
 **Scenario:** train a traffic classifier *entirely* on synthetic data, test on real data.
 
 - NetDiffusion synthetic data → **> 65% higher accuracy** than NetShare synthetic data
-- NetDiffusion approaches the accuracy of real-data training
+- NetDiffusion remains well below real-data training (0.738 vs. 1.00 on services, 0.262 vs. 0.978 on applications)
 
 **Why the gap?**
 
@@ -705,7 +705,7 @@ so its similarity score is very low. The "common fields" comparison is fairer.
   classifiers rely on
 
 **Class balancing:** populating under-represented classes with synthetic data
-*improves* per-class accuracy — especially for rare classes like Facebook Meet
+*improves* per-class accuracy — especially for classes like Facebook, Meet,
 and Zoom.
 :::
 ::: {.column width="45%"}
@@ -718,7 +718,9 @@ The mixing-rate plot (s30-i19.png) shows what happens as you replace increasing
 fractions of real training data with synthetic data. NetDiffusion-augmented models
 degrade gracefully; NetShare-augmented models collapse quickly. This is the practical
 story for data augmentation: if you can't collect enough real labeled traffic, can you
-replace it with synthetic? For NetDiffusion, largely yes.
+replace it with synthetic? For NetDiffusion, only in part: accuracy holds when synthetic
+data is mixed with real data (0.928 at a 0.4 mixing rate vs. 0.960 with none) but falls to
+0.187 on synthetic data alone.
 :::
 
 ## Non-ML Compatibility {.smaller}
@@ -730,9 +732,9 @@ A key advantage of raw pcap generation: the output works with standard networkin
 **Wireshark validation:**
 
 - Generated pcaps open without errors
-- File encapsulation: Raw IP (129 — raw/p4)
+- File encapsulation: Raw IP (129 - rawip4)
 - Capture length: 65,535 bytes
-- Average data rate: 1,287.76 bytes / 1,700 packets/second
+- Average packet size / rate: 1,287.76 bytes / 1,700 packets/second
 
 ![Wireshark capinfos output on NetDiffusion-generated Amazon traffic](images/s32-i22.png)
 :::

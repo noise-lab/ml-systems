@@ -20,7 +20,7 @@ tables.
 | Policy, Value Function, and the Bellman Equation | 17 Policies and Value Functions (refers back to the worked example); 41 appendix |
 | Mapping MDPs to Networking Problems (congestion control, TE, ABR; reward hacking) | 5 (the three examples' state, action, reward), 15 notes (the log-throughput reward), 16 Worked Example: Adaptive Bitrate as an MDP (Hands-On 19), 34 Reward Design |
 | Multi-Armed Bandits; Exploration Strategies (ε-greedy, UCB, Thompson) | 9 Exploration vs. Exploitation, 8 (section), 10 Multi-Armed Bandits: Definition and Regret (Hands-On 19, Part 1), 11 Epsilon-Greedy and Regret, 12 Directed Exploration: Upper Confidence Bounds and Thompson Sampling |
-| Contextual and Constrained Bandits; Additional Networking Examples (Configanator, Mutant, AuTO, channel selection) | 13 Bandit Applications in Networking (Configanator, Mutant, AuTO; channel selection in the notes of 13) |
+| Contextual and Constrained Bandits; Additional Networking Examples (Configanator, Mutant, channel selection) | 13 Bandit Applications in Networking (Configanator, Mutant; AuTO named as deep RL, not a bandit; channel selection in the notes of 13) |
 | Value-Based Methods (opening: learn Q from experience) | 18 (section), 19 The Transition Model Is Unknown |
 | Tabular Q-Learning (update, convergence, the routing example) | 20 Q-Learning, 21 Q-Learning on Adaptive Bitrate (Hands-On 19, Part 3; the routing example as one bullet); 41 appendix |
 | Deep Q-Networks (replay, target network, Double DQN); Networking Examples (Orca, CFR-RL, NeuroCuts) | 22 Deep Q-Networks (DQN): Function Approximation, 23 Limitations of Tabular and Deep Q-Learning; 41 appendix |

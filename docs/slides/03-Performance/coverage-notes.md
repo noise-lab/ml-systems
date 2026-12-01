@@ -65,7 +65,7 @@ refresh" (web-verify; swap only for something fresher and confirmed):
 **Used:**
 - `s04-i01.png` — Cisco VNI video traffic growth bar chart (2017–2022). Useful
   data plot; dated but the trend is pedagogically valid.
-- `s06-i02.png` — Page load time vs. throughput (Krishnan 2013). Classic result,
+- `s06-i02.png` — Page load time vs. throughput (Sundaresan et al. 2013). Classic result,
   motivates why throughput alone doesn't explain experience.
 - `s12-i17.png` — Netflix session scatter plot (Kbps vs. time, colored flows).
   Shows what encrypted traffic looks like to an operator.

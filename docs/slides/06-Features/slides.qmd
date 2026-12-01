@@ -333,7 +333,7 @@ Holland et al., CCS 2021.
 
 ```bash
 # Convert pcap to nPrint CSV (IPv4 + TCP headers + 30 payload bytes)
-nprint -P 30 -4 -t input.pcap > output.csv
+nprint -P input.pcap -4 -t -p 30 > output.csv
 
 # output.csv: one row per packet, hundreds of bit columns
 # Feed directly to any sklearn / PyTorch classifier
