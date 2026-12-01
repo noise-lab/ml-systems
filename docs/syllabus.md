@@ -48,6 +48,25 @@ in advance and will not change at exam time.
 for everyone in the [`midterm/`](https://github.com/noise-lab/ml-systems/tree/main/docs/midterm), [`final/`](https://github.com/noise-lab/ml-systems/tree/main/docs/final), and [`combined/`](https://github.com/noise-lab/ml-systems/tree/main/docs/combined) folders of the
 course repository, so the same study materials are available to all students.
 
+**Exam scheduling.** Exams are given on the date and at the time announced on
+the course's dates sheet and in class; the registrar's exam slot is not used
+unless the course says so. The rules:
+
+* **Taking an exam early is fine.** If you have a conflict, ask at least a week
+  ahead and we will arrange an earlier sitting, in person or by video conference.
+* **Taking an exam late is not. Do not ask to take an exam after the class has
+  taken it.** Once an exam has been given, its questions are known to the class.
+  A late sitting is then either a different exam, which cannot be graded on the
+  same scale as everyone else's, or the same exam under conditions that are not
+  fair to the students who took it on time. The whole class is also graded at
+  once, so that one rubric and any class-wide adjustments apply to everyone; a
+  late exam falls outside that process.
+* **Being out of town is not a reason to move an exam.** We can administer the
+  exam remotely by video conference at the scheduled time.
+* Whether a reason justifies an early sitting is at the instructor's discretion.
+  Illness or a family emergency at the time of the exam is handled case by case;
+  tell the instructor as soon as you can, before the exam if at all possible.
+
 **Assignments.** The course will have approximately 3-5 hands-on programming
 assignments (one every other week). These assignments will be logical
 extensions of hands-on assignments in class. If you have a laptop, you should
