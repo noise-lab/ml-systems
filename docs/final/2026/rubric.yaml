@@ -1,0 +1,1113 @@
+# Grading rubric. Generated from the exam source, then edited by hand.
+# Edit points, criteria, and select_all_policy freely; `grade` re-reads it.
+# select_all_policy: one of right_minus_wrong, per_option, all_or_nothing
+title: ML for Systems Final, Autumn 2026
+source_dir: /Users/feamster/Dropbox/Tmp/exams/ml-systems/final/2026
+total_points: 50.0
+select_all_policy: right_minus_wrong
+round_to: 0.25
+questions:
+- number: 1
+  points: 2.0
+  section: Probabilistic Models and Regression
+  text: Naive Bayes treats the features as independent given the class. In the spam example, the words
+    "machine" and "learning" are clearly not independent. Can Naive Bayes still work as a spam classifier?
+    Why or why not?
+  parts:
+  - kind: yes_no
+    prompt: Naive Bayes treats the features as independent given the class. In the spam example, the words
+      "machine" and "learning" are clearly not independent. Can Naive Bayes still work as a spam classifier?
+    answer: 'yes'
+    id: 1a
+    points: 1.0
+  - kind: free
+    prompt: Why or why not?
+    solution: 'Yes. The classifier only compares the class scores and picks the larger, so it needs the
+      ranking across classes, not correct probabilities. The per-class products are wrong numbers, but
+      the ordering usually still holds, and the ordering is all a classifier needs. One correct reason
+      earns full credit (also accepted: it is widely used for spam and works well in practice because
+      the features still separate the classes; the assumption is what makes the computation practical
+      at all).'
+    height_in: 1.6
+    id: 1b
+    points: 1.0
+    explains: 1a
+    criteria:
+    - id: key
+      points: 1.0
+      description: 'Yes. The classifier only compares the class scores and picks the larger, so it needs
+        the ranking across classes, not correct probabilities. The per-class products are wrong numbers,
+        but the ordering usually still holds, and the ordering is all a classifier needs. One correct
+        reason earns full credit (also accepted: it is widely used for spam and works well in practice
+        because the features still separate the classes; the assumption is what makes the computation
+        practical at all).'
+- number: 2
+  points: 3.0
+  section: Probabilistic Models and Regression
+  text: 'In Hands-On 10 you fit a linear model predicting bytes per flow from packets per flow on a web
+    trace. The scatter showed two groups of flows: data flows, with many bytes per packet, and acknowledgment
+    flows, with very few. (a) Why does a single least-squares line serve the acknowledgment flows badly?
+    (b) Name two remedies, one per box (a few words per line). (b) remedy 1: & [0.5ex] (b) remedy 2: &'
+  parts:
+  - kind: free
+    prompt: 'In Hands-On 10 you fit a linear model predicting bytes per flow from packets per flow on
+      a web trace. The scatter showed two groups of flows: data flows, with many bytes per packet, and
+      acknowledgment flows, with very few. (a) Why does a single least-squares line serve the acknowledgment
+      flows badly? (b) Name two remedies, one per box (a few words per line).'
+    solution: (a) 1 point. The data has two modes with very different bytes-per-packet slopes, and one
+      line cannot follow both. Squared error weights the large misses most, and the data flows produce
+      the larger errors (bigger numbers), so the line is pulled toward the data flows; the acknowledgment
+      flows, with few bytes, are then badly over-predicted.
+    height_in: 1.5
+    id: 2a
+    points: 1.0
+    criteria:
+    - id: key
+      points: 1.0
+      description: (a) 1 point. The data has two modes with very different bytes-per-packet slopes, and
+        one line cannot follow both. Squared error weights the large misses most, and the data flows produce
+        the larger errors (bigger numbers), so the line is pulled toward the data flows; the acknowledgment
+        flows, with few bytes, are then badly over-predicted.
+    note: 'Review Dec 4 2026: One correct reason earns full credit. Either reason alone gets 1 point:
+      (i) the data has two groups with different bytes-per-packet slopes, so one line cannot fit both
+      (it sits between them or follows the data flows); or (ii) squared error is dominated by the large
+      data flows, which pull the line toward them so the ACK flows fit badly. Give 0.5 only when the answer
+      says the groups differ without linking that to the single line or to the loss.'
+  - kind: short
+    grid: true
+    label: (b) remedy 1
+    prompt: (b) remedy 1
+    solution: '1 point each. Any two: transform or scale the target (for example a log transform); change
+      the loss to absolute error or another robust loss (less pull from the big flows); classify each
+      flow as data or acknowledgment first and fit a separate model to each (the staged approach); a non-linear
+      model such as a tree or k-NN; filter out the acknowledgment flows; piecewise or mixture regression;
+      add a feature that separates the two kinds of flow (average packet size). Polynomial basis expansion
+      alone earns nothing: the class saw it fail on this data.'
+    width_in: 4.53
+    height_in: 0.55
+    id: 2b
+    points: 1.0
+    criteria:
+    - id: key
+      points: 1.0
+      description: '1 point each. Any two: transform or scale the target (for example a log transform);
+        change the loss to absolute error or another robust loss (less pull from the big flows); classify
+        each flow as data or acknowledgment first and fit a separate model to each (the staged approach);
+        a non-linear model such as a tree or k-NN; filter out the acknowledgment flows; piecewise or mixture
+        regression; add a feature that separates the two kinds of flow (average packet size). Polynomial
+        basis expansion alone earns nothing: the class saw it fail on this data.'
+    note: Any listed remedy in either box; the two boxes must give different remedies for full credit.
+  - kind: short
+    grid: true
+    label: (b) remedy 2
+    prompt: (b) remedy 2
+    solution: (see above)
+    width_in: 4.53
+    height_in: 0.55
+    id: 2c
+    points: 1.0
+    criteria:
+    - id: key
+      points: 1.0
+      description: (see above)
+    note: Any listed remedy in either box; the two boxes must give different remedies for full credit.
+- number: 3
+  points: 2.0
+  section: Probabilistic Models and Regression
+  text: Round-trip latency rises non-linearly with the number of packets queued in a router's buffer.
+    Does this rule out predicting latency from the queue occupancy with a model that is linear in its
+    parameters? Why or why not?
+  parts:
+  - kind: yes_no
+    prompt: Round-trip latency rises non-linearly with the number of packets queued in a router's buffer.
+      Does this rule out predicting latency from the queue occupancy with a model that is linear in its
+      parameters?
+    answer: 'no'
+    id: 3a
+    points: 1.0
+  - kind: free
+    prompt: Why or why not?
+    solution: 'No. Transform the feature first (basis expansion): add columns for the square, cube, and
+      so on of the queue occupancy (polynomial features, as in Hands-On 10 Part 2), or apply a kernel.
+      The model is still linear in its parameters, which is what makes it a linear model, and the fit
+      can now be a curve. Also accepted: any linearizing transform of the feature or the target (a log,
+      other basis functions). The degree is a hyperparameter; too high overfits.'
+    height_in: 1.6
+    id: 3b
+    points: 1.0
+    explains: 3a
+    criteria:
+    - id: key
+      points: 1.0
+      description: 'No. Transform the feature first (basis expansion): add columns for the square, cube,
+        and so on of the queue occupancy (polynomial features, as in Hands-On 10 Part 2), or apply a kernel.
+        The model is still linear in its parameters, which is what makes it a linear model, and the fit
+        can now be a curve. Also accepted: any linearizing transform of the feature or the target (a log,
+        other basis functions). The degree is a hyperparameter; too high overfits.'
+    note: 'If the student filled Yes but the explanation says basis expansion (or another linearizing
+      transform) lets the linear model fit, they read ''rule out'' backwards: give the explanation point;
+      the bubble stays keyed No.'
+- number: 4
+  points: 2.0
+  section: Probabilistic Models and Regression
+  text: 'In Assignment 2 you predicted each participant''s video frame rate from a packet trace of a three-person
+    Teams call. (a) The three participants'' video streams were separated by one field in the RTP header.
+    Which field? (b) Why could the features not come from the application layer? (A field name for (a);
+    a sentence for (b).) (a) field: & [0.5ex] (b) why not: &'
+  parts:
+  - kind: short
+    grid: true
+    label: (a) field
+    prompt: (a) field
+    solution: The SSRC (the synchronization source identifier); "the RTP stream identifier" earns the
+      credit. 1 point.
+    width_in: 4.92
+    height_in: 0.43
+    id: 4a
+    points: 1.0
+    criteria:
+    - id: key
+      points: 1.0
+      description: The SSRC (the synchronization source identifier); "the RTP stream identifier" earns
+        the credit. 1 point.
+    note: 'Review Dec 4 2026: Also give full credit for any description that names the RTP per-source/per-stream
+      identifier without the acronym (''participant ID'', ''stream ID'', ''RTP ID'', ''video stream label'',
+      ''source identifier''). The assignment built its Participant column directly from the SSRC. IP addresses,
+      ports, payload type and timestamp are not the field (see observations).'
+  - kind: short
+    grid: true
+    label: (b) why not
+    prompt: (b) why not
+    solution: 'Any one: the video payload is encrypted (SRTP), so nothing above the transport layer can
+      be read; a model that uses only sizes and timing is what a network operator in the middle of the
+      path could actually deploy; the ground-truth frame rate itself came from the application, so application-layer
+      features would leak the label; privacy, since payload content is the users'' data. 1 point.'
+    width_in: 4.92
+    height_in: 0.79
+    id: 4b
+    points: 1.0
+    criteria:
+    - id: key
+      points: 1.0
+      description: 'Any one: the video payload is encrypted (SRTP), so nothing above the transport layer
+        can be read; a model that uses only sizes and timing is what a network operator in the middle
+        of the path could actually deploy; the ground-truth frame rate itself came from the application,
+        so application-layer features would leak the label; privacy, since payload content is the users''
+        data. 1 point.'
+- number: 5
+  points: 3.0
+  section: Probabilistic Models and Regression
+  text: 'You run a web site and want to tell bot visitors from human visitors with logistic regression.
+    (a) Propose two features, one per box. (b) A single threshold on one of your features would also separate
+    many bots. What does the logistic-regression (sigmoid) output give you that the threshold does not?
+    (A short phrase per box.) (a) feature 1: & (a) feature 2: & [0.5ex] (b) the sigmoid gives: &'
+  parts:
+  - kind: short
+    grid: true
+    label: (a) feature 1
+    prompt: (a) feature 1
+    solution: 'Any two sensible features: requests per second from one address, number of distinct pages
+      fetched per minute, time between clicks (too regular or too fast for a person), fraction of requests
+      for pages versus images and scripts, requests with no browser headers, hours of activity, whether
+      JavaScript ran. One point each.'
+    width_in: 4.53
+    height_in: 0.51
+    id: 5a
+    points: 1.0
+    criteria:
+    - id: key
+      points: 1.0
+      description: 'Any two sensible features: requests per second from one address, number of distinct
+        pages fetched per minute, time between clicks (too regular or too fast for a person), fraction
+        of requests for pages versus images and scripts, requests with no browser headers, hours of activity,
+        whether JavaScript ran. One point each.'
+    note: Any sensible feature in either box; the two boxes must give different features for full credit.
+  - kind: short
+    grid: true
+    label: (a) feature 2
+    prompt: (a) feature 2
+    solution: (see above)
+    width_in: 4.53
+    height_in: 0.51
+    id: 5b
+    points: 1.0
+    criteria:
+    - id: key
+      points: 1.0
+      description: (see above)
+    note: Any sensible feature in either box; the two boxes must give different features for full credit.
+  - kind: short
+    grid: true
+    label: (b) the sigmoid gives
+    prompt: (b) the sigmoid gives
+    solution: 'A confidence: the output is a number between 0 and 1 that says how sure the model is, growing
+      as a visitor moves away from the boundary, so you can set the operating threshold on it and rank
+      visitors. Also accepted: a decision boundary over several features at once (a line or hyperplane
+      rather than a cutoff on one feature); or an output that can feed another model (it is exactly one
+      sigmoid neuron). One correct point earns full credit.'
+    width_in: 4.53
+    height_in: 0.63
+    id: 5c
+    points: 1.0
+    criteria:
+    - id: key
+      points: 1.0
+      description: 'A confidence: the output is a number between 0 and 1 that says how sure the model
+        is, growing as a visitor moves away from the boundary, so you can set the operating threshold
+        on it and rank visitors. Also accepted: a decision boundary over several features at once (a line
+        or hyperplane rather than a cutoff on one feature); or an output that can feed another model (it
+        is exactly one sigmoid neuron). One correct point earns full credit.'
+- number: 6
+  points: 3.0
+  section: Trees and Ensembles
+  text: 'The decision tree on the left classifies flows from two features. In the axes on the right, draw
+    the partition of the feature space that this tree makes (the tick marks are at the thresholds) and
+    write the predicted class, attack or benign, inside each region. [c]0.47 [figure] [c]0.50 Solution:
+    a vertical line at 50 packets per second spanning the whole height (the root split); on the left of
+    it a horizontal line at 60 s, on the right a horizontal line at 2 s (each lower split applies only
+    to its own side). Four regions: left-below benign, left-above attack, right-below benign, right-above
+    attack. One point for the vertical line spanning the full height, one point for the two horizontal
+    lines each on its own side only, one point for the four labels.'
+  parts:
+  - kind: free
+    figure: answerfigure1
+    grade_from: image
+    prompt: The decision tree on the left classifies flows from two features. In the axes on the right,
+      draw the partition of the feature space that this tree makes (the tick marks are at the thresholds)
+      and write the predicted class, attack or benign, inside each region. [c]0.47 [figure] [c]0.50
+    solution: '(a) A vertical line at 50 packets per second spanning the full height (the root split),
+      1 point. (b) On the left of it a horizontal line at 60 s and on the right a horizontal line at 2
+      s, each only on its own side, 1 point. (c) The four regions labeled: left-below benign, left-above
+      attack, right-below benign, right-above attack, 1 point.'
+    height_in: null
+    id: '6'
+    points: 3.0
+    criteria:
+    - id: a
+      points: 1.0
+      description: A vertical line at 50 packets per second spanning the full height (the root split),
+        1 point.
+    - id: b
+      points: 1.0
+      description: On the left of it a horizontal line at 60 s and on the right a horizontal line at 2
+        s, each only on its own side, 1 point.
+    - id: c
+      points: 1.0
+      description: 'The four regions labeled: left-below benign, left-above attack, right-below benign,
+        right-above attack, 1 point.'
+    note: 'Graded from the image: one point per criterion, independently (a vertical line that stops short
+      still earns the label point if the labels are right). Review Dec 4 2026: Grade criterion c against
+      the student''s own partition: if extra line segments (e.g. a horizontal line carried across the
+      vertical) split a region of one class into pieces and every piece carries the correct class, c earns
+      the full point. Otherwise 0.25 per correctly labeled key region (left-below benign, left-above attack,
+      right-below benign, right-above attack). Criterion b: horizontal lines at the right thresholds that
+      run across both sides earn 0.5; one line confined to its own side and one extended also earns 0.5;
+      both confined earns 1. Criterion a: a vertical line at 50 that spans only part of the height earns
+      0.5.'
+- number: 7
+  points: 3.0
+  section: Trees and Ensembles
+  text: 'A region of the feature space holds 8 flows: 4 attack and 4 benign. A proposed split, duration
+    > 10 s, puts 2 attack and 2 benign flows on the short side and 2 attack and 2 benign flows on the
+    long side. (a) Give the entropy, in bits, of each side after the split (a number, in bits, per box).
+    (a) short side: & & long side: & (b) A tree builder that stops when a split does not improve the criterion
+    would stop here. Could a deeper tree, splitting further on this or another feature, still separate
+    these flows? Why or why not?'
+  parts:
+  - kind: short
+    grid: true
+    label: (a) short side
+    prompt: (a) short side
+    solution: '1 bit (half and half: -(12_212+12_212)=1). 1 point per side; the weighted total, 1 bit,
+      written alongside is also accepted.'
+    width_in: 1.65
+    height_in: 0.51
+    id: 7a
+    points: 1.0
+    criteria:
+    - id: key
+      points: 1.0
+      description: '1 bit (half and half: -(12_212+12_212)=1). 1 point per side; the weighted total, 1
+        bit, written alongside is also accepted.'
+    note: 'Review Dec 4 2026: Applies to 7a and 7b alike: 1 point per box for the value 1 bit. A single
+      vertical stroke in the box is the numeral 1. The scan often shows only a thin line, and the OCR
+      transcript comes back blank, so read it from the crop and give it full credit. An unsimplified expression
+      equal to 1 also earns full credit (e.g. -log2(1/2), -(1/2 log2 1/2 + 1/2 log2 1/2)), as does the
+      weighted total of 1 bit written alongside. The unit is optional. 0.5, 2 and .863 earn 0.'
+  - kind: short
+    grid: true
+    label: long side
+    prompt: long side
+    solution: 1 bit (also half and half)
+    width_in: 1.65
+    height_in: 0.51
+    id: 7b
+    points: 1.0
+    criteria:
+    - id: key
+      points: 1.0
+      description: 1 bit (also half and half)
+    note: 'Review Dec 4 2026: Same as 7a: a lone vertical stroke is the numeral 1; an unsimplified expression
+      equal to 1 (e.g. -log2(1/2)) and the weighted total of 1 bit both earn full credit; the unit is
+      optional.'
+  - kind: yes_no
+    prompt: (b) A tree builder that stops when a split does not improve the criterion would stop here.
+      Could a deeper tree, splitting further on this or another feature, still separate these flows?
+    answer: 'yes'
+    id: 7c
+    points: 0.5
+  - kind: free
+    prompt: Why or why not?
+    solution: '1 point. Yes. Impurity is not monotone in depth: a split that gains nothing can be followed
+      by one that gives pure regions (the worked example in class, where no single split on either feature
+      helped but one more level separated the classes perfectly). That is why the preferred approach grows
+      the tree deep and prunes back rather than stopping early. One correct reason earns full credit.'
+    height_in: 1.3
+    id: 7d
+    points: 0.5
+    explains: 7c
+    criteria:
+    - id: key
+      points: 0.5
+      description: '1 point. Yes. Impurity is not monotone in depth: a split that gains nothing can be
+        followed by one that gives pure regions (the worked example in class, where no single split on
+        either feature helped but one more level separated the classes perfectly). That is why the preferred
+        approach grows the tree deep and prunes back rather than stopping early. One correct reason earns
+        full credit.'
+- number: 8
+  points: 2.0
+  section: Trees and Ensembles
+  text: 'Which of the following statements about decision trees and random forests are true? Select all
+    that apply. Solution: four keyed options, 0.5 point each; right marks minus wrong marks, never below
+    zero.'
+  parts:
+  - kind: choice
+    options:
+    - text: A root-to-leaf path shows why a flow was classified
+      correct: true
+      label: A
+    - text: A small training-set change can change the whole tree
+      correct: true
+      label: B
+    - text: Features must be scaled before training a tree
+      correct: false
+      label: C
+    - text: Each forest tree trains on a bootstrap sample
+      correct: true
+      label: D
+    - text: Each forest split considers a random subset of features
+      correct: true
+      label: E
+    - text: Forest trees are trained in sequence on the residuals
+      correct: false
+      label: F
+    prompt: Which of the following statements about decision trees and random forests are true? Select
+      all that apply.
+    select_all: true
+    id: '8'
+    points: 2.0
+- number: 9
+  points: 2.0
+  section: Trees and Ensembles
+  text: In Hands-On 12 a random forest told a Nest camera's livestream from its motion-detection mode
+    using only packet sizes and timing (a time series of the camera's send rate), with no access to the
+    encrypted content. What about the camera's traffic lets a classifier tell the two modes apart from
+    sizes and timing alone?
+  parts:
+  - kind: free
+    prompt: In Hands-On 12 a random forest told a Nest camera's livestream from its motion-detection mode
+      using only packet sizes and timing (a time series of the camera's send rate), with no access to
+      the encrypted content. What about the camera's traffic lets a classifier tell the two modes apart
+      from sizes and timing alone?
+    solution: 'The device is idle most of the time and bursts when something happens, so activity stands
+      out from the near-silent baseline; and the two activities produce very different send-rate series
+      (a livestream is a sustained high rate; motion-detection mode is mostly idle with short bursts),
+      so a few rate features separate them. Also accepted: encryption hides the content, not the volume
+      or timing, which is all the forest needed; traffic volume is a side channel, and a sustained stream
+      and a short clip differ by orders of magnitude; the classes are separable by rate alone. One correct
+      reason earns full credit.'
+    height_in: 1.5
+    id: '9'
+    points: 2.0
+    criteria:
+    - id: key
+      points: 2.0
+      description: 'The device is idle most of the time and bursts when something happens, so activity
+        stands out from the near-silent baseline; and the two activities produce very different send-rate
+        series (a livestream is a sustained high rate; motion-detection mode is mostly idle with short
+        bursts), so a few rate features separate them. Also accepted: encryption hides the content, not
+        the volume or timing, which is all the forest needed; traffic volume is a side channel, and a
+        sustained stream and a short clip differ by orders of magnitude; the classes are separable by
+        rate alone. One correct reason earns full credit.'
+    note: 'Review Dec 4 2026: One correct reason earns the full 2 points. Each of these is a complete
+      answer: bursts or spikes in the send rate when motion or an event occurs; a sustained versus intermittent
+      rate (or regular versus bursty traffic); traffic volume or send-rate differences as a side channel;
+      more data or larger packets when there is motion. Do not also require an explicit contrast with
+      the livestream''s sustained high rate.'
+- number: 10
+  points: 2.0
+  section: Deep Learning
+  text: 'In Hands-On 13 you detected flooding attacks from consumer IoT devices with a neural network
+    and compared it with k-nearest neighbors, a linear SVM, a decision tree, and a random forest. All
+    of them performed about the same. (a) Give two reasons for that, from class. (b) Name one situation
+    in which a neural network would be a better choice than a random forest. (A short phrase per box.)
+    (a) reason 1: & [0.5ex] (a) reason 2: & [0.5ex] (b) situation: &'
+  parts:
+  - kind: short
+    grid: true
+    label: (a) reason 1
+    prompt: (a) reason 1
+    solution: The notebook hand-engineered the (stateless) features, which is the part deep learning is
+      supposed to be good at, so there was nothing left for the net to add. 0.5 point for either reason
+      in either box.
+    width_in: 4.92
+    height_in: 0.55
+    id: 10a
+    points: 0.5
+    criteria:
+    - id: key
+      points: 0.5
+      description: The notebook hand-engineered the (stateless) features, which is the part deep learning
+        is supposed to be good at, so there was nothing left for the net to add. 0.5 point for either
+        reason in either box.
+    note: Either (a) reason in either (a) box; the two boxes must give different reasons for full credit.
+  - kind: short
+    grid: true
+    label: (a) reason 2
+    prompt: (a) reason 2
+    solution: 'Network traffic is structured enough that the engineered features separate the classes
+      with linear boundaries, so every model finds the same boundary. Also accepted: the dataset is small,
+      or the flooding attack is trivially separable from normal traffic. 0.5 point.'
+    width_in: 4.92
+    height_in: 0.55
+    id: 10b
+    points: 0.5
+    criteria:
+    - id: key
+      points: 0.5
+      description: 'Network traffic is structured enough that the engineered features separate the classes
+        with linear boundaries, so every model finds the same boundary. Also accepted: the dataset is
+        small, or the flooding attack is trivially separable from normal traffic. 0.5 point.'
+    note: Either (a) reason in either (a) box; the two boxes must give different reasons for full credit.
+  - kind: short
+    grid: true
+    label: (b) situation
+    prompt: (b) situation
+    solution: 'Any one: the input is raw (packet bits, as in nPrint) rather than engineered features;
+      there is a lot of data; the classes cannot be separated by a linear boundary in the given features
+      (the XOR case); a learned representation or embedding is wanted; sequence or temporal context matters;
+      an unsupervised setting such as an autoencoder, where the goal is to find structure. 1 point.'
+    width_in: 4.92
+    height_in: 0.55
+    id: 10c
+    points: 1.0
+    criteria:
+    - id: key
+      points: 1.0
+      description: 'Any one: the input is raw (packet bits, as in nPrint) rather than engineered features;
+        there is a lot of data; the classes cannot be separated by a linear boundary in the given features
+        (the XOR case); a learned representation or embedding is wanted; sequence or temporal context
+        matters; an unsupervised setting such as an autoencoder, where the goal is to find structure.
+        1 point.'
+- number: 11
+  points: 2.0
+  section: Unsupervised Learning
+  text: 'You have a table of flows with twenty features each. Give two reasons to reduce its dimensionality
+    before modeling, especially for network data. (A short phrase per box.) reason 1: & [0.5ex] reason
+    2: &'
+  parts:
+  - kind: short
+    grid: true
+    label: reason 1
+    prompt: reason 1
+    solution: 'Any two, one point each, in either box: many of the features carry little signal, and dropping
+      the low-variance directions removes noise; the data can only be looked at in two or three dimensions;
+      fewer features need fewer training points (the curse of dimensionality: more features need more
+      points to fill the space) and less computation; clustering and other downstream steps are faster
+      in fewer dimensions; features are redundant or correlated; less overfitting; the low-variance residual
+      is where anomalies show up.'
+    width_in: 5.12
+    height_in: 0.55
+    id: 11a
+    points: 1.0
+    criteria:
+    - id: key
+      points: 1.0
+      description: 'Any two, one point each, in either box: many of the features carry little signal,
+        and dropping the low-variance directions removes noise; the data can only be looked at in two
+        or three dimensions; fewer features need fewer training points (the curse of dimensionality: more
+        features need more points to fill the space) and less computation; clustering and other downstream
+        steps are faster in fewer dimensions; features are redundant or correlated; less overfitting;
+        the low-variance residual is where anomalies show up.'
+    note: Any listed reason in either box; the two boxes must give different reasons for full credit.
+  - kind: short
+    grid: true
+    label: reason 2
+    prompt: reason 2
+    solution: (see above)
+    width_in: 5.12
+    height_in: 0.55
+    id: 11b
+    points: 1.0
+    criteria:
+    - id: key
+      points: 1.0
+      description: (see above)
+    note: Any listed reason in either box; the two boxes must give different reasons for full credit.
+- number: 12
+  points: 3.0
+  section: Unsupervised Learning
+  text: 'The figure shows flows plotted by packets per second and bytes per second; five of them are labeled.
+    (a) On the figure, draw a line through the main cloud in the direction of the first principal component
+    (the direction of maximum variance). (b) Which labeled flow would PCA-based anomaly detection flag?
+    Write its letter in the box (one letter). (c) Why does PCA single it out? [c]0.52 [c]0.44 (b) letter:
+    (c) Answer below.'
+  parts:
+  - kind: free
+    figure: answerfigure2
+    grade_from: image
+    prompt: The figure shows flows plotted by packets per second and bytes per second; five of them are
+      labeled. (a) On the figure, draw a line through the main cloud in the direction of the first principal
+      component (the direction of maximum variance). (b) Which labeled flow would PCA-based anomaly detection
+      flag? Write its letter in the box (one letter). (c) Why does PCA single it out? [c]0.52
+    solution: A straight line through the main cloud along its diagonal trend, from lower left to upper
+      right (the direction of maximum variance). Any line roughly along that trend earns the point; a
+      line through E or across the trend does not. 1 point.
+    height_in: null
+    id: 12a
+    points: 1.0
+    criteria:
+    - id: key
+      points: 1.0
+      description: A straight line through the main cloud along its diagonal trend, from lower left to
+        upper right (the direction of maximum variance). Any line roughly along that trend earns the point;
+        a line through E or across the trend does not. 1 point.
+    note: 'Graded from the image: any line roughly along the diagonal trend of the main cloud.'
+  - kind: short
+    grid: true
+    label: (b) letter
+    prompt: (b) letter
+    solution: E
+    width_in: 0.87
+    height_in: 0.35
+    id: 12b
+    points: 1.0
+    criteria:
+    - id: key
+      points: 1.0
+      description: E
+  - kind: free
+    prompt: (c) Answer below.
+    solution: 'E breaks the usual (linear) relationship between the two features: a very high packet rate
+      with a low byte rate (a flood of small packets). It lies far from the first component and far out
+      along the second, so it has a large residual or reconstruction error (a lot of PC2, little PC1).
+      1 point.'
+    height_in: 1.4
+    id: 12c
+    points: 1.0
+    criteria:
+    - id: key
+      points: 1.0
+      description: 'E breaks the usual (linear) relationship between the two features: a very high packet
+        rate with a low byte rate (a flood of small packets). It lies far from the first component and
+        far out along the second, so it has a large residual or reconstruction error (a lot of PC2, little
+        PC1). 1 point.'
+    note: 'Review Dec 4 2026: One correct reason earns the full point. Give 1 point for ANY of: E breaks
+      the usual (linear) packet-rate/byte-rate relationship; E lies far from (off, perpendicular to) the
+      first principal component / the line; E has a large residual or reconstruction (projection) error;
+      E sits far out along PC2 / a minor component; E''s variance is not explained by the principal component(s).
+      Do not require both the feature-relationship and the residual explanation; the question asks only
+      ''Why does PCA single it out?''. 0.5 only for an answer that says E is an outlier/far away without
+      saying from what; 0 for wrong mechanisms (e.g., a large PC1 projection, ''noise to ignore'').'
+- number: 13
+  points: 2.0
+  section: Unsupervised Learning
+  text: 'The plot shows the within-cluster sum of squared distances after running k-means on a set of
+    flows for each number of clusters K. (a) How many clusters would you choose? (b) The same shape of
+    plot is used to choose the number of principal components to keep. What is on that plot''s vertical
+    axis? (c) Name the family of clustering algorithm (or an algorithm from it) you would reach for if
+    you knew the flows came from a mixture of a few Gaussian distributions. (d) Name the family you would
+    reach for if you only knew that the points of a cluster lie close together in dense regions and wanted
+    outliers left in no cluster. (A number for (a); a short phrase for (b); a family name or an algorithm
+    for (c) and (d).) [c]0.40 [figure] [c]0.57 (a) K = & [0.5ex] (b) vertical axis: & [0.5ex] (c) family:
+    & [0.5ex] (d) family: &'
+  parts:
+  - kind: short
+    grid: true
+    label: (a) K =
+    prompt: (a) K =
+    solution: '3 (the elbow). 2 or 4 with a reason: partial credit.'
+    width_in: 2.13
+    height_in: 0.41
+    id: 13a
+    points: 0.5
+    criteria:
+    - id: key
+      points: 0.5
+      description: '3 (the elbow). 2 or 4 with a reason: partial credit.'
+  - kind: short
+    grid: true
+    label: (b) vertical axis
+    prompt: (b) vertical axis
+    solution: Variance explained by each component (a scree plot); also eigenvalue, explained-variance
+      ratio, proportion or cumulative variance explained, or the remaining (unexplained) variance or reconstruction
+      error against the number of components. 0.5 point per box.
+    width_in: 2.13
+    height_in: 0.41
+    id: 13b
+    points: 0.5
+    criteria:
+    - id: key
+      points: 0.5
+      description: Variance explained by each component (a scree plot); also eigenvalue, explained-variance
+        ratio, proportion or cumulative variance explained, or the remaining (unexplained) variance or
+        reconstruction error against the number of components. 0.5 point per box.
+    note: 'Ambiguity raised by a student during the exam (Dec 4 2026): ''the same shape of plot'' can
+      be read as the variance explained (a scree plot of per-component or explained variance) or as the
+      variance left unexplained (remaining variance or reconstruction error, which falls like the k-means
+      curve). Both readings earn the full 0.5 point; so do eigenvalue, explained-variance ratio, and cumulative
+      variance explained.'
+  - kind: short
+    grid: true
+    label: (c) family
+    prompt: (c) family
+    solution: Distribution-based (a Gaussian mixture model); also model-based or EM.
+    width_in: 2.13
+    height_in: 0.41
+    id: 13c
+    points: 0.5
+    criteria:
+    - id: key
+      points: 0.5
+      description: Distribution-based (a Gaussian mixture model); also model-based or EM.
+  - kind: short
+    grid: true
+    label: (d) family
+    prompt: (d) family
+    solution: Density-based (DBSCAN); also mean shift or OPTICS.
+    width_in: 2.13
+    height_in: 0.41
+    id: 13d
+    points: 0.5
+    criteria:
+    - id: key
+      points: 0.5
+      description: Density-based (DBSCAN); also mean shift or OPTICS.
+- number: 14
+  points: 2.0
+  section: Unsupervised Learning
+  text: In Assignment 3 you trained a model on idle flows only, applied it to all flows, and then used
+    the activity labels (livestream, motion, music playing) to evaluate it. Could an unsupervised model
+    still be the right tool for detecting device activity, even though labels exist? Why or why not?
+  parts:
+  - kind: yes_no
+    prompt: In Assignment 3 you trained a model on idle flows only, applied it to all flows, and then
+      used the activity labels (livestream, motion, music playing) to evaluate it. Could an unsupervised
+      model still be the right tool for detecting device activity, even though labels exist?
+    answer: 'yes'
+    id: 14a
+    points: 1.0
+  - kind: free
+    prompt: Why or why not?
+    solution: 'Yes. Supervised versus unsupervised is about whether the training uses labels, not whether
+      labels exist. The model was trained on idle flows with no labels involved, so that activity shows
+      up as a deviation from normal; the labels were then used only to evaluate the result (which flagged
+      flows were really active, for an AUC or a confusion matrix). Also accepted: an anomaly detector
+      trained on normal traffic can flag activity nobody labeled; the labels were unreliable (the Google
+      Home timestamps did not line up with the capture), so a model that does not train on them is safer.
+      One correct reason earns full credit.'
+    height_in: 1.4
+    id: 14b
+    points: 1.0
+    explains: 14a
+    criteria:
+    - id: key
+      points: 1.0
+      description: 'Yes. Supervised versus unsupervised is about whether the training uses labels, not
+        whether labels exist. The model was trained on idle flows with no labels involved, so that activity
+        shows up as a deviation from normal; the labels were then used only to evaluate the result (which
+        flagged flows were really active, for an AUC or a confusion matrix). Also accepted: an anomaly
+        detector trained on normal traffic can flag activity nobody labeled; the labels were unreliable
+        (the Google Home timestamps did not line up with the capture), so a model that does not train
+        on them is safer. One correct reason earns full credit.'
+    note: 'A No argued from training on idle flows only being itself a use of labels (one-class or semi-supervised
+      learning) is a reasonable reading: give the explanation point.'
+- number: 15
+  points: 3.0
+  section: Unsupervised Learning
+  text: The dendrogram shows hierarchical clustering of eight flows, A through H. List the clusters obtained
+    by cutting the dendrogram at the dashed line, one cluster per line, as sets of letters. [c]0.5 [figure]
+    [c]0.46
+  parts:
+  - kind: free
+    prompt: The dendrogram shows hierarchical clustering of eight flows, A through H. List the clusters
+      obtained by cutting the dendrogram at the dashed line, one cluster per line, as sets of letters.
+      [c]0.5 [figure] [c]0.46
+    solution: 'Three clusters: {A, B, C, D}, {E, F, G}, {H}. Read down from the cut: every vertical line
+      the dashed line crosses is one cluster, and its members are the leaves below it. One point per cluster.'
+    height_in: 1.6
+    id: '15'
+    points: 3.0
+    criteria:
+    - id: key
+      points: 3.0
+      description: 'Three clusters: {A, B, C, D}, {E, F, G}, {H}. Read down from the cut: every vertical
+        line the dashed line crosses is one cluster, and its members are the leaves below it. One point
+        per cluster.'
+    note: 'Review Dec 4 2026: Read the whole answer, including sets written on separate lines or continued
+      below the box; grade the sets the student actually wrote (compare with the transcript) and do not
+      report a set as missing when it appears anywhere in the answer.'
+- number: 16
+  points: 2.0
+  section: Generative Models
+  text: 'Each item below is either a reason that real network traffic data is hard to come by ( R), a
+    use of synthetic traffic ( U), or neither ( N). Write R, U, or N in the box under each letter (one
+    letter per box). A & B & C & D & E & F & G & H & & & & & & & Solution: A R, B U, C N, D R, E U, F
+    R, G U, H N; for H, U is also accepted (class discussion allowed both readings). Scored per item,
+    1/4 point each.'
+  parts:
+  - kind: short
+    grid: true
+    label: A
+    prompt: A
+    solution: R
+    width_in: 0.55
+    height_in: 0.39
+    id: 16a
+    points: 0.25
+    criteria:
+    - id: key
+      points: 0.25
+      description: R
+  - kind: short
+    grid: true
+    label: B
+    prompt: B
+    solution: U
+    width_in: 0.55
+    height_in: 0.39
+    id: 16b
+    points: 0.25
+    criteria:
+    - id: key
+      points: 0.25
+      description: U
+  - kind: short
+    grid: true
+    label: C
+    prompt: C
+    solution: N
+    width_in: 0.55
+    height_in: 0.39
+    id: 16c
+    points: 0.25
+    criteria:
+    - id: key
+      points: 0.25
+      description: N
+    note: 'Review Dec 4 2026: C (Routers cannot export flow records): N is keyed (the statement is false);
+      R also earns full credit, read as a stated reason taken at face value, the same face-value reading
+      already accepted as U for H. Weaker than the 16g case: instructor''s call.'
+  - kind: short
+    grid: true
+    label: D
+    prompt: D
+    solution: R
+    width_in: 0.55
+    height_in: 0.39
+    id: 16d
+    points: 0.25
+    criteria:
+    - id: key
+      points: 0.25
+      description: R
+  - kind: short
+    grid: true
+    label: E
+    prompt: E
+    solution: U
+    width_in: 0.55
+    height_in: 0.39
+    id: 16e
+    points: 0.25
+    criteria:
+    - id: key
+      points: 0.25
+      description: U
+  - kind: short
+    grid: true
+    label: F
+    prompt: F
+    solution: R
+    width_in: 0.55
+    height_in: 0.39
+    id: 16f
+    points: 0.25
+    criteria:
+    - id: key
+      points: 0.25
+      description: R
+  - kind: short
+    grid: true
+    label: G
+    prompt: G
+    solution: U
+    width_in: 0.55
+    height_in: 0.39
+    id: 16g
+    points: 0.25
+    criteria:
+    - id: key
+      points: 0.25
+      description: U
+    note: 'Review Dec 4 2026: G (what-if analysis of a change you have not made): U is keyed; N also earns
+      full credit. Lecture presented what-if analysis as ''the open dream ... the one nobody has delivered
+      yet'', so ''not an actual use of synthetic traffic'' is the same reasoning the key uses to make
+      H (synthetic traffic replacing real data) N.'
+  - kind: short
+    grid: true
+    label: H
+    prompt: H
+    solution: N
+    width_in: 0.55
+    height_in: 0.39
+    id: 16h
+    points: 0.25
+    criteria:
+    - id: key
+      points: 0.25
+      description: N
+    note: 'H: N is keyed; U also earns full credit (the class discussion allowed both readings).'
+- number: 17
+  points: 3.0
+  section: Generative Models
+  text: In lecture you saw traffic generated by a diffusion model fine-tuned on nPrint images. (a) In
+    a sentence or two, how does a diffusion model generate new traffic? (b) Give one way a packet capture
+    generated this way can be invalid, the traffic version of a hand with six fingers. (c) Give one reason
+    a state-space model suits network traffic better than a transformer. (A sentence for (a); a short
+    phrase for (b) and (c).) (a) & [0.5ex] (b) & [0.5ex] (c) &
+  parts:
+  - kind: short
+    grid: true
+    label: (a)
+    prompt: (a)
+    solution: It is trained by adding noise to examples step by step and learning to reverse it (a denoiser);
+      to generate, start from pure random noise and repeatedly predict and subtract noise over a sequence
+      of steps until something structured (an nPrint image) appears, steered by a text prompt describing
+      what to produce. The text prompt is not required for the point. 1 point.
+    width_in: 5.31
+    height_in: 0.75
+    id: 17a
+    points: 1.0
+    criteria:
+    - id: key
+      points: 1.0
+      description: It is trained by adding noise to examples step by step and learning to reverse it (a
+        denoiser); to generate, start from pure random noise and repeatedly predict and subtract noise
+        over a sequence of steps until something structured (an nPrint image) appears, steered by a text
+        prompt describing what to produce. The text prompt is not required for the point. 1 point.
+    note: 'Review Dec 4 2026: The question asks how a diffusion model GENERATES traffic. Full credit for
+      describing generation: start from random noise and repeatedly/iteratively (step by step) remove
+      noise with a learned denoiser until a sample (an nPrint image) appears. Describing training (adding
+      noise and learning to reverse it) is not required. An answer that describes only the NetDiffusion
+      pipeline (nPrint encoding, fine-tuning on image-prompt pairs, ControlNet, decoding) with no noise/denoising
+      gets 0.5; encoding/decoding alone gets 0.25.'
+  - kind: short
+    grid: true
+    label: (b)
+    prompt: (b)
+    solution: 'Any one: a checksum that does not check out; a TCP connection with no SYN or handshake;
+      sequence numbers that do not add up; any field that violates protocol semantics or state, because
+      the model sees only pixels and has no notion of a protocol. 1 point.'
+    width_in: 5.31
+    height_in: 0.51
+    id: 17b
+    points: 1.0
+    criteria:
+    - id: key
+      points: 1.0
+      description: 'Any one: a checksum that does not check out; a TCP connection with no SYN or handshake;
+        sequence numbers that do not add up; any field that violates protocol semantics or state, because
+        the model sees only pixels and has no notion of a protocol. 1 point.'
+  - kind: short
+    grid: true
+    label: (c)
+    prompt: (c)
+    solution: 'Any one: traffic is stateful (most protocols are state machines), and a fixed-size hidden
+      state updated packet by packet can capture that the connection is established, the request has been
+      sent, and so on, which a transformer has no representation of; or the cost grows linearly with the
+      sequence length rather than with its square, which matters when every packet is a token; or it handles
+      much longer sequences, including sessions of several interleaved flows. 1 point.'
+    width_in: 5.31
+    height_in: 0.51
+    id: 17c
+    points: 1.0
+    criteria:
+    - id: key
+      points: 1.0
+      description: 'Any one: traffic is stateful (most protocols are state machines), and a fixed-size
+        hidden state updated packet by packet can capture that the connection is established, the request
+        has been sent, and so on, which a transformer has no representation of; or the cost grows linearly
+        with the sequence length rather than with its square, which matters when every packet is a token;
+        or it handles much longer sequences, including sessions of several interleaved flows. 1 point.'
+- number: 18
+  points: 2.0
+  section: Nearest Neighbors
+  text: 'Which of the following statements about k-nearest neighbors are true? Select all that apply.
+    Solution: four keyed options (standardize features, slow prediction, the curse of dimensionality,
+    a baseline), 0.5 point each; right marks minus wrong marks, never below zero.'
+  parts:
+  - kind: choice
+    options:
+    - text: Features should be standardized first
+      correct: true
+      label: A
+    - text: Training takes longer than prediction
+      correct: false
+      label: B
+    - text: Prediction compares to every training point
+      correct: either
+      label: C
+    - text: Irrelevant features make neighbors less useful
+      correct: true
+      label: D
+    - text: A larger k always gives higher accuracy
+      correct: false
+      label: E
+    - text: It makes a useful baseline for other models
+      correct: true
+      label: F
+    prompt: Which of the following statements about k-nearest neighbors are true? Select all that apply.
+    select_all: true
+    id: '18'
+    points: 2.0
+- number: 19
+  points: 3.0
+  section: Reinforcement Learning
+  text: 'A laptop''s Wi-Fi client can use any of several channels and re-decides which one every few seconds.
+    Nearby laptops and access points use the same channels, and their traffic comes and goes. Treat the
+    channel choice as a reinforcement-learning problem and fill in each box (a phrase or two each). State:
+    & [1ex] Actions: & [1ex] Reward: &'
+  parts:
+  - kind: short
+    grid: true
+    label: State
+    prompt: State
+    solution: 'What the client observes before deciding: the channel it is on, the throughput, loss, or
+      delay it recently measured, how busy each channel looked (sensed interference or neighbor count),
+      perhaps time of day. Grade on structure: the state is what is observed, not a particular list of
+      features. Also accepted: no state beyond the current channel, if the answer says the problem is
+      then a bandit. 1 point per box.'
+    width_in: 4.92
+    height_in: 0.71
+    id: 19a
+    points: 1.0
+    criteria:
+    - id: key
+      points: 1.0
+      description: 'What the client observes before deciding: the channel it is on, the throughput, loss,
+        or delay it recently measured, how busy each channel looked (sensed interference or neighbor count),
+        perhaps time of day. Grade on structure: the state is what is observed, not a particular list
+        of features. Also accepted: no state beyond the current channel, if the answer says the problem
+        is then a bandit. 1 point per box.'
+    note: No state beyond the current channel, with the answer saying the problem is then a bandit, earns
+      the point.
+  - kind: short
+    grid: true
+    label: Actions
+    prompt: Actions
+    solution: 'Which channel to use for the next interval: stay, or switch to one of the other channels.
+      Grade on structure: the action is the choice the client makes.'
+    width_in: 4.92
+    height_in: 0.71
+    id: 19b
+    points: 1.0
+    criteria:
+    - id: key
+      points: 1.0
+      description: 'Which channel to use for the next interval: stay, or switch to one of the other channels.
+        Grade on structure: the action is the choice the client makes.'
+  - kind: short
+    grid: true
+    label: Reward
+    prompt: Reward
+    solution: 'A measure of how well the connection did on the chosen channel in the next interval: throughput
+      achieved, or a score that rewards throughput and penalizes loss, delay, and the cost of switching.
+      Grade on structure: a scalar outcome of the choice, not a particular formula.'
+    width_in: 4.92
+    height_in: 0.71
+    id: 19c
+    points: 1.0
+    criteria:
+    - id: key
+      points: 1.0
+      description: 'A measure of how well the connection did on the chosen channel in the next interval:
+        throughput achieved, or a score that rewards throughput and penalizes loss, delay, and the cost
+        of switching. Grade on structure: a scalar outcome of the choice, not a particular formula.'
+    note: 'Review Dec 4 2026: Also give full credit for ''less/reduced congestion'' or ''lower load on
+      the chosen/current channel'': it is a scalar outcome the client experiences after its choice, which
+      is what the key grades on (structure, not a particular formula). Load balance across all channels
+      (e.g. ''similar number of laptops per channel'') stays at 0.5.'
+- number: 20
+  points: 2.0
+  section: Reinforcement Learning
+  text: 'Which of the following make a networking problem a better fit for reinforcement learning than
+    for supervised learning? Select all that apply. Solution: four keyed options (decisions that change
+    what comes next, delayed results, no dataset of correct actions, choosing actions rather than labeling),
+    0.5 point each; right marks minus wrong marks, never below zero.'
+  parts:
+  - kind: choice
+    options:
+    - text: Many examples labeled with the correct answer exist
+      correct: false
+      label: A
+    - text: Each decision changes the state the next decision sees
+      correct: true
+      label: B
+    - text: The result of a choice may show up only later
+      correct: true
+      label: C
+    - text: The goal is to predict one fixed label for each input
+      correct: false
+      label: D
+    - text: There is no dataset of correct actions, only outcomes
+      correct: true
+      label: E
+    - text: The goal is to choose actions, not to label inputs
+      correct: true
+      label: F
+    prompt: Which of the following make a networking problem a better fit for reinforcement learning than
+      for supervised learning? Select all that apply.
+    select_all: true
+    id: '20'
+    points: 2.0
+- number: 21
+  points: 2.0
+  section: Course Feedback
+  text: 'Interest (1=Boring!; 10=Amazing!): Difficulty (1=Too easy; 10=Too hard): One thing you like about
+    the course. One suggestion for improvement:'
+  parts:
+  - kind: short
+    prompt: 'Interest (1=Boring!; 10=Amazing!):'
+    solution: '7'
+    width_in: 0.5
+    id: 21a
+    points: 0.5
+    grading: completion
+  - kind: short
+    prompt: 'Difficulty (1=Too easy; 10=Too hard):'
+    solution: '6'
+    width_in: 0.5
+    id: 21b
+    points: 0.5
+    grading: completion
+  - kind: free
+    prompt: 'One thing you like about the course. One suggestion for improvement:'
+    solution: 1. The hands-ons. 2. More office hours.
+    height_in: 2.0
+    id: 21c
+    points: 1.0
+    grading: completion
+image_if_confidence: 0.8
+second_opinion: higher
+ambiguous_bubbles: favor_student
