@@ -199,15 +199,24 @@ read from git history, by one rule:
   default branch when we pull). Moving or renaming a file, committing it again
   unchanged, or reverting a commit and then restoring it does not change the
   submission time, because the graded content already existed earlier.
-* **Any change to the content after the deadline moves the submission time to
-  that change,** even a small one (fixing a typo, a link, or an image path),
-  because the version we grade did not exist until then. If you touch up a
-  submission after the deadline, the touch-up is the submission.
+* **A substantive change after the deadline moves the submission time to
+  that change,** because the version we grade did not exist until then. A small
+  touch-up that leaves at least 98% of the file's lines unchanged (fixing a
+  typo, a link, or an image path) keeps the earlier time; anything larger is a
+  new submission.
 * If an assignment consists of several files, the newest of them sets the
   submission time.
 * Project work that lives in a group repository is dated by the earliest
   repository in which it appears (your own repository or the group repository
   your pointer file names), so the group's commit counts for every member.
+* Revising project work after you receive feedback does not change its
+  submission time: the first version turned in counts.
+* **Do not rebase, squash, amend, or force-push work you have turned in.**
+  Rewriting git history stamps every rewritten commit with the time of the
+  rewrite, so work that was on time looks late. Sync with the course template
+  with a plain `git pull` (a merge), not `git pull --rebase`. If you have
+  already rewritten history, say so on your Gradebook issue and name the
+  original commit; we will check it, but the burden is on you to show it.
 * Times are the commit timestamps recorded in git, compared against the due
   time in Chicago local time. The "Gradebook" issue in your repository shows
   the submission time and late hours we computed for each assignment. If it
