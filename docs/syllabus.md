@@ -200,10 +200,12 @@ read from git history, by one rule:
   unchanged, or reverting a commit and then restoring it does not change the
   submission time, because the graded content already existed earlier.
 * **A substantive change after the deadline moves the submission time to
-  that change,** because the version we grade did not exist until then. A small
-  touch-up that leaves at least 98% of the file's lines unchanged (fixing a
-  typo, a link, or an image path) keeps the earlier time; anything larger is a
-  new submission.
+  that change,** because the version we grade did not exist until then. A
+  minimal touch-up (fixing a typo, a link, or an image path) keeps the earlier
+  time. To decide what counts as minimal, we use a threshold: if at least 98%
+  of the file's lines are unchanged, the earlier time stands. The threshold is
+  arbitrary; it is set to capture the common case of a small fix, and anything
+  larger is a new submission.
 * If an assignment consists of several files, the newest of them sets the
   submission time.
 * Project work that lives in a group repository is dated by the earliest
