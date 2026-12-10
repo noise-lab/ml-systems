@@ -60,3 +60,13 @@ Class-wide decisions:
 ## Released (2026-12-04)
 
 Grades entered in the gradebook, posted to each student's Gradebook issue, and the graded exam returned to each student's repo the evening of the exam. Regrade requests: comment on the Gradebook issue.
+
+## Regrade batch log
+
+- **2026-12-10.** 2 regrade requests about the final on Gradebook issues,
+  covering 3 parts, and 3 other notes. All answered on the issue. On
+  individual reading, 2 parts went up on one exam (Q2a, a reason in the
+  key worded differently; Q12c, half credit for a partly right reason);
+  1 part was kept as graded (an option left blank, checked on the scan).
+  1 of 59 students went up; nobody went down. Class mean 47.24 → 47.26
+  of 50 (median 47.75, unchanged).

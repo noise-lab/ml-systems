@@ -6,7 +6,7 @@ Exams: 59. Flags appear once there are at least 5. A flagged part may be an ambi
 |---|---|---|---|---|
 | 1a | yes_no | 0.98 / 1 | 98% answered 'yes' (the key) |  |
 | 1b | free | 0.91 / 1 | mean 0.91 / 1 |  |
-| 2a | free | 0.98 / 1 | mean 0.98 / 1 |  |
+| 2a | free | 0.99 / 1 | mean 0.99 / 1 |  |
 | 2b | short | 0.97 / 1 | mean 0.97 / 1 |  |
 | 2c | short | 1.0 / 1 | mean 1.0 / 1 |  |
 | 3a | yes_no | 0.98 / 1 | 98% answered 'no' (the key) |  |
