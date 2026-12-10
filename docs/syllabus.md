@@ -211,8 +211,9 @@ read from git history, by one rule:
 * Project work that lives in a group repository is dated by the earliest
   repository in which it appears (your own repository or the group repository
   your pointer file names), so the group's commit counts for every member.
-* Revising project work after you receive feedback does not change its
-  submission time: the first version turned in counts.
+* Revising work after you receive feedback (project work, or any assignment
+  we say may be revised) does not change its submission time: the first
+  version turned in counts.
 * **Do not rebase, squash, amend, or force-push work you have turned in.**
   Rewriting git history stamps every rewritten commit with the time of the
   rewrite, so work that was on time looks late. Sync with the course template
