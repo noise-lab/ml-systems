@@ -1,6 +1,6 @@
-"""Generate the network-specific figures for the 12-Trees-Ensembles deck.
+"""Generate the network-specific figures for the 13-Trees-Ensembles deck.
 
-Writes SVG files into ../12-Trees-Ensembles/images/ and prints the impurity
+Writes SVG files into ../13-Trees-Ensembles/images/ and prints the impurity
 arithmetic the slides quote, so the numbers on the slides are computed, not
 typed. Usage:
 
@@ -224,7 +224,7 @@ def fig_adaboost(out):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "..", "12-Trees-Ensembles", "images"))
+    ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "..", "13-Trees-Ensembles", "images"))
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
     r = fig_split_compare(a.out)
     for k, (c, g, h) in r.items():

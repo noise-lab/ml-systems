@@ -3,7 +3,7 @@
 Source: `docs/slides/11-LogisticRegression.pptx`, 27 slides, rendered 2026-10-16
 (headless LibreOffice at 110 and 220 dpi, lecture pen-ink composited by the tool).
 Slides 1–10 are the logistic regression lecture; slides 11–27 are the SVM
-material that belongs to the `11-SVM` Quarto deck and were not triaged here.
+material that belongs to the `12-SVM` Quarto deck and were not triaged here.
 
 | pptx slide | class | target Quarto slide | figure name | notes |
 |---|---|---|---|---|
@@ -17,7 +17,7 @@ material that belongs to the `11-SVM` Quarto deck and were not triaged here.
 | 8 | skip | | | log-likelihood in ink; the deck typesets the cross-entropy loss on "Expressing the Loss: Cross-Entropy" |
 | 9 | skip | | | bullets only (gradient descent, Newton, SGD) |
 | 10 | skip | | | summary bullets |
-| 11–27 | skip | | | SVM lecture, belongs to the 11-SVM deck |
+| 11–27 | skip | | | SVM lecture, belongs to the 12-SVM deck |
 
 ## Captured images
 

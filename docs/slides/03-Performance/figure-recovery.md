@@ -26,7 +26,7 @@ with headless LibreOffice at 110 dpi (triage) and 220 dpi (crops). No pen-ink an
 | 21 | keep | new, "Acquiring Labeled Data: The Lab Rig" | labeled-data-collection-rig.png | no animation; cropped below the bullets |
 | 22–23 | media | "Surprising Result…" | | `s22-i56.png`, `s23-i58.png` already embedded |
 | 24–25 | media | | | `s24-i60`, `s25-i61` deliberately dropped in the Sept 2026 audit |
-| 26 | skip | | | nPrint diffusion pipeline; belongs to 14-nPrint |
+| 26 | skip | | | nPrint diffusion pipeline; belongs to 15-nPrint |
 | 27 | media | "Challenge: Fast Model Serving" | | `s27-i64.png` already embedded |
 | 28 | skip | | | WSJ interactive screenshot, dated, not ours |
 | 29 | media | "The Finding Made Headlines" | | `s29-i66.png` already embedded |

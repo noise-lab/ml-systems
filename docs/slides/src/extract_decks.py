@@ -8,7 +8,7 @@ Run from docs/slides/ :  python3 src/extract_decks.py
 
 Deck -> slug mapping follows issue #10. Two special cases:
   - 11-LogisticRegression.pptx is split into 11-LogisticRegression (slides 1-10)
-    and 11-SVM (title slide + slides 11..end).
+    and 12-SVM (title slide + slides 11..end).
   - 18-State-Space is already authored in Marp (no .pptx) and is handled
     separately (Marp -> Quarto conversion), so it is not extracted here.
   - 11-LogisticRegression-SVM.pptx is a stale duplicate and is skipped.
@@ -33,15 +33,15 @@ DECKS = [
     ("09-Probabilistic.pptx", "09-Probabilistic", None),
     ("10-LinearRegression.pptx", "10-LinearRegression", None),
     ("11-LogisticRegression.pptx", "11-LogisticRegression", (1, 10)),
-    ("11-LogisticRegression.pptx", "11-SVM", "svm"),
-    ("12-Trees-Ensembles.pptx", "12-Trees-Ensembles", None),
-    ("13-Deep-Learning.pptx", "13-Deep-Learning", None),
-    ("14-nPrint.pptx", "14-nPrint", None),
-    ("15-Dimensionality-Reduction.pptx", "15-Dimensionality-Reduction", None),
-    ("16-Clustering.pptx", "16-Clustering", None),
-    ("17-Diffusion.pptx", "17-Motivation-NetDiffusion", None),
-    ("19-Generative.pptx", "18-Transformers-SSM", None),
-    ("20-Timeseries.pptx", "20-Timeseries", None),
+    ("11-LogisticRegression.pptx", "12-SVM", "svm"),
+    ("13-Trees-Ensembles.pptx", "13-Trees-Ensembles", None),
+    ("14-Deep-Learning.pptx", "14-Deep-Learning", None),
+    ("15-nPrint.pptx", "15-nPrint", None),
+    ("16-Dimensionality-Reduction.pptx", "16-Dimensionality-Reduction", None),
+    ("17-Clustering.pptx", "17-Clustering", None),
+    ("18-Diffusion.pptx", "18-Motivation-NetDiffusion", None),
+    ("19-Generative.pptx", "19-Transformers-SSM", None),
+    ("22-Timeseries.pptx", "22-Timeseries", None),
 ]
 
 
