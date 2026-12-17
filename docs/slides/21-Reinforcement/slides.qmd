@@ -723,7 +723,7 @@ digraph dqn {
 - A table holds 100 states, but Pensieve's state (eight throughput samples, eight download times, six chunk sizes) is far too large to enumerate, and a table does not generalize between neighboring entries
 - A **deep Q-network (DQN)** replaces the table with a neural network, so large and continuous state spaces become tractable and nearby states share estimates (Mnih et al., *Nature* 2015)
 - **Experience replay** breaks the correlation between consecutive transitions; the **target network** stops the target moving with every update; **Double DQN** (van Hasselt et al., AAAI 2016) picks the next action with one network and scores it with the other, to curb overestimation
-- **Deployed applications** all **restrict the learned decision to a small part of the problem** and leave the rest to a classical algorithm: **Orca** adjusts CUBIC's window (Abbasloo et al., SIGCOMM 2020), **CFR-RL** picks which flows to reroute, then solves a linear program (LP) (Zhang et al., 2020), **NeuroCuts** picks tree splits for packet classification (Liang et al., SIGCOMM 2019)
+- **Deployed systems** (none of them DQN) all **restrict the learned decision to a small part of the problem** and leave the rest to a classical algorithm: **Orca** (TD3) adjusts CUBIC's window (Abbasloo et al., SIGCOMM 2020), **CFR-RL** (REINFORCE) picks which flows to reroute, then solves a linear program (LP) (Zhang et al., 2020), **NeuroCuts** (PPO) picks tree splits for packet classification (Liang et al., SIGCOMM 2019)
 
 ::: {.notes}
 Same update rule, three engineering changes. Say why each exists, from the chapter: a
@@ -732,9 +732,10 @@ transitions are correlated, so train on random samples of the past (replay); the
 depends on the network being trained, so compute it with a frozen copy (target network).
 Double DQN decouples choosing the best next action from evaluating it, which addresses the
 overestimation on the next slide. The networking bullet's real lesson is the shrinking of
-the action space: none of the three systems lets the network decide everything. (The chapter
-files all three under DQN; the published Orca agent is a continuous actor-critic over a
-scaling factor for CUBIC's window, so describe the design rather than the algorithm if asked.) The
+the action space: none of the three systems lets the network decide everything. (None of the
+three is DQN: Orca is TD3, a continuous actor-critic that scales CUBIC's window by 4^a with a
+in [-1, 1] every 20 ms; CFR-RL is REINFORCE with a baseline; NeuroCuts is PPO. The book says
+the same. They are here for the design lesson, not the algorithm.) The
 reason the hands-on is tabular: with 100 states a table is the better tool, and
 students can read the policy.
 :::

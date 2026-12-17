@@ -292,7 +292,7 @@ but does *not* eliminate the need for domain knowledge.
 ::: {.column width="50%"}
 **Limitations**
 
-- **Size** — ~2× the original header bytes; millions of packets → large matrices
+- **Size** — 1,088 columns per packet (vs. 320 header bits for TCP/IPv4), three values each; millions of packets → large matrices
 - **Spurious correlations** — IP address range in training → model may memorize it
 - **No temporal encoding** — each packet is independent; sequences need RNNs or attention
 - **Not magic** — bad training data still yields bad models
