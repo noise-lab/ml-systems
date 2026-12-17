@@ -3,7 +3,7 @@
 <html lang="en">
 <head><meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>10-Linear-Regression-Clean</title><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.1.10/require.min.js"></script>
+<title>10-Linear-Regression</title><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.1.10/require.min.js"></script>
 <style type="text/css">
     pre { line-height: 125%; }
 td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
@@ -7808,7 +7808,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=4668bab4">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e405f5db">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7841,14 +7841,12 @@ a.anchor-link {
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="s2">"scapy.runtime"</span><span class="p">)</span><span class="o">.</span><span class="n">setLevel</span><span class="p">(</span><span class="n">logging</span><span class="o">.</span><span class="n">ERROR</span><span class="p">)</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
-<span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="s2">"/Users/feamster/research/netml/src/"</span><span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">netml.pparser.parser</span><span class="w"> </span><span class="kn">import</span> <span class="n">PCAP</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">netml.utils.tool</span><span class="w"> </span><span class="kn">import</span> <span class="n">dump_data</span><span class="p">,</span> <span class="n">load_data</span>
 
 <span class="c1"># Plotting Library</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
-<span class="o">%</span><span class="n">matplotlib</span> <span class="n">inline</span>
+<span class="o">%</span><span class="k">matplotlib</span> inline
 <span class="n">plt</span><span class="o">.</span><span class="n">rcParams</span><span class="p">[</span><span class="s2">"figure.figsize"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mi">8</span><span class="p">,</span><span class="mi">6</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -7890,12 +7888,29 @@ a.anchor-link {
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>'_pcap2flows()' starts at 2022-10-31 14:13:13
-pcap_file: data/http.pcap
+<pre>pcap_file: data/http.pcap
 ith_packets: 0
-ith_packets: 10000
-ith_packets: 20000
-len(flows): 593
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>ith_packets: 10000
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>ith_packets: 20000
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>len(flows): 593
 total number of flows: 593. Num of flows &lt; 2 pkts: 300, and &gt;=2 pkts: 293 without timeout splitting.
 kept flows: 293. Each of them has at least 2 pkts after timeout splitting.
 flow_durations.shape: (293, 1)
@@ -7908,7 +7923,7 @@ min     0.000
 50%     0.455
 75%    20.097
 max    46.235
-&lt;class 'pandas.core.frame.DataFrame'&gt;
+&lt;class 'pandas.DataFrame'&gt;
 RangeIndex: 293 entries, 0 to 292
 Data columns (total 1 columns):
  #   Column  Non-Null Count  Dtype  
@@ -7919,7 +7934,6 @@ memory usage: 2.4 KB
 None
 0th_flow: len(pkts): 4
 After splitting flows, the number of subflows: 291 and each of them has at least 2 packets.
-'_pcap2flows()' ends at 2022-10-31 14:13:18 and takes 0.0843 mins.
 </pre>
 </div>
 </div>
@@ -8002,7 +8016,7 @@ After splitting flows, the number of subflows: 291 and each of them has at least
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinearRegression</span>
@@ -8052,6 +8066,7 @@ After splitting flows, the number of subflows: 291 and each of them has at least
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="Part-2:-Polynomial-Basis-Expansion">Part 2: Polynomial Basis Expansion<a class="anchor-link" href="#Part-2:-Polynomial-Basis-Expansion">¶</a></h2><p>Recall that one of the benefits of a polynomial feature expansion is that it is possible to fit a linear model to a resulting polynomial expansion of the features.</p>
 <p>We will do that below.  Let's first create the regular features and then the polynomial expansion. You will need the <code>PolynomialFeatures</code> library from <code>sklearn.preprocessing</code>, as well as the <code>fit_transform</code> function to generate your feature expansion.</p>
+<p>Scale the feature before you fit. Packet counts here run into the thousands, so the cubed feature reaches about $10^{10}$ while the linear one stays near $10^3$; on unscaled columns that far apart, the least-squares solver discards the small directions and can return a fit <em>worse</em> than the straight line, which a nested model can never truly be. Putting <code>StandardScaler</code> between the expansion and the regression (a scikit-learn <code>Pipeline</code>) avoids this.</p>
 </div>
 </div>
 </div>
@@ -8062,7 +8077,7 @@ After splitting flows, the number of subflows: 291 and each of them has at least
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Train the linear regression model on the expanded set of features, and generate a new set of predictions, <code>y_hat_poly</code>.</p>
+<p>Train the pipeline (expansion, scaling, linear regression) on the packet counts, and generate a new set of predictions, <code>y_hat_poly</code>.</p>
 </div>
 </div>
 </div>
@@ -8084,7 +8099,7 @@ After splitting flows, the number of subflows: 291 and each of them has at least
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Evaluate your error once again. What happened to overall mean squared error?</p>
+<p>Evaluate your error once again. What happened to overall mean squared error? (On the training data it can only go down or stay the same: the cubic model contains the linear one as a special case.)</p>
 </div>
 </div>
 </div>

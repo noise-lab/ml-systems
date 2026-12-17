@@ -3,7 +3,7 @@
 <html lang="en">
 <head><meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>06-Feature-Extraction-Clean</title><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.1.10/require.min.js"></script>
+<title>06-Feature-Extraction</title><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.1.10/require.min.js"></script>
 <style type="text/css">
     pre { line-height: 125%; }
 td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
@@ -7809,7 +7809,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=f178bdcb">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=a1722cf8">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7852,7 +7852,7 @@ a.anchor-link {
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="Specify-a-Packet-Capture-File">Specify a Packet Capture File<a class="anchor-link" href="#Specify-a-Packet-Capture-File">¶</a></h2><p>Create a pcap data structure for which we would like to extract features. You could do this based on the packet capture files that we have been using in previous hands assignments. Any packet capture file will suffice, however.</p>
-<p>You can define the minumum number of packets that you want to include in each flow.</p>
+<p>First, use the <code>netml</code> library to load the sample packet capture of Netflix traffic from the data repository To do so, you will instantiate a <code>PCAP</code> data structure. The <code>flow_pkts_thres</code> parameter that you pass to the constructor defines the minumum number of packets that you want to include in each flow.</p>
 </div>
 </div>
 </div>
